@@ -2,14 +2,15 @@
 
 One row per asset. Status: clear / check / restricted / removed. Into AI: allowlist / sign-off / never.
 Set up 13 Dec 2026 for the Godot rebuild (Artache brief "Run your own license audit").
+Prefix QR (renamed from CQ on 13 Dec 2026: ConQuest's register already uses CQ). All Contrary Quest registers: `/mnt/project-files/_shared/licensing/REGISTER-INDEX.md`.
 
 | Id | Asset | Kind | Source | License | Status | Into AI | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CQ-001 | Godot Engine 4.5.1 | engine | godotengine.org | MIT | clear | n/a | Ship the MIT notice in the credits. |
-| CQ-002 | Godot's built-in default font | font | bundled with Godot | OFL 1.1 (Open Sans) | clear | n/a | Used until a chosen font is added. Credit in the credits. |
-| CQ-003 | Game code (`scripts/`, `tests/`) | code | written by Claude for Nero | Nero's | clear | allowlist | |
-| CQ-004 | Story text (`story/`), hints, item names | text | Nero's canon; lines drafted by the offices | Nero's | clear | allowlist | |
-| CQ-005 | Greybox map colours and stand-in discs | code-drawn stand-ins | `scripts/world/` | Nero's | clear | n/a | Placeholders, replaced by approved art. |
+| QR-001 | Godot Engine 4.5.1 | engine | godotengine.org | MIT | clear | n/a | Ship the MIT notice in the credits. |
+| QR-002 | Godot's built-in default font | font | bundled with Godot | OFL 1.1 (Open Sans) | clear | n/a | Used until a chosen font is added. Credit in the credits. |
+| QR-003 | Game code (`scripts/`, `tests/`) | code | written by Claude for Nero | Nero's | clear | allowlist | |
+| QR-004 | Story text (`story/`), hints, item names | text | Nero's canon; lines drafted by the offices | Nero's | clear | allowlist | |
+| QR-005 | Greybox map colours and stand-in discs | code-drawn stand-ins | `scripts/world/` | Nero's | clear | n/a | Placeholders, replaced by approved art. |
 
 ## From the RPG Maker MV version (not used in this rebuild)
 
