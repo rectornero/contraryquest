@@ -1,0 +1,11 @@
+[
+  {"from": 0, "to": 99, "text": "Talk to Grandma Agata.", "pin": {"NerosHouse": "Agata"}},
+  {"from": 100, "to": 199, "text": "Buy Crisp Bread at Lena's Groceries, south of the square.", "pin": {"NerosHouse": "Door", "Fourleaves": "Lena"}},
+  {"from": 200, "to": 299, "text": "Take the Crisp Bread home to Grandma Agata.", "pin": {"Fourleaves": "Home", "NerosHouse": "Agata"}},
+  {"from": 300, "to": 399, "text": "Marco wants you. His forge is on the east side of the village.", "pin": {"NerosHouse": "Door", "Fourleaves": "Marco"}},
+  {"from": 400, "to": 499, "text": "Chop the fallen oak in the north field with the Chopping Axe.", "pin": {"NerosHouse": "Door", "Fourleaves": "Fallen Oak"}},
+  {"from": 500, "to": 599, "text": "Bring the planks to the broken bridge on the west road.", "pin": {"NerosHouse": "Door", "Fourleaves": "Broken Bridge"}},
+  {"from": 600, "to": 699, "text": "Talk to Marco at the bridge.", "pin": {"NerosHouse": "Door", "Fourleaves": "Marco"}},
+  {"from": 700, "to": 999, "text": "It's evening. Go home and sleep.", "pin": {"Fourleaves": "Home", "NerosHouse": "Bed"}},
+  {"from": 1000, "to": 1999, "text": "Day 1 is done. Day 2 comes in the next milestone.", "pin": {}}
+]
