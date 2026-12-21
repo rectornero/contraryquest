@@ -1,0 +1,146 @@
+# Builds Contrary Quest (Windows zip + signed Android APK). Adapted from ConQuest's release workflow in rectornero/starchasers.
+#
+# It never runs on its own: no push or pull-request trigger, no schedule (GitHub Actions minutes are shared across
+# Nero's projects; claim the Actions lock on the Artache Switchboard before starting it).
+#   - By hand (Actions > release > Run workflow, or the API), on any branch: a test build. The game files are kept
+#     3 days as a download on the run page. Tick "release" on main to also publish the private release vX.Y.Z.
+#   - A pushed tag vX.Y.Z: the release for that tag. Only with Nero's OK ("release" = something he can install).
+# A release needs: project.godot config/version = X.Y.Z, patch-notes/X.Y.Z.md, and no release vX.Y.Z yet.
+#
+# Signing: the test key tools/release/contraryquest-test.keystore (alias "contraryquest"), the same choice Nero made for
+# ConQuest on 2026-12-05. A real key later goes in the secrets CQRPG_KEYSTORE_B64 + CQRPG_KEYSTORE_PASSWORD (they win
+# when set) with its fingerprint in key-fingerprint.txt; that costs every phone one uninstall.
+# key-fingerprint.txt pins the key: a build signed with any other key fails.
+# Cost: about 5 to 8 Actions minutes a run (the first run a little more, while it fills the Godot cache).
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish the private release vX.Y.Z (main only). Leave off for a test build."
+        type: boolean
+        default: false
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+concurrency: { group: "release-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GODOT: 4.5.1
+      GAME: ContraryQuest
+      ALIAS: contraryquest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which version
+        id: v
+        run: |
+          VER=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          [ -n "$VER" ] || { echo "::error::No config/version in project.godot"; exit 1; }
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          REL=no
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            [ "$GITHUB_REF_NAME" = "v$VER" ] || { echo "::error::Tag $GITHUB_REF_NAME but project.godot says $VER"; exit 1; }
+            REL=yes
+          elif [ "${{ inputs.release }}" = "true" ]; then
+            [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Releases come from main only; run without 'release' for a test build"; exit 1; }
+            REL=yes
+          fi
+          if [ "$REL" = yes ]; then
+            [ -f "patch-notes/$VER.md" ] || { echo "::error::patch-notes/$VER.md is missing"; exit 1; }
+            if gh release view "v$VER" >/dev/null 2>&1; then echo "::error::v$VER is already released"; exit 1; fi
+            echo "Building and releasing Contrary Quest $VER"
+          else
+            echo "Test build of Contrary Quest $VER on $GITHUB_REF_NAME (no release)"
+          fi
+          echo "release=$REL" >> "$GITHUB_OUTPUT"
+      - name: Checks
+        run: |
+          curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable_linux.x86_64.zip
+          mkdir -p ~/bin && unzip -oq g.zip -d ~/bin && rm g.zip
+          G=~/bin/Godot_v$GODOT-stable_linux.x86_64
+          $G --headless --path . --import > /dev/null 2>&1 || true
+          $G --headless --path . --script res://tests/check.gd 2>&1 | tee check.log
+          grep -q ", 0 failed" check.log
+      - name: Cache export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/templates
+          key: godot-${{ env.GODOT }}-templates-win-android
+      - name: Export templates
+        run: |
+          D=~/.local/share/godot/export_templates/$GODOT.stable; mkdir -p ~/templates $D
+          if [ ! -f ~/templates/version.txt ]; then
+            curl -sSL -o t.tpz https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable_export_templates.tpz
+            unzip -oqj t.tpz templates/windows_release_x86_64.exe templates/android_release.apk templates/version.txt -d ~/templates
+            rm t.tpz
+          fi
+          cp ~/templates/* $D/
+      - name: Signing key and editor settings
+        id: key
+        env:
+          KS: ${{ secrets.CQRPG_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.CQRPG_KEYSTORE_PASSWORD }}
+        run: |
+          PIN=$(tr -d ' \r\n' < tools/release/key-fingerprint.txt | tr a-f A-F)
+          if [ -n "$KS" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > ~/release.keystore || { echo "::error::CQRPG_KEYSTORE_B64 is not valid base64"; exit 1; }
+            [ -n "$KS_PASS" ] || { echo "::error::The secret CQRPG_KEYSTORE_PASSWORD is missing"; exit 1; }
+            PASS="$KS_PASS"
+          else
+            cp tools/release/contraryquest-test.keystore ~/release.keystore
+            PASS=qrtestkey
+          fi
+          FP=$(keytool -list -v -keystore ~/release.keystore -storepass "$PASS" -alias "$ALIAS" 2>&1 | sed -n 's/.*SHA256: *//p' | head -1 | tr -d ':')
+          [ -n "$FP" ] || { echo "::error::Could not open the key: wrong password, or the alias is not '$ALIAS'"; exit 1; }
+          echo "Key fingerprint (SHA-256): $FP"
+          [ "$FP" = "$PIN" ] || { echo "::error::The key is not the pinned phone key ($PIN). Phones would have to uninstall. Not building."; exit 1; }
+          echo "fp=$FP" >> "$GITHUB_OUTPUT"
+          echo "$PASS" > ~/.kspass
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME_17_X64" > ~/.config/godot/editor_settings-4.5.tres
+      - name: Export Windows and Android
+        run: |
+          G=~/bin/Godot_v$GODOT-stable_linux.x86_64
+          VER=${{ steps.v.outputs.ver }}
+          # Android needs a version code that grows with every build: X.Y.Z -> X*10000 + Y*100 + Z.
+          CODE=$(echo "$VER" | awk -F'[.-]' '{print $1*10000 + $2*100 + $3}')
+          sed -i "s/^version\/code=.*/version\/code=$CODE/; s/^version\/name=.*/version\/name=\"$VER\"/; s/^package\/signed=.*/package\/signed=true/" export_presets.cfg
+          echo "Version $VER, Android version code $CODE"
+          mkdir -p build out
+          $G --headless --path . --export-release "Windows" build/$GAME.exe 2>&1 | tail -3
+          test -s build/$GAME.exe
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$HOME/release.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ALIAS \
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat ~/.kspass)" \
+            $G --headless --path . --export-release "Android" build/$GAME.apk 2>&1 | tail -3
+          rm -f ~/.kspass
+          test -s build/$GAME.apk
+          APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs build/$GAME.apk | tr -d ':' | grep -qi "SHA-256 digest ${{ steps.key.outputs.fp }}" \
+            || { echo "::error::The APK is not signed with the pinned key"; exit 1; }
+          W=out/$GAME-$VER-windows; mkdir -p $W
+          cp build/$GAME.exe LICENSES.md $W/
+          (cd out && zip -qr $GAME-$VER-windows.zip $GAME-$VER-windows && rm -r $GAME-$VER-windows)
+          cp build/$GAME.apk out/$GAME-$VER.apk
+          (cd out && sha256sum *.apk *.zip > SHA256.txt && cat SHA256.txt)
+      - name: Keep the test build for 3 days
+        if: steps.v.outputs.release != 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ContraryQuest-${{ steps.v.outputs.ver }}-test-${{ github.run_number }}
+          path: out/
+          retention-days: 3
+          compression-level: 0
+      - name: Publish the release
+        if: steps.v.outputs.release == 'yes'
+        run: |
+          VER=${{ steps.v.outputs.ver }}
+          TITLE="Contrary Quest $(head -1 patch-notes/$VER.md | sed 's/^# *//')"
+          tail -n +2 "patch-notes/$VER.md" > body.md
+          gh release create "v$VER" --target "$GITHUB_SHA" --title "$TITLE" --notes-file body.md \
+            out/$GAME-$VER.apk out/$GAME-$VER-windows.zip out/SHA256.txt

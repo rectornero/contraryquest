@@ -3,6 +3,7 @@ extends SceneTree
 ## 1. every Quest Script file parses  2. maps and placements are sound  3. no silent gates
 ## 4. every Story Step has a hint and every pin exists  5. every item has a name in Nero's voice
 ## 6. Day 1 plays through from the opening to bed, and paths open only when the bridge is fixed.
+## 7. builds: the export presets ship the story and data files, and this version has patch notes.
 
 var fails: Array[String] = []
 var passes := 0
@@ -109,6 +110,22 @@ func _run() -> void:
 	# a closed exit talks instead of going nowhere
 	main.enter_map("Fourleaves", Vector2i(1, 9))
 	ok(not story.talk_for("West Road").is_empty(), "the west road says why it is closed")
+
+	# 7. builds: story/ and data/ are plain files Godot only exports when the presets name them
+	var presets := ConfigFile.new()
+	ok(presets.load("res://export_presets.cfg") == OK, "export_presets.cfg loads")
+	var names := []
+	for sec in presets.get_sections():
+		if sec.ends_with(".options") or not presets.has_section_key(sec, "name"):
+			continue
+		names.append(presets.get_value(sec, "name"))
+		var inc: String = presets.get_value(sec, "include_filter", "")
+		var exc: String = presets.get_value(sec, "exclude_filter", "")
+		ok("story/*" in inc and "data/*" in inc, "%s build ships story/ and data/" % presets.get_value(sec, "name"))
+		ok("tests/*" in exc and "tools/*" in exc, "%s build leaves out tests/ and tools/" % presets.get_value(sec, "name"))
+	ok("Windows" in names and "Android" in names, "Windows and Android presets (got %s)" % [names])
+	var ver: String = ProjectSettings.get_setting("application/config/version", "")
+	ok(FileAccess.file_exists("res://patch-notes/%s.md" % ver), "patch notes for version %s" % ver)
 
 	print("check: %d passed, %d failed" % [passes, fails.size()])
 	for f in fails:
