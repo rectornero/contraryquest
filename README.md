@@ -16,7 +16,14 @@ Open the folder in Godot 4.5.1 and press Play. New game starts in Nero's house o
 ```
 ./run.sh check   # headless: Quest Script parses, maps, no silent gates, hints, items, Day 1 plays through
 ./run.sh shots   # screenshots into shots/ (needs xvfb-run)
+./run.sh export  # Windows build into export/windows/ (needs the Godot 4.5.1 export templates)
 ```
+
+## Builds
+
+Windows zip and Android APK come from `.github/workflows/release.yml`, which only runs when started by hand or by a
+`vX.Y.Z` tag (never on a push or a schedule). Patch notes live in `patch-notes/X.Y.Z.md`. Steps, signing key and cost:
+`tools/release/README.md`.
 
 ## Layout
 
@@ -28,6 +35,7 @@ Open the folder in Godot 4.5.1 and press Play. New game starts in Nero's house o
 | `data/items.json` | item names in Nero's voice |
 | `scripts/` | game code: `game.gd` state and saves, `qs/` Quest Script, `world/` map and people, `ui/` Ink toolkit, talk box, HUD |
 | `tests/` | `check.gd` (headless), `shots.gd` (screenshots) |
+| `export_presets.cfg`, `patch-notes/`, `tools/release/` | Windows and Android builds, release notes, test signing key |
 
 ## State (milestone 1)
 

@@ -16,3 +16,6 @@
   SC-304). Every asset gets a row in `LICENSES.md` before it goes in; every AI upload comes from `ai-allowlist/` with a
   line in `provenance.log`. Until art is approved, the game shows marked stand-ins, and reports say so first.
 - No servers, no network calls, no timers or schedules. Work on branches; `main` changes only with Nero's OK.
+- Builds: `.github/workflows/release.yml` runs only by hand or on a `vX.Y.Z` tag (Actions minutes are shared: claim the
+  Actions lock on the Artache Switchboard first). Releases only with Nero's OK. Never change the signing key without him
+  (`tools/release/README.md`). `story/` and `data/` are plain files: keep them in the presets' include filter.

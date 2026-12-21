@@ -11,6 +11,8 @@ Prefix QR (renamed from CQ on 13 Dec 2026: ConQuest's register already uses CQ).
 | QR-003 | Game code (`scripts/`, `tests/`) | code | written by Claude for Nero | Nero's | clear | allowlist | |
 | QR-004 | Story text (`story/`), hints, item names | text | Nero's canon; lines drafted by the offices | Nero's | clear | allowlist | |
 | QR-005 | Greybox map colours and stand-in discs | code-drawn stand-ins | `scripts/world/` | Nero's | clear | n/a | Placeholders, replaced by approved art. |
+| QR-006 | Godot 4.5.1 export templates (Windows, Android) | engine runtime | godotengine.org release files | MIT, plus the third-party notices in Godot's COPYRIGHT.txt | clear | n/a | Built into every Windows and Android build (21 Dec 2026). |
+| QR-007 | Godot's default app icon | stand-in icon | bundled in Godot's Android template | CC BY 4.0 (Godot logo, Andrea Calabró) | clear | never | Shown on the phone until an approved icon exists. Credit it while it ships. |
 
 ## From the RPG Maker MV version (not used in this rebuild)
 
