@@ -1,0 +1,204 @@
+# THE GIRL WHO PUNCHES THE PYRAMID · Episode 5 · DRAFT for Nero to steer (21 Dec 2026)
+# Canon (Nero): Ep 5 = desert, Pyramid job, newcomer Mara, who meets her brother Nadir. Hook: "a girl who keeps punching
+# the Pyramid". Mara and Nadir come from the desert monks' school. Mara: cute, too outgoing for her own safety.
+# Office pencil (E5-Q1 a, recommended): her graduation trial is "Open the Pyramid with an empty hand". Nadir passed by
+# finding the latch. The door opens if you knock politely. Swap the premise by answering E5-Q1.
+# Party here: Nero, Aria, Laura, Charlotte, Wilhelm, Zephir. Bond marks: [mood Name +1].
+# Marks carried into the rest of Ep 5 (not read in this scene): refused, said_no, race, offered_back, fourth_wall.
+#! title: The Girl Who Punches the Pyramid
+#! sub: Episode 5 · DRAFT. The job brings the guild to the Pyramid's door, and somebody is already working on it.
+#! parts: A=The door; B=Mara; C=Inside; D=Brother
+
+=== A01 | The door | scene
+note: Arrival at noon. Laura's job: a private client wants "a family keepsake" out of the Pyramid. Pay: a whole ledger page.
+[bg pyramid_door]
+-- The Pyramid is bigger than it looked from the bazaar, which is rude of it.
+-- At the foot of the great stone door, a girl in a monk's sash is punching it. Not angrily. Steadily, like a clock.
+-- THUD. THUD. THUD.
+Laura (worried): The job says the door is "currently closed". The job did not say why.
+Charlotte (annoyed): It's closed because it's a door. Doors are closed. That's the whole point of them.
+Zephir (sleepy): She's been at it since before we left Sabbia. You can hear it from the inn.
+Nero (thought): Somebody who works harder than me, on a job that's mine. I feel threatened and also relieved.
+> Walk up and say hello {go B01; off 0; why: The expected way in. Mara likes people who talk to her.; mood Mara +1}
+> Wait in the shade until she opens it for you {go A02; off 2; why: Pure Nero. Saves effort, costs a whole afternoon, and Laura counts every minute of it.; set waited_shade}
+> Ask Wilhelm to help her punch it {go A03; off 1; why: Kind and very wrong. Wilhelm loves a job with no thinking in it.; set wilhelm_punched; mood Wilhelm +1}
+
+=== A02 | The shade | scene
+-- Nero sits down in the Pyramid's shadow. The shadow moves. Nero moves with it. This takes two hours.
+Laura (stern): That's two hours. I have written down two hours.
+Nero: Where?
+Laura (stern): Page six.
+-- THUD. THUD. THUD.
+Aria (amused): She hasn't stopped once. I think she likes it.
+Nero (thought): Fine. If she won't open it for me, I'll have to commit the crime of talking to someone.
+-> B01
+
+=== A03 | Two fists | scene
+Wilhelm (happy): Punching a door! I can do that! I've done that! It's the main thing I do!
+-- Wilhelm takes the spot beside the girl. THUD-THUD. THUD-THUD. They fall into rhythm.
+Girl (happy): Oh! A guest! Nobody ever helps! Left hand, please, the right side of the door is sulking.
+Wilhelm (happy): It IS sulking. I can feel it.
+Charlotte (annoyed): Wilhelm, stop agreeing with a door.
+-- After twenty minutes the door is exactly as closed as before, and Wilhelm has made a friend for life.
+-> B01
+
+=== B01 | Mara | scene
+-- The girl turns round, sees six strangers, and beams as if they were all old friends.
+Mara (happy): Hi! I'm Mara! Are you here to open the Pyramid too? You can't. I'm doing it. But you can watch!
+Nero: How long have you been doing it?
+Mara (proud): Forty-one days!
+Nero: And how open is it?
+Mara (proud): Not yet!
+Laura (worried): Forty-one days of punching a stone door. Doesn't it hurt?
+Mara: Only the first twenty. Then your hands give up arguing.
+-- She shows her knuckles. They're fine. That's somehow worse.
+> "Why are you doing this?" {go B02; off 0; why: The straight question. She answers it straight, with her whole life story.; mood Mara +1}
+> "Can we pay you to stop?" {go B03; off 2; why: The guild way. Mara has never been offered money and doesn't know what it's for.; set offered_pay}
+> Knock on the door. Politely. {go C01; off 3; why: Skips her story entirely. It works, which is a problem for her, and the scene has to deal with that.; set knocked_first}
+
+=== B02 | The trial | scene
+Mara: It's my graduation! At the school in the dunes, the last trial is: "Open the Pyramid with an empty hand."
+Mara (proud): So: empty hand. Very empty. See? Nothing in it. Just hand.
+Zephir (sleepy): Has anyone ever passed?
+Mara (sad): My brother. Nadir. Six years ago. First try. He came back in an hour and never told me how.
+Mara (happy): So I've decided he punched it very, very hard, and I just haven't punched it hard enough yet!
+Aria (thought): She has decided that so firmly that it would be a crime to tell her anything else.
+-> B04
+
+=== B03 | Money | scene
+Nero: We have a job inside. What if the guild pays you, and you take a holiday, and we...
+Mara (puzzled): Pays me what?
+Nero: Money.
+Mara (puzzled): For what?
+Nero: For stopping.
+Mara (happy): Oh! No thank you! Stopping is free!
+Laura (thought): That's the first time anyone has turned down the guild's money. I'm going to need to sit down.
+-- Mara tells them everything anyway: the school, the trial, "Open the Pyramid with an empty hand", the brother who passed in an hour.
+-> B04
+
+=== B04 | Empty hand | scene
+note: The premise turn. Nero's laziness is about to be the answer. He doesn't know it yet.
+Mara (happy): Do you want to try? Everyone should try once! It's very good for the spirit.
+-- She steps aside and gestures to the door like a waiter showing a table.
+> Punch it, very gently {go B05; off 0; why: Plays along. Mara is delighted; the door is not.; mood Mara +1}
+> Knock, the way you knock on grandma's door {go C01; off 1; why: The answer, found by not trying. The scene's quiet joke: the laziest knock in the world.; set knocked}
+> "I'm not touching that. It's a door. It's not my door." {go B06; off 2; why: Nero refuses. The party ends up solving it without him, which he takes credit for.; set refused}
+
+=== B05 | Very gently | scene
+-- Nero makes a fist. Considers it. Taps the door with it, the way you'd tap a melon at the market.
+-- tok.
+-- Something inside the door goes click.
+Mara (stunned): ...
+Nero (thought): Oh no.
+-> C01
+
+=== B06 | Not my door | scene
+Charlotte (annoyed): Oh, for... Fine. FINE. I'll blast it.
+Zephir (sleepy): You'll blast us.
+Charlotte (annoyed): I'll blast it a LITTLE.
+-- Laura, who has said nothing, walks up to the door and knocks, the way you knock at an office before going in.
+-- Something inside the door goes click.
+Laura (worried): ...It said "enter". Doors usually say "enter". I didn't think it would count.
+[set laura_knocked]
+-> C01
+
+=== C01 | Click | scene
+-- The great stone door swings inward, slow and quiet, as if it had been waiting for someone to ask nicely.
+-- Cool air comes out. And sand, floating up instead of down.
+-- Mara looks at the open door. Then at her fists. Then at the open door.
+Mara (sad): ...Forty-one days.
+[if laura_knocked]
+Laura (worried): I'm so sorry. I'm so, so sorry. I just knocked. It's a habit. I knock on everything.
+[else]
+Nero: I'm sorry. I didn't do anything, I promise. Not doing things is my whole style.
+[/if]
+-- Mara's face does something complicated. Then it decides.
+Mara (happy): That's it! "Empty hand"! An empty hand is an open hand! You don't open a thing by HITTING it, you ask it!
+Mara (happy): Nadir didn't punch it at all, did he! He knocked! That SNEAK!
+Mara (happy): I have to tell him he's a sneak. Right now. Are you going inside? I'm coming inside.
+> "You can't come, it's a job." {go C02; off 1; why: Nero tries to say no. Mara doesn't know what "no" is for, either.; set said_no}
+> "You're hired. Unpaid. You said stopping is free; so is starting." {go C03; off 2; why: The guild's worst contract, signed in a second. Laura's ledger gets its first volunteer.; set mara_hired; mood Mara +1}
+> Say nothing. Let her walk in first. {go C04; off 0; why: The polite thing. She goes in punching the air with joy.; mood Mara +1}
+
+=== C02 | No | scene
+Nero: Sorry. It's a guild job. We can't just bring...
+-- Mara is already inside.
+Mara (happy): (from inside) It's COLD in here! And the sand goes UP! Come and see!
+Aria (amused): You were saying.
+Nero: I was saying "welcome to the guild".
+-> C04
+
+=== C03 | Unpaid | scene
+Laura (worried): We can't hire people without a contract.
+-- Mara takes Laura's pen, signs Laura's notebook on the open page (page six, as it happens) and hands the pen back.
+Mara (proud): Done!
+Laura (worried): That's... that's the debt page.
+Mara (happy): Then I'm helping with the debt! Even better!
+-> C04
+
+=== C04 | Inside | scene
+note: Inside, time runs a little backwards: the new thing of Ep 5 (E5-Q5 a: echo rooms). The rival party arrives here.
+[bg pyramid_hall]
+-- Inside, the sand rises in thin threads towards the ceiling. A block Wilhelm pushes slides back where it was, by itself, sulking.
+Zephir (thought): The room is undoing things. Not breaking them. Undoing. That's worse, and much more interesting.
+[if wilhelm_punched]
+Wilhelm (happy): The block's sulking too. This whole building sulks. I love it here.
+[/if]
+[if waited_shade]
+Laura (stern): Two hours and forty minutes, now. Page six is getting crowded.
+[/if]
+-- From the far end of the hall, footsteps. Precise ones. Six people step out of the dark in perfect order.
+Alfred (calm): The guild from Castle Town C. Again.
+-- And behind him, a young man in the same monk's sash as Mara, who stops dead.
+Nadir (stern): ...Mara?
+-> D01
+
+=== D01 | Brother | scene
+Mara (happy): NADIR! You SNEAK! You KNOCKED!
+Nadir (stern): I... It's a matter of interpretation.
+Mara (happy): You knocked and you never told me and I punched a door for forty-one days!
+Nadir (stern): Forty-one... (quietly) Your stance is still wrong, by the way.
+Mara (happy): MY STANCE OPENED NOTHING AND I DON'T CARE!
+[if knocked_first]
+Mara (proud): And HE knocked first! (points at Nero) Without even hearing my story! He's a natural sneak, like you!
+Nadir (stern): ...I'm not a sneak. (to Nero, quietly) Good knock, though.
+[/if]
+-- She hugs him. He lets her, and stands very straight while she does it, like a wall that's been told it's loved.
+Nero (thought): Families. They're like this everywhere. Loud, and then quiet, and then louder.
+> "So. We're both here for the same keepsake." {go D02; off 0; why: Back to the job. Sets up the race through the Pyramid.; set race}
+> "Take her with you. She's family." {go D03; off 2; why: Nero offers to give Mara up for her own good. She refuses so hard it becomes her joining scene.; set offered_back; mood Mara +2}
+> "Who's playing us right now, do you think?" {go D04; off 3; why: The first fourth-wall gag of the game (your rule: from Ep 5). Everyone stares at the player. Then they don't.; set fourth_wall}
+
+=== D02 | Same job | scene
+Alfred (calm): We're here because the Pyramid is the centre of the Breaks in the south. Whatever is inside should be kept safe.
+Nero: We're here because a man in a nice coat pays well.
+Alfred (calm): Then may the better guild win.
+Nadir (stern): Mara. Come with us. It's safer.
+Mara (happy): No! I'm with the knockers now!
+-- The rival party moves off in a tidy line. Mara cracks her knuckles at the dark.
+[if offered_pay]
+Mara (happy): And I still don't want your money! I'm a volunteer! Volunteering is when you do it anyway!
+[/if]
+[if mara_hired]
+Laura (worried): She's on page six. She's legally ours. I don't know how I feel about that.
+[/if]
+[end Mara joins: the race through the Pyramid]
+
+=== D03 | Family | scene
+Nero: Go with him. Really. He's your brother, he's precise, he probably packs sandwiches.
+Mara (puzzled): You're giving me away? You only just got me!
+Nero: That's the best time. Before anyone gets attached.
+Mara (proud): Too late. I'm attached. I attach very fast. Ask anyone. Ask that door.
+Nadir (calm): ...She's right. She does. (to Nero) Keep her stance straight.
+Nero: I can't keep my own stance straight.
+Nadir (calm): Then she'll keep yours.
+[end Mara joins: Nadir's blessing]
+
+=== D04 | Who's playing us | scene
+-- Nero turns and looks out of the screen. For a second, everyone does: both parties, Mara, a startled bat.
+Nero: ...Somebody's playing us. Right? Somebody's choosing what I say.
+Charlotte (annoyed): Nobody's choosing what you say. Nobody would CHOOSE that.
+Zephir (sleepy): (quietly, to nobody) Fair question, though.
+-- Everyone looks back at each other, embarrassed, the way people do after singing along to something in public.
+Mara (happy): I hope they're nice! Hi! I'm Mara!
+[end Mara joins: she waved at you]

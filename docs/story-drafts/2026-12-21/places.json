@@ -1,0 +1,355 @@
+{
+  "title": "New places to work on later",
+  "note": "Eight optional places (Office hypotheses, 21 Dec 2026), each reachable as a side trip from the canon route, never required. Each brings one new thing to learn, three named people with a small arc, sample gabs, a tie to canon and its Abyss Break version. Answer by code, for example \"P3 b\", or drop a place with \"P3 no\". Names: planned city names from the canon list are used where they fit (Lucia, Ottavio, Ulrich, Hana, Layla, Kasim, Reinhardt, Pip and Poppy); the rest are new Office names, so nobody already in Ep 1 to 4 gets a second job.",
+  "route": [
+    {
+      "id": "R0",
+      "name": "Fourleaves",
+      "ep": "0",
+      "x": 8,
+      "y": 62
+    },
+    {
+      "id": "R1",
+      "name": "Route 1 and the Forgotten Ruins",
+      "ep": "1",
+      "x": 22,
+      "y": 50
+    },
+    {
+      "id": "R2",
+      "name": "Castle Town C",
+      "ep": "2",
+      "x": 38,
+      "y": 44
+    },
+    {
+      "id": "R3",
+      "name": "Enetia",
+      "ep": "3",
+      "x": 40,
+      "y": 78
+    },
+    {
+      "id": "R4",
+      "name": "Great Library",
+      "ep": "4",
+      "x": 56,
+      "y": 26
+    },
+    {
+      "id": "R5",
+      "name": "Desert and Pyramid",
+      "ep": "5",
+      "x": 64,
+      "y": 82
+    },
+    {
+      "id": "R6",
+      "name": "Graveyard and Imperial Grave",
+      "ep": "6",
+      "x": 72,
+      "y": 56
+    },
+    {
+      "id": "R7",
+      "name": "Autumn hills, hot springs",
+      "ep": "7",
+      "x": 80,
+      "y": 30
+    },
+    {
+      "id": "R8",
+      "name": "Luxenheim",
+      "ep": "8",
+      "x": 90,
+      "y": 52
+    },
+    {
+      "id": "R9",
+      "name": "Helland and the Abyss rim",
+      "ep": "9",
+      "x": 94,
+      "y": 84
+    }
+  ],
+  "places": [
+    {
+      "id": "P1",
+      "name": "The Lost and Found Post",
+      "where": "On the road between Castle Town C and Enetia; opens in Ep 3",
+      "near": [
+        "R2",
+        "R3"
+      ],
+      "x": 30,
+      "y": 66,
+      "pitch": "A waystation where everything lost anywhere in the world eventually turns up, sorted on shelves by a very tired mimic.",
+      "new": "Returns: every lost thing has an owner somewhere on the map. Returning it adds a line to the Who's Who page and changes that person's next gab. Nothing is timed; things wait on the shelf forever.",
+      "people": [
+        "Bookend, a mimic (Dog-Ear's cousin) who runs the Post and is lost himself: he can't remember what shape he was born as.",
+        "Signora Ombretta, who comes every week looking for an umbrella she lost forty years ago. It is on the shelf. She doesn't want it back; she wants a reason to come.",
+        "Pip and Poppy, twin couriers who race each other to deliver the found things and always arrive together."
+      ],
+      "gabs": [
+        "Bookend: Left boot, size nine, smells of regret. Shelf four.",
+        "Ombretta: Not today. Maybe next week. The walk is good for my knees.",
+        "Nero (thought): If I lose something here, does it come back to me, or do I have to come back to it?"
+      ],
+      "canon": "Jimmy and Jesse's stolen guild signs end up here, one per episode, in a pile Bookend has started calling \"the collection\".",
+      "break": "During its Break, things start arriving before they're lost. Nero finds his own satchel on the shelf while still wearing it.",
+      "question": {
+        "q": "What shape was Bookend born as?",
+        "opts": [
+          "A treasure chest, like every mimic. He just never liked being looked into.",
+          "A guild ledger. He was Castle Town C's first ledger and ran away when the debt got too big.",
+          "Nobody knows, and the side quest is about deciding that it doesn't matter."
+        ],
+        "rec": 1,
+        "why": "It ties a small side place to Laura and the debt, and gives her a reason to visit."
+      }
+    },
+    {
+      "id": "P2",
+      "name": "Tomorrowmaybe",
+      "where": "A village in a fold of the hills off the road to the Great Library; opens in Ep 4",
+      "near": [
+        "R2",
+        "R4"
+      ],
+      "x": 44,
+      "y": 18,
+      "pitch": "A village where everything is postponed. The harvest festival has been \"tomorrow\" for thirty years and everyone is very excited about it.",
+      "new": "The order of laziness: every villager will do one thing only after someone else has done theirs. You untangle the chain like a puzzle; Nero's nag meter runs backwards here (people nag HIM to wait).",
+      "people": [
+        "Mayor Domani, who keeps a ribbon ready to cut and has never once cut it. He's afraid the festival won't be as good as he's imagined.",
+        "Lucia, the baker, who has baked the festival cake every evening for thirty years and eaten it every morning.",
+        "Ottavio, a boy who was born on a \"tomorrow\" and has never had a birthday."
+      ],
+      "gabs": [
+        "Domani: Tomorrow! Definitely tomorrow. Possibly. Tomorrow-ish.",
+        "Lucia: Cake? It's for the festival. (she eats it)",
+        "Laura (thought): Thirty years of postponed paperwork. I need to lie down. I also want to live here."
+      ],
+      "canon": "The party's favourite reading of The Quest(TM) = \"Tomorrow Maybe\" is this village's motto, carved over the gate. Nobody in the party points it out; one gab just reads the sign.",
+      "break": "During its Break, tomorrow actually arrives, all thirty years of it at once: thirty festivals in one night, and the village has to decide which one is real.",
+      "question": {
+        "q": "How does the festival finally happen?",
+        "opts": [
+          "Ottavio cuts the ribbon himself, because it's finally his birthday, and nobody can say no to a birthday.",
+          "It never happens, and that's the point: the village is happy waiting. The side quest ends with Nero agreeing to come back \"tomorrow\".",
+          "The party throws a small, bad festival on the spot, and it's so much worse than anyone imagined that the village relaxes and has the real one."
+        ],
+        "rec": 2,
+        "why": "Weak party, good result: a small bad festival is the most CQ answer, and it echoes the prologue festival."
+      }
+    },
+    {
+      "id": "P3",
+      "name": "The Retired Heroes' Home",
+      "where": "A big old villa above Enetia's coast; opens after Ep 3",
+      "near": [
+        "R3"
+      ],
+      "x": 50,
+      "y": 92,
+      "pitch": "Where old heroes go when the quests stop. Grandpa Ettore's old party lives here, bickering, playing cards and pretending they're still on call.",
+      "new": "Retired techniques: each old hero teaches one move that's useless on its own and perfect in a flaw combo (a shout that only works if you're losing, a shield you can only raise sitting down).",
+      "people": [
+        "Dame Rosamund, the old party's knight, who still polishes armour she can't lift and lifts Nero instead, to prove a point.",
+        "Brother Alvise, the old healer, who heals everything except his own bad jokes.",
+        "Fiore, the youngest of them at seventy, who was the party's map reader and has never once been lost, except on purpose."
+      ],
+      "gabs": [
+        "Rosamund: Ettore's grandson? He was lazy too. Laziest man who ever saved the world.",
+        "Alvise: Why did the hero cross the road? Because the quest said so. (silence) Tough crowd.",
+        "Nero (thought): They talk about grandpa like he's away on a trip. Nobody says where."
+      ],
+      "canon": "Foreshadows that grandpa is the old Hero and the living seal without saying it. The old party never says where Ettore went; they set a place for him at every meal.",
+      "break": "During its Break, the old heroes all wake up young for one night, and spend it doing nothing heroic at all: they go dancing.",
+      "question": {
+        "q": "What do the old heroes know about grandpa?",
+        "opts": [
+          "Everything. They visit the seal in turns, and they've been told not to tell Nero. Fiore nearly does.",
+          "Only that he left one night and said \"keep my chair\". They've kept it for twenty years.",
+          "Nothing, and they've made up a different heroic story each, and argue about which one is true."
+        ],
+        "rec": 1,
+        "why": "\"Keep my chair\" is warm, sad and small, and pays off in the epilogue when grandpa comes home."
+      }
+    },
+    {
+      "id": "P4",
+      "name": "Snoozewood",
+      "where": "A forest beside Route 1; opens in Ep 1 but only fully explorable later",
+      "near": [
+        "R1"
+      ],
+      "x": 14,
+      "y": 34,
+      "pitch": "A forest that only grows while nobody's watching. Paths appear when you stand still; they close when you hurry.",
+      "new": "Stillness: standing still on special clearings lets the path grow towards where you're looking. Patience as a skill; Nero is the best at it in the whole game, and the only time he's best at anything.",
+      "people": [
+        "Old Amedeo, who has stood in the same clearing for so long that a bird lives in his hat. He's waiting for the path to his late wife's favourite glade.",
+        "Selva, a ranger who can't stop moving and has never seen the forest's heart. She needs someone lazy to guide her.",
+        "Sir Grumblecap (the monster), a mushroom who hates being woken and becomes the guild's night porter if befriended."
+      ],
+      "gabs": [
+        "Amedeo: Shh. It's growing. You can hear it if you're bored enough.",
+        "Selva: I've walked this forest for ten years and never once arrived anywhere.",
+        "Nero: Finally. A place that respects my talents."
+      ],
+      "canon": "The pillar made into a map: a weakness that becomes a strength with friends. Selva can't reach the heart alone; Nero can't be bothered alone; together they get there.",
+      "break": "During its Break, the forest grows only while you ARE watching, and everyone has to learn to keep their eyes open. Nero hates it.",
+      "question": {
+        "q": "What's at Snoozewood's heart?",
+        "opts": [
+          "A clearing with one bench, perfectly placed, and a view of all of Fourleaves. Grandpa carved his initials in it.",
+          "A sleeping old monster as big as a hill who is the forest. Waking it is a choice, and the game remembers it.",
+          "Amedeo's wife's glade, full of flowers, and a note she left for him. The side quest is walking him there, slowly."
+        ],
+        "rec": 2,
+        "why": "A small, finished story about patience and love; and the gentlest possible reward for the laziest skill."
+      }
+    },
+    {
+      "id": "P5",
+      "name": "The Second-Hand Dungeon",
+      "where": "Under the hills near Castle Town C; opens in Ep 2",
+      "near": [
+        "R2"
+      ],
+      "x": 34,
+      "y": 24,
+      "pitch": "A dungeon sold off by a retired villain who moved south for his health. Its monsters now run it as a cooperative and need a manager.",
+      "new": "Dungeon management: you set the traps, rooms and rest breaks for the monster staff, then visiting adventurers try it. Monsters befriended elsewhere can be hired here. It feeds the Castle Town C revival.",
+      "people": [
+        "Tuskback the foreman, who takes his job very seriously and has written a 40-page safety manual for traps.",
+        "Bobbin, a construct receptionist who greets every adventurer with \"welcome, please don't hurt anyone, including yourself\".",
+        "Greta, an adventurer who comes back every week because it's the only dungeon that gives her a cup of tea at the end."
+      ],
+      "gabs": [
+        "Tuskback: Trap three is decorative. It's in the manual. Read the manual.",
+        "Bobbin: Welcome! Please mind the pit. The pit has feelings.",
+        "Laura: A business with a positive ledger? Down here? Show me everything."
+      ],
+      "canon": "The monster recruiting loop gets a home. It also makes the Luxen Empire's suspicion meter rise faster (a guild running a dungeon!), feeding Ep 8.",
+      "break": "During its Break, the dungeon runs itself backwards: adventurers are trapped, then un-trapped, then very confused, then they leave a five-star review.",
+      "question": {
+        "q": "Who was the villain who sold it?",
+        "opts": [
+          "A minor demon lord, now retired and running a lemon farm, who writes the guild letters full of advice nobody asked for.",
+          "Nobody: the monsters made up a villain so adventurers would keep coming. The \"villain\" is a coat on a hat stand.",
+          "Dad (Leone), who won it in a card game years ago and lost the deed in another. The deed is in the Lost and Found Post."
+        ],
+        "rec": 1,
+        "why": "A coat on a hat stand is the funniest, keeps the cast small, and mirrors the game's own twist (a villain who isn't)."
+      }
+    },
+    {
+      "id": "P6",
+      "name": "The Paper Wall",
+      "where": "The empire's customs border on the road to Luxenheim; opens in Ep 7",
+      "near": [
+        "R7",
+        "R8"
+      ],
+      "x": 88,
+      "y": 14,
+      "pitch": "A wall made entirely of forms. To cross the border you must fill in the right ones, in the right order, with the right stamps. Nobody has ever got it right.",
+      "new": "Forms as puzzles: Laura leads, and for once her flaw (slave to the rules) is a superpower. The party's other flaws turn into creative ways to misfile.",
+      "people": [
+        "Clerk Ulrich, who has worked the wall for thirty years and dreams, secretly, of somebody getting a form right.",
+        "Inquisitor Varga's assistant Hana, who stamps everything \"pending\" because she's afraid of deciding.",
+        "A smuggler called Kasim (the gacha seller), who crosses every week without forms, and nobody knows how."
+      ],
+      "gabs": [
+        "Ulrich: Form 12-B. Then 12-A. Then 12-B again, but sadder.",
+        "Hana: Pending. Pending. Also pending. (stamps her own hand) Pending.",
+        "Laura (happy): I was born for this. I'm going to cry."
+      ],
+      "canon": "Sets up Luxenheim's order and its Wishing Shrines' licensing (\"K. & Co., Blue Town\" on the stamps), and it's Laura's best day in the whole game, right before her worst.",
+      "break": "During its Break, every form fills itself in and nobody trusts it.",
+      "question": {
+        "q": "How does Kasim cross without forms?",
+        "opts": [
+          "He walks through the Gift Exemption gate: anything given away for free needs no form. He gives away every shrine token he carries, and buys them back on the other side.",
+          "He doesn't. He's been living in the gap inside the wall for years. It's very cosy.",
+          "Ulrich lets him through because he's the only person who says good morning."
+        ],
+        "rec": 2,
+        "why": "A small kindness is the real stamp; it lets Kasim be a person and not only a seller."
+      }
+    },
+    {
+      "id": "P7",
+      "name": "The Borderless Inn",
+      "where": "Exactly on the line between the human world and Helland, reachable only after Ep 8",
+      "near": [
+        "R8",
+        "R9"
+      ],
+      "x": 82,
+      "y": 70,
+      "pitch": "An inn built across the border. Half its rooms are in the human world, half in Helland, and the corridor floor has a painted line nobody is supposed to stand on.",
+      "new": "Two-sided rooms: puzzles where a thing on one side of the line is its opposite on the other (a stern portrait smiles, a locked door is wide open). The first place you see what demon life is like before Ep 9.",
+      "people": [
+        "Mamma Fumo, the innkeeper, a demon who cooks on the Helland side and serves on the human side, and has opinions about both kitchens.",
+        "Her husband Gualtiero, a human who has never once crossed the line, and is about to.",
+        "Brezza's little sister Ventola, who wants to be a maid like Brezza and is terrible at it, joyfully."
+      ],
+      "gabs": [
+        "Mamma Fumo: Humans salt too much. Demons don't salt at all. I salt on the line.",
+        "Ventola: I broke a plate! I'll break another one! Practice!",
+        "Aria (calm): Mimì's shop is two streets from here. (she doesn't say who Mimì is)"
+      ],
+      "canon": "Gives Aria a place to be herself before the finale, and lets the player meet ordinary demons (slacking, retrying, not dwelling on blame) before Helland. Mom's shop is mentioned, not visited.",
+      "break": "During its Break, the line moves through the inn every hour, and every guest wakes up in a different country.",
+      "question": {
+        "q": "Does Nero meet mom (Mimì) here?",
+        "opts": [
+          "No. Only her shop's sign, through a window on the Helland side. He doesn't go in. Ep 9 keeps the meeting.",
+          "Yes, by accident: she's buying salt from Mamma Fumo. They don't know each other. She's kind to him for one minute, and he never finds out who she was until Ep 9.",
+          "She sends a cake, unsigned. It's the same cake grandma Agata makes."
+        ],
+        "rec": 1,
+        "why": "One kind minute between strangers who are mother and son is quiet, and it makes the Ep 9 meeting land twice."
+      }
+    },
+    {
+      "id": "P8",
+      "name": "Blue Town",
+      "where": "A tidy factory town south of Luxenheim; opens in Ep 8 (optional, after the breakout)",
+      "near": [
+        "R6",
+        "R8"
+      ],
+      "x": 74,
+      "y": 94,
+      "pitch": "The town where the Wishing Shrines are made, printed on every shrine plate as \"Licensed by K. & Co., Blue Town\". Cheerful, clean, very well paid, and nobody who works here ever uses a shrine.",
+      "new": "Workshop puzzles: the party takes shifts on the line (sorting, assembling, painting) and each shift reveals one small, honest thing about how the shrines are built. No lectures; the player puts it together.",
+      "people": [
+        "Signor K., the founder, a mild old man who never meant it to get this big and now only makes music boxes in his back room.",
+        "Layla, a line worker who paints the shrines' smiling faces and paints her own children's toys without faces at all.",
+        "Captain Reinhardt, off duty, visiting his brother here, who starts to wonder where the empire's money comes from."
+      ],
+      "gabs": [
+        "Worker: Use one? Us? Oh, no. We just make them. (laughs, kindly)",
+        "Signor K.: I wanted to make music boxes. People liked the music more when it was a surprise.",
+        "Zephir (thought): A town that knows exactly what it makes, and has decided not to think about it. That's a very human skill."
+      ],
+      "canon": "Leads quietly to Chancellor Gregor (the real profiteer) without a speech. Silent, ironic, never preachy: NPCs sell cheerfully, nobody here is mocked.",
+      "break": "During its Break, every shrine in the town plays its fanfare at once, all night, and the workers sleep through it, because they always have.",
+      "question": {
+        "q": "What does Signor K. do when the party finds him?",
+        "opts": [
+          "He gives Nero the first music box he ever made, with no machine inside, just a song. It becomes a key item in Ep 9 (it can quiet the Hoard's cheering for a moment).",
+          "He asks the party to break his first shrine, the prototype, because he can't. They do, and it's the gentlest boss fight in the game.",
+          "Nothing. He's too tired. He just plays them a tune. The quest is listening to the whole thing."
+        ],
+        "rec": 0,
+        "why": "A real, useful gift from the man who started it, with no blame attached, and it ties straight into the Hoard."
+      }
+    }
+  ]
+}

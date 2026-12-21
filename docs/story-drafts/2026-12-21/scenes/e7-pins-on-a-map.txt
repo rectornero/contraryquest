@@ -1,0 +1,121 @@
+# PINS ON A MAP · Episode 7 · DRAFT for Nero to steer (21 Dec 2026)
+# Canon (Nero): Ep 7 = autumn hills and hot springs, no newcomer, the calm before the storm. Laura works out who the
+# client is in Ep 7 and stays quiet (her optional subplot: ledger page six, a courier's seal she recognises, a letter
+# she burns). Laura: scholarly, the only level-headed one, a slave to the ledger, freezes when plans break.
+# Office pencil: E7-Q1 a (Laura booked a mandatory staff retreat), E7-Q2 a (she does the maths on the job map),
+# E7-Q3 b (Matilda at the notice board, looking from a poster to Nero's face). Laura is the one you play here.
+# The job places on the map (well under CTC, sunk chapel off Enetia...) are Office guesses where the old scripts may differ.
+# Marks carried into Ep 8: found_seventh, page_six, hid_map, kept_pin, nearly_told, saw_matilda.
+#! title: Pins on a Map
+#! sub: Episode 7 · DRAFT. A quiet evening at the inn in Fumaria. Laura can't stop counting.
+#! parts: A=The retreat; B=The map; C=What she does with it
+
+=== A01 | The retreat | scene
+note: A Laura vignette: the player plays Laura. Warm, small, funny, and then very quiet.
+[bg inn_evening]
+-- The inn at Fumaria smells of cedar and steam. Lantern leaves hang over every door for tomorrow's festival.
+-- In the common room, the guild is resting, under protest.
+Charlotte (annoyed): I don't understand how to rest. What do I do with my hands?
+Wilhelm (happy): You hold a cup! Look! Cup! Resting!
+Zephir (sleepy): I've been resting professionally for years. Watch and learn. (he lies down on the bench and is asleep before he finishes "learn")
+Nero: Laura. This was your idea. You have to rest too. It's in the charter. You read it to us. Twice.
+Laura (worried): I am resting. I'm resting very hard. I'm just also... checking the job sheets.
+-- She has three folders open. And a pencil behind each ear.
+> Close the folders and play cards with them {go A02; off 1; why: Laura tries to rest. She's terrible at cards, and the map comes to her anyway.; mood Nero +1; set played_cards}
+> Keep working, but in the corner where nobody can see {go B01; off 0; why: The expected Laura. Everyone pretends not to see the pencils.}
+> Ask the inn's lady at the notice board for a map of the region {go A03; off 2; why: A tiny errand that plants Matilda for Ep 8 (E7-Q3 b).; set saw_matilda}
+
+=== A02 | Cards | scene
+-- Laura plays one hand of Mermaid's Purse with Nero, Mara and Wilhelm. She loses it by doing the scoring for everyone else and forgetting her own.
+Mara (happy): You lost! You lost so well! You counted all our points!
+Laura (happy): I... I suppose I did.
+Nero: That's the most relaxed I've ever seen you. You smiled for nearly a whole round.
+-- Laura laughs. Then her eyes fall on the job sheets, peeking out of her bag, and on the little numbers she writes in every corner: the place, the date, the pay.
+-- She knows how many jobs there have been. She's never once laid them all out together.
+-> B01
+
+=== A03 | The notice board | scene
+-- The notice board by the stairs is mostly lost cats and lantern sellers. And, pinned in the middle, Nero's face. The good poster, the one where he looks brave.
+-- A tall young woman out of uniform is reading it. She looks at the poster. Then across the room at Nero, who is trying to balance a cup on Wilhelm's head. Then at the poster again.
+Laura (worried): ...Good evening. Do you have a map of the region? For... resting.
+Matilda (calm): Top drawer. (a pause) Your friend there. Is he very dangerous?
+Laura (worried): He's... he's very lazy.
+Matilda (calm): That's what I thought.
+-- She takes the poster down, folds it neatly, and puts it in her coat. Laura doesn't know why that frightens her more than leaving it up.
+-> B01
+
+=== B01 | The map | scene
+note: The premise turn (E7-Q2 a). Laura sees the shape because she is the only one who ever wrote every job down.
+-- Late, when the others have gone to the springs, Laura spreads the map on the table and puts a pin on every place a job sent them.
+-- The Forgotten Ruins. The well under Castle Town C. The sunk chapel off Enetia. The Great Library's lowest stack. The Pyramid. The Imperial Grave.
+-- Six pins. She takes out the old guild charter (the one dad's guild was founded on, a hundred years ago) and opens it at the back, where there's a drawing she has never looked at properly.
+-- A ring of seven points, with lines between them. It's labelled, in the old hand, "the Gate, and its keys".
+-- She lays the drawing over the map. Six of the seven points sit exactly on her pins.
+Laura (thought): ...Oh.
+Laura (thought): Oh, no. Oh, no, no. That's not resting.
+> Count it again {go B02; off 0; why: Laura checks her maths, because that's who she is. The answer doesn't change.}
+> Find the seventh point {go B03; off 1; why: She looks for where the last job will be. It's Luxenheim. Ep 8, planted.; set found_seventh}
+> Take out page six of the ledger {go B04; off 2; why: The page with the courier's seal she recognised in Ep 2. Two clues become one answer.; set page_six}
+
+=== B02 | Again | scene
+-- She counts again. Six pins. Six points. She measures the distances with her pencil. They match to the width of the lead.
+-- She counts a third time, out loud, in a whisper, like a prayer that doesn't work.
+Laura (thought): Every job we've ever done was a key. Somebody has been sending us to collect the keys to the Gate.
+Laura (thought): And the only one who'd want the Gate opened is on the other side of it.
+-> C01
+
+=== B03 | Seven | scene
+-- The seventh point sits in the middle of the empire's capital. Luxenheim. Right on the great square.
+-- Laura looks at the job folder for next month. It's thin. It says, in the client's lovely handwriting: "The last delivery. Luxenheim, the square. Easiest job yet."
+Laura (thought): Easiest job yet.
+-- She closes the folder very gently, as if it might hear her.
+-> C01
+
+=== B04 | Page six | scene
+-- Page six of the ledger: the guild's debts, in dad's messy writing, and in the margin, a wax seal from the very first job's payment. Twisted horns, very elegant. She's seen it on every payment since.
+-- Next to it, she finds a note she wrote months ago, on her first week at the new desk, and forgot: "The seal = the old crest of the other side? Check."
+-- She never checked. She was busy keeping them alive.
+Laura (thought): The other side. The Gate. The keys. It's not a client. It's a country.
+-> C01
+
+=== C01 | What she does with it | scene
+note: Canon: she stays quiet. The options are how she stays quiet, and what it costs her. None of them tell Nero.
+-- Footsteps on the stairs: the others coming back from the springs, pink and noisy. Nero's voice, complaining about a frog.
+-- Laura has perhaps ten seconds.
+> Pull the pins out and fold the map away {go C02; off 0; why: Canon: she hides it and says nothing. She's very good at pretending everything is in order.; set hid_map}
+> Leave one pin in, on Luxenheim {go C03; off 2; why: She hides the shape but keeps the last point, like a promise to herself. The pin turns up again in Ep 8.; set kept_pin}
+> Start to tell Nero, and say something else {go C04; off 3; why: She tries, and can't. You see how close she came. Canon holds: what she says instead is about the frog.; set nearly_told; mood Nero +1}
+
+=== C02 | Folded | scene
+-- Six pins back in the tin. Map folded along its old creases. Charter closed. Pencils back behind her ears.
+-- When the door opens, Laura is reading a pamphlet about the festival with great interest.
+Nero: There was a frog in the hot spring. A whole frog. Just sitting there. Like a person.
+Laura (happy): Frogs like warm water. It's in the pamphlet.
+Nero: You read the pamphlet? Look at you. Resting.
+Laura (happy): Resting very hard.
+[if saw_matilda]
+-- On the stairs, the tall woman from the notice board passes them, nods to Laura, and doesn't look at Nero at all, which is worse.
+[end The quiet ledger: Laura says nothing]
+[/if]
+[end The quiet ledger: Laura says nothing]
+
+=== C03 | One pin | scene
+-- She pulls five pins and leaves one, in the middle of Luxenheim, then folds the map round it so the point pricks through the paper.
+-- She puts the map in the inside pocket of her coat. She'll feel it there for the rest of the episode, every time she leans forward.
+Nero: There was a frog in the hot spring. A whole frog. Like a person.
+Laura (happy): Was it resting?
+Nero: Better than you, anyway.
+[end One pin: Laura carries Luxenheim]
+
+=== C04 | Nearly | scene
+-- The door opens. Nero comes in, hair everywhere, holding a towel like a shield.
+Laura (worried): Nero. Can I... I need to tell you something about the jobs.
+Nero: Is it bad? Is it the debt? It's the debt.
+-- He looks so tired, and so happy, and so pink from the steam. Tomorrow is the festival. He's been looking forward to it all week, in his way, which is mostly napping in its direction.
+Laura (worried): ...There was a frog in the hot spring. Earlier. I saw it in the pamphlet.
+Nero: THERE WAS. I SAW IT. LIKE A PERSON.
+-- He sits beside her and tells her all about the frog. She listens to every word. She doesn't hear any of them.
+[if played_cards]
+-- Later, she plays one more hand of cards with him, and loses on purpose, and he notices, and doesn't say.
+[/if]
+[end Nearly: the frog]

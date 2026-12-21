@@ -1,0 +1,162 @@
+# THE LAST DELIVERY · Episode 8 · DRAFT for Nero to steer (21 Dec 2026)
+# Canon (Nero): Luxenheim. Alfred's canon party catches Nero handing over the last artifact and exposes him as a
+# "traitor". Nero learns late (Ep 8) who he worked for. Aria works for the Dragon; her romance runs backwards (she
+# distances as she realises she cares). Brezza = Aria's maid, a Helland demon. Matilda = empire guard who turns rogue.
+# Office pencil: E8-Q1 b (Aria tells him the night before; he goes anyway), E8-Q3 a (Jimmy leads Alfred there by
+# accident). The first node lets you play all three E8-Q1 premises. Ends at the arrest; the trial and Prison Island follow.
+#! title: The Last Delivery
+#! sub: Episode 8 · DRAFT. The easiest job yet: walk into the capital, hand over a parcel, walk out.
+#! parts: A=The night before; B=The square; C=Traitor
+
+=== A00 | Director's switch | hub
+note: Pick the E8-Q1 premise to play. In the game only one of these exists.
+-- When does Nero find out who the client is?
+> The night before, from Aria (Office pick) {go A01; off 0; why: E8-Q1 b. He goes anyway. That makes him a hero who isn't, on purpose.; set told_by_aria}
+> At the handover, from Alfred, with everyone watching {go B01; off 0; why: E8-Q1 a. He learns it at the same moment the world does.; set told_by_alfred}
+> At the handover, when the courier lowers her hood {go B01; off 0; why: E8-Q1 c. It's Brezza, Aria's maid, whom he met in Episode 1.; set told_by_brezza}
+
+=== A01 | The night before | scene
+[bg luxenheim_roof]
+-- An inn roof in Luxenheim, the night before the job. The capital glows below, tidy and bright, Wishing Shrines on every corner like streetlamps.
+-- Aria sits on the ridge with her knees up. She's been quiet all week. She's been quiet, in fact, since the hot springs.
+Aria (sad): Nero. Tomorrow's job. Don't do it.
+Nero: It's the easiest job we've ever had. Walk in, hand over a parcel, walk out. I've been training for this my whole life.
+Aria (sad): The client is the Demon Lord.
+-- Nero waits for the joke. Aria doesn't have one.
+Aria (sad): I work for him. I always have. I was sent to Fourleaves to make sure you'd follow me out of it. Every job was his. Every Shiny Thing.
+Aria (sad): I was supposed to tell you after. When it was done. I'm telling you before, because...
+-- She doesn't finish. That's the most honest sentence she's ever said to him.
+> "Is he going to hurt anyone?" {go A02; off 0; why: Nero's real question. Aria's answer is the Dragon's whole canon: he isn't evil.; mood Aria +1}
+> "Were you ever really flirting with me, or was that the job?" {go A03; off 1; why: The backwards romance turns. She can't answer it, which answers it.; set asked_flirting; mood Aria +2}
+> Say nothing and lie down on the roof {go A04; off 2; why: Nero's oldest move. It turns into the most important thing he's ever decided, lying down.; set lay_down}
+
+=== A02 | Hurt | scene
+Aria (calm): He wants the Gate open. Not to conquer you. To go home through it, and come back, and go home again. Like a door. Like a normal country.
+Aria (calm): He thinks humans are the dangerous ones.
+Nero: We kind of are.
+Aria (amused): That's what he says.
+-> A05
+
+=== A03 | The job | scene
+Aria (flustered): That's... that was... I was told to keep you close. So I kept you close.
+Aria (sad): And then I didn't want to stop. And then I didn't want to be told to.
+Nero: So, the job at first. Then not the job.
+Aria (flustered): Don't make it sound simple. It's very complicated. I'm a very complicated demon.
+Nero (thought): She said demon. She said it like I knew. Maybe I did. I'm very lazy about knowing things.
+-> A05
+
+=== A04 | Lying down | scene
+-- Nero lies back on the tiles and looks at the sky over Luxenheim, which has fewer stars than Fourleaves because the empire lights everything.
+Nero: ...If I don't do the job, the guild closes. Laura's desk goes. Pim's job goes. The monsters in Castle Town C lose their houses.
+Nero: If I do the job, something opens that I don't understand.
+Aria (sad): Yes.
+Nero: You asked me not to. You've never asked me for anything that wasn't a shopping list.
+-- He stays lying down so long that she lies down too.
+-> A05
+
+=== A05 | Anyway | scene
+Nero: I'm going to do it anyway.
+Aria (sad): ...Why?
+Nero: Because the guild's the only thing my dad left me that wasn't a debt. And because you didn't lie to me tonight, and I want to see what happens to people who don't lie. I've never been one.
+[if asked_flirting]
+Aria (flustered): That's the worst reason I've ever heard.
+Nero: I've got worse. I'm saving them.
+[/if]
+-> B01
+
+=== B01 | The square | scene
+[bg luxenheim_square]
+-- Noon in the great square of Luxenheim. Fountains, flags, pigeons in uniform. A Wishing Shrine the size of a house plays a little fanfare every minute.
+-- The courier is where the job said: by the fountain, in a grey hood.
+-- Behind Nero, the guild. Laura holding her folder against her chest like armour. Her hands are shaking. Nobody but Wilhelm notices, and he holds the folder for her without asking.
+[if told_by_aria]
+-- Aria stands a little apart from the others. She's looking at the courier, not at Nero.
+[/if]
+Courier (calm): The guild from Castle Town C. Right on time. You've never once been late.
+Nero: Lots of people say that. Usually as a complaint.
+-- He holds out the parcel. "Small Key (fits nothing, probably decorative)".
+> Hand it over {go B02; off 0; why: Canon: Alfred catches him handing over the last artifact.}
+> Ask the courier for a receipt first {go B03; off 1; why: The guild way. Laura taught him. It takes just long enough.; set receipt}
+> Hesitate, and look back at your friends {go B04; off 2; why: The whole guild nods. It's the first time they've all agreed on anything.; set looked_back; mood Laura +1}
+
+=== B03 | Receipt | scene
+Nero: Receipt, please. Laura's rules. No receipt, no handover.
+-- The courier, a little surprised, takes out a beautiful pen and writes one. The wax seal she presses on it has twisted horns, very elegant.
+-- Behind Nero, Laura makes a tiny sound.
+-> B02
+
+=== B04 | Look back | scene
+-- Nero looks back. Laura. Charlotte. Wilhelm. Zephir. Mara. Martin. Aria, apart.
+-- Nobody says "don't". Nobody says "do". Laura nods once, very small. Then all of them do, one after another, like a row of lanterns lighting.
+Nero (thought): They know. Or they know enough. And they came anyway. That's the guild. That's the whole guild.
+-> B02
+
+=== B02 | The handover | scene
+-- The parcel passes from Nero's hand to the courier's.
+[if told_by_brezza]
+-- And the courier lowers her hood. Silver hair, a maid's pin, a face Nero last saw in a forest a long time ago, holding Aria's umbrella.
+Brezza (happy): Thank you, little prince. His Majesty will be so pleased.
+Nero: ...Brezza? Aria's... You're the... Who's "His Majesty"?
+-- Brezza blinks, and looks at Aria, and realises Nero is the only person in the square who doesn't know.
+[/if]
+-- And then, from the crowd, a voice that's always too loud and always in the wrong place:
+Jimmy (happy): ALFRED! Over here! I followed him! I followed the right one this time! It's the guild!
+-- Out of the crowd, in perfect order, six people step forward. Alfred, Elisebeth, Friedrich, Wilfred, Nadir, Asha.
+-> C01
+
+=== C01 | Traitor | scene
+Alfred (stern): Stop. Everyone stay where you are.
+Alfred (stern): That woman is a Helland demon. That parcel is the last key to the Hell gate. And you just gave it to her.
+[if told_by_alfred]
+-- The square goes quiet. The Shrine's fanfare plays into the silence, cheerful and alone.
+Nero: ...The what gate?
+Alfred (stern): You didn't know?
+Nero: I know some things. I'm very selective.
+[/if]
+Alfred (stern): Guild master of Castle Town C. You're under arrest for treason against the Luxen Empire.
+-- The crowd gasps on cue. Somebody holds up a wanted poster to compare. It's the flattering one.
+-- Brezza is gone, the parcel with her, in a puff of something that smells of cinnamon.
+> "In my defence, I asked for a receipt." {go C02; off 1; why: The receipt joke, if he asked for one. It doesn't help. It does make Wilfred smile, who has never got a joke before.; need receipt; set defence}
+> "Arrest me, then. Not them." {go C03; off 0; why: The canon spine with a spine: he takes the blame for the guild.; mood Laura +1; set took_blame}
+> Run {go C04; off 3; why: Nero's instinct. He gets four steps. They are excellent steps.; set ran}
+
+=== C02 | Receipt defence | scene
+Nero: In my defence, I asked for a receipt.
+-- He holds it up. Twisted horns, very elegant.
+Wilfred (puzzled): ...Ha. (pause) Ha! Oh! Is that... is that a joke? Was that one?
+Elisebeth (calm): It's also evidence, Wilfred.
+Wilfred (happy): It's both! You can do both!
+-> C05
+
+=== C03 | Not them | scene
+Nero: Arrest me, then. It's my guild. They work for me. Mostly they work instead of me.
+Alfred (calm): That's... honourable.
+Nero: Don't tell anyone.
+-- Laura steps forward, white as paper, and opens her mouth, and Nero shakes his head at her, very small. She closes it. It's the hardest thing she's ever done, and she does it, and she hates it.
+-> C05
+
+=== C04 | Four steps | scene
+-- Nero runs. One step. Two. Three, a lovely one, nearly a jump. Four.
+-- On the fifth, Nadir is simply in front of him, the way a wall is in front of you.
+Nadir (calm): Your stance is terrible.
+Nero: Your sister says that's a family thing.
+-- Somewhere behind them, Mara shouts "HE'S RIGHT, IT IS". Nadir's mouth twitches.
+-> C05
+
+=== C05 | Escort | scene
+-- The empire guards arrive at a jog. One of them is tall, calm, and has a folded poster sticking out of her coat pocket.
+Matilda (calm): I'll take him.
+Captain (stern): Prison Island, Matilda. Straight there.
+Matilda (calm): Straight there.
+-- She puts a hand on Nero's arm. It's a guard's grip, but it isn't tight.
+Matilda (calm): (quietly) You're the lazy one.
+Nero: Professionally.
+Matilda (calm): (quietly) Good. Lazy people don't plan treason. Too much paperwork.
+-- As they lead him across the square, Nero looks back once. The guild is standing exactly where he left them. Laura is holding the folder again. Not like armour now. Like she's deciding what to do with it.
+[if took_blame]
+[end Traitor: the guild stays free]
+[/if]
+[if ran]
+[end Traitor: four excellent steps]
+[/if]
+[end Traitor: Prison Island]

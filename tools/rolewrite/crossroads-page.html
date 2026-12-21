@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contrary Quest: Crossroads</title>
+<meta name="claude:search" content="A story workbook for the Contrary Quest RPG, Episodes 5 to 9: premise questions with three options each, four branching scenes to play as a choose-your-path story, and eight optional places to explore later. Ink-on-paper storybook look with a route chart of the world. Like an interactive story bible or a director's notebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ead6,#17120d);--page:light-dark(#fbf6ea,#211a13);--ink:light-dark(#22170e,#efe3cc);--soft:light-dark(#6d5741,#b9a588);--red:light-dark(#a3261b,#ef7a68);--rule:light-dark(#d8c7a6,#46392b);--teal:light-dark(#1f6b6b,#7cc9c4);--chip:light-dark(#efe2c6,#2d2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+header{background:var(--ink);color:var(--page);padding:28px 16px 0}
+header .in,main{max-width:1180px;margin:0 auto}
+h1{font:400 clamp(32px,6vw,50px)/1.05 "IM Fell English SC",serif;margin:0 0 6px}
+.lede{margin:0 0 14px;max-width:70ch;opacity:.92}
+.chart{display:block;width:100%;height:clamp(220px,38vw,400px);background:light-dark(#2e2216,#0f0b08);border-radius:10px 10px 0 0}
+nav.tabs{display:flex;gap:4px;padding:10px 16px;background:var(--page);border-bottom:1px solid var(--rule)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;z-index:3;justify-content:center}}
+nav.tabs a{font:18px "IM Fell English SC",serif;color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:6px;min-height:44px}
+nav.tabs a[aria-current]{background:var(--ink);color:var(--page)}
+main{padding:16px}
+section[hidden]{display:none}
+h2{font:400 30px/1.1 "IM Fell English SC",serif;color:var(--red);margin:28px 0 6px}
+h3{font:700 19px/1.3 Alegreya,serif;margin:18px 0 6px}
+.meta{color:var(--soft);font-size:15px;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 28px}
+ul.canon,ol.pencil{margin:4px 0 0;padding-inline-start:20px}ul.canon li,ol.pencil li{margin:3px 0;max-width:70ch}
+.tag{font:13px Alegreya,serif;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--chip);color:var(--soft);margin-inline-start:6px;white-space:nowrap}
+.tag.nero{background:var(--ink);color:var(--page)}
+.q{background:var(--page);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:14px 0}
+.q .code{font:700 14px Alegreya;color:var(--red)}
+.q p{margin:4px 0;max-width:72ch}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:8px 0;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.opt b{font-family:"IM Fell English SC",serif;font-size:20px;line-height:1.1;color:var(--red)}
+.opt[aria-pressed=true]{border:2px solid var(--teal);background:light-dark(#e6f2ef,#14302e)}
+.opt .rec{display:block;font-size:14px;color:var(--teal);font-weight:700}
+textarea,input[type=text]{width:100%;font:16px Alegreya,serif;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--page);color:var(--ink)}
+.why{font-size:15px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button.act{font:700 16px Alegreya,serif;background:var(--red);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+button.ghost{font:16px Alegreya,serif;background:var(--chip);color:var(--ink);border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:focus-visible,a:focus-visible,.opt:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.count{font-size:15px;color:var(--soft)}
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin:10px 0}
+.sc{background:var(--page);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;text-align:start;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.sc[aria-pressed=true]{border:2px solid var(--red)}
+.sc strong{display:block;font:400 20px/1.1 "IM Fell English SC",serif}
+.sc span{font-size:14px;color:var(--soft)}
+.stage{background:var(--page);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin:12px 0}
+.ln{margin:7px 0;max-width:72ch}.ln.n{font-style:italic;color:var(--soft)}.ln.sys{font:700 15px Alegreya;color:var(--teal)}
+.ln .who{font-weight:700}.ln .mood{color:var(--soft);font-size:14px}
+.node{font:700 13px Alegreya;color:var(--red);margin:16px 0 2px}
+.dnote{font-size:14px;color:var(--teal);border-inline-start:3px solid var(--teal);padding-inline-start:8px;margin:4px 0}
+.off{display:inline-flex;gap:3px;margin-inline-start:auto;padding-top:6px}.off i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--red)}.off i.on{background:var(--red)}
+.end{font:400 22px "IM Fell English SC",serif;color:var(--red);margin:14px 0 4px}
+.found{font-size:15px;color:var(--soft)}
+.place{background:var(--page);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:14px 0}
+.place h2{margin-top:4px}
+.place dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;margin:8px 0}
+.place dt{font-weight:700;color:var(--soft)}.place dd{margin:0;max-width:72ch}
+@media(max-width:600px){.place dl{grid-template-columns:minmax(0,1fr)}.place dt{margin-top:6px}}
+.gab{font-style:italic}
+#copied{color:var(--teal);font-weight:700}
+footer{max-width:1180px;margin:0 auto 40px;padding:0 16px;color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.opt,.sc{transition:background .15s}}
+</style></head><body>
+<header><div class="in">
+<h1>Contrary Quest: Crossroads</h1>
+<p class="lede">Story hypotheses for Episodes 5 to 9 and eight places for later. Nothing here is decided or built: canon stays yours, every pick here is an Office pencil you can rub out. Answer by code (for example "E5-Q1 b"), play the scenes, change what you like.</p>
+<svg class="chart" id="chart" role="img" aria-label="Route chart: the canon route from Fourleaves to Helland, with the eight optional places as side stops"></svg>
+</div></header>
+<nav class="tabs scroll" id="tabs"><a href="#crossroads">Crossroads</a><a href="#scenes">Play the scenes</a><a href="#places">New places</a><a href="#answers">My answers</a></nav>
+<main>
+<section id="v-crossroads"></section>
+<section id="v-scenes" hidden>
+<h2>Play the scenes</h2>
+<p class="meta">Four branching drafts in the Rolewrite way: every option shows how far it goes off route (dots, 0 to 3) and why. Node codes (A01...) let you ask for a change at any point: "E6 B04: make dad say less".</p>
+<div class="scenes" id="scenelist"></div>
+<div class="stage" id="stage"></div>
+<h3>Notes on this scene</h3>
+<textarea id="scenenote" rows="3" placeholder="Your notes for this scene, with node codes if you like"></textarea>
+</section>
+<section id="v-places" hidden></section>
+<section id="v-answers" hidden>
+<h2>My answers</h2>
+<p class="meta">Everything you picked or wrote on this page, in one text. Answers stay in this browser only: copy them into the thread (or read them out) so the Office can fold them in.</p>
+<div class="bar"><button class="act" id="copy" type="button">Copy my answers</button><button class="ghost" id="clear" type="button">Clear all answers</button><span id="copied" aria-live="polite"></span></div>
+<textarea id="out" rows="14" readonly></textarea>
+</section>
+</main>
+<footer>Contrary Quest RPG · Office drafts of 21 Dec 2026 · Sources live in the contraryquest repository under docs/story-drafts/2026-12-21. Private: spoilers inside.</footer>
+<script>/*PLAY*/</script>
+<script>
+{
+const DATA = /*DATA*/;
+const KEY = "cq-crossroads-2026-12-21";
+const P = window.SCPlay;
+let S = { pick: {}, own: {}, notes: {}, ends: {}, cur: DATA.scenes[0].id };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.data && hot.data.pick) Object.assign(S, hot.data);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} render.answers(); };
+if (hot && hot.snapshot) hot.snapshot(() => S);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const L = "abc";
+const $ = id => document.getElementById(id);
+
+function qHTML(q) {
+  const opts = q.opts.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}" aria-pressed="${S.pick[q.id] === i}"><b>${L[i]}</b><span>${esc(o)}${q.rec === i ? `<span class="rec">Office pick · ${esc(q.why)}</span>` : ""}</span></button>`).join("");
+  return `<div class="q" id="q-${q.id}"><span class="code">${q.id}</span><h3>${esc(q.q)}</h3>${q.ctx ? `<p class="why">${esc(q.ctx)}</p>` : ""}${opts}
+  <label class="why" for="own-${q.id}">Your own answer</label><input type="text" id="own-${q.id}" data-own="${q.id}" value="${esc(S.own[q.id] || "")}"></div>`;
+}
+const render = {
+  crossroads() {
+    const D = DATA.crossroads;
+    $("v-crossroads").innerHTML = `<h2>${esc(D.title)}</h2><p class="meta">${esc(D.note)}</p>` + D.episodes.map(e => `
+      <article id="${e.id}"><h2>${esc(e.title)}</h2><p class="meta">${esc(e.region)} · newcomer: ${esc(e.newcomer)}</p>
+      <div class="cols"><div><h3>Canon <span class="tag nero">Nero</span></h3><ul class="canon">${e.canon.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>
+      <div><h3>Outline in pencil <span class="tag">Office</span></h3><ol class="pencil">${e.pencil.map(c => `<li>${esc(c)}</li>`).join("")}</ol></div></div>
+      ${e.questions.map(qHTML).join("")}</article>`).join("");
+  },
+  places() {
+    const D = DATA.places;
+    $("v-places").innerHTML = `<h2>${esc(D.title)}</h2><p class="meta">${esc(D.note)}</p>` + D.places.map(p => `
+      <article class="place" id="${p.id}"><span class="code" style="font:700 14px Alegreya;color:var(--red)">${p.id}</span><h2>${esc(p.name)}</h2><p class="meta">${esc(p.where)}</p><p>${esc(p.pitch)}</p>
+      <dl><dt>New thing</dt><dd>${esc(p.new)}</dd><dt>People</dt><dd><ul class="canon">${p.people.map(x => `<li>${esc(x)}</li>`).join("")}</ul></dd>
+      <dt>Gabs</dt><dd>${p.gabs.map(g => `<div class="gab">${esc(g)}</div>`).join("")}</dd><dt>Tie to canon</dt><dd>${esc(p.canon)}</dd><dt>Its Break</dt><dd>${esc(p.break)}</dd></dl>
+      ${qHTML(Object.assign({ id: p.id }, p.question))}</article>`).join("");
+  },
+  sceneList() {
+    $("scenelist").innerHTML = DATA.scenes.map(s => { const st = P.stats(s.story), f = Object.keys(S.ends[s.id] || {}).length;
+      return `<button type="button" class="sc" data-scene="${s.id}" aria-pressed="${S.cur === s.id}"><strong>${esc(s.story.title)}</strong><span>${esc(s.story.meta.sub || "")}</span><br><span>${st.nodes} nodes · ${st.words} words · endings found ${f} of ${st.ends}</span></button>`; }).join("");
+  },
+  answers() {
+    const lines = [], all = DATA.crossroads.episodes.flatMap(e => e.questions).concat(DATA.places.places.map(p => Object.assign({ id: p.id }, p.question)));
+    all.forEach(q => { const a = S.pick[q.id], o = (S.own[q.id] || "").trim(); if (a !== undefined || o) lines.push(`${q.id} ${a !== undefined ? L[a] : ""}${o ? (a !== undefined ? " + own: " : "own: ") + o : ""}`); });
+    DATA.scenes.forEach(s => { const n = (S.notes[s.id] || "").trim(); if (n) lines.push(`Scene ${s.id}: ${n}`); });
+    $("out").value = lines.length ? lines.join("\n") : "Nothing picked yet.";
+  }
+};
+let play = null;
+function startScene(id) {
+  S.cur = id; save();
+  const sc = DATA.scenes.find(s => s.id === id);
+  play = { sc, st: { vars: {}, used: {}, mood: {} }, html: "" };
+  $("scenenote").value = S.notes[id] || "";
+  render.sceneList(); step(sc.story.start);
+}
+function step(code) {
+  const story = play.sc.story, node = story.nodes[code];
+  let h = `<div class="node">${code} · ${esc(node ? node.title : "")}</div>` + (node && node.note ? `<div class="dnote">Director's note: ${esc(node.note)}</div>` : "");
+  const r = P.run(story, code, play.st);
+  r.lines.forEach(l => { if (l.t === "say") h += `<p class="ln"><span class="who">${esc(l.who)}</span>${l.mood ? ` <span class="mood">(${esc(l.mood)})</span>` : ""}: ${esc(l.text)}</p>`;
+    else if (l.t === "sys") h += `<p class="ln sys">${esc(l.who)} · ${esc(l.text)}</p>`; else h += `<p class="ln n">${esc(l.text)}</p>`; });
+  play.html += h;
+  if (r.jump) return step(r.jump);
+  let tail = "";
+  if (r.end) { (S.ends[play.sc.id] = S.ends[play.sc.id] || {})[r.end] = 1; save(); render.sceneList();
+    tail = `<p class="end">Ending: ${esc(r.end)}</p><p class="found">Endings found here: ${Object.keys(S.ends[play.sc.id]).map(esc).join(" · ")}</p><div class="bar"><button class="act" type="button" data-restart="1">Play again</button></div>`; }
+  else tail = r.options.filter(o => o.open && !o.used).map(o => `<button type="button" class="opt" data-go="${o.i}" data-code="${code}"><span>${esc(o.text)}<span class="rec" style="color:var(--soft);font-weight:400">${esc(o.why)}</span></span><span class="off" title="off route ${o.off} of 3">${[1, 2, 3].map(k => `<i class="${o.off >= k ? "on" : ""}"></i>`).join("")}</span></button>`).join("");
+  $("stage").innerHTML = play.html + tail;
+  play.opts = r.options;
+}
+function chart() {
+  const svg = $("chart"), W = svg.clientWidth || 800, H = svg.clientHeight || 300, R = DATA.places.route, Pl = DATA.places.places;
+  const X = x => 24 + x / 100 * (W - 48), Y = y => 20 + y / 100 * (H - 40), by = {}; R.forEach(r => by[r.id] = r);
+  const ink = "#efe3cc", red = "#ef7a68", teal = "#7cc9c4", small = W < 560;
+  let s = "";
+  for (let i = 1; i < R.length; i++) s += `<line x1="${X(R[i - 1].x)}" y1="${Y(R[i - 1].y)}" x2="${X(R[i].x)}" y2="${Y(R[i].y)}" stroke="${ink}" stroke-width="2.5" opacity=".7"/>`;
+  Pl.forEach(p => p.near.forEach(n => { const r = by[n]; s += `<line x1="${X(r.x)}" y1="${Y(r.y)}" x2="${X(p.x)}" y2="${Y(p.y)}" stroke="${teal}" stroke-width="1.5" stroke-dasharray="4 5"/>`; }));
+  R.forEach(r => { s += `<a href="#E${r.ep}" data-ep="${r.ep}"><circle cx="${X(r.x)}" cy="${Y(r.y)}" r="${small ? 11 : 14}" fill="${+r.ep >= 5 ? red : ink}"/><text x="${X(r.x)}" y="${Y(r.y) + 5}" text-anchor="middle" font-size="${small ? 12 : 14}" font-weight="700" fill="#22170e">${r.ep}</text>${small ? "" : `<text x="${X(r.x)}" y="${Y(r.y) + 30}" text-anchor="middle" font-size="13" fill="${ink}">${esc(r.name)}</text>`}</a>`; });
+  Pl.forEach(p => { s += `<a href="#${p.id}" data-place="${p.id}"><rect x="${X(p.x) - 13}" y="${Y(p.y) - 11}" width="26" height="22" rx="5" fill="${teal}"/><text x="${X(p.x)}" y="${Y(p.y) + 5}" text-anchor="middle" font-size="12" font-weight="700" fill="#10201f">${p.id}</text></a>`; });
+  s += `<text x="${W - 14}" y="${H - 10}" text-anchor="end" font-size="13" fill="${ink}" opacity=".85">● episode (red = drafted here) · ▢ new place · route chart, not to scale</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+}
+const views = ["crossroads", "scenes", "places", "answers"];
+function route() {
+  let h = location.hash.slice(1), target = null;
+  if (/^E\d$/.test(h)) { target = h; h = "crossroads"; } else if (/^P\d$/.test(h)) { target = h; h = "places"; }
+  if (!views.includes(h)) h = "crossroads";
+  views.forEach(v => { $("v-" + v).hidden = v !== h; });
+  document.querySelectorAll("#tabs a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + h));
+  if (target && $(target)) $(target).scrollIntoView();
+}
+DATA.scenes.forEach(s => { s.story = P.parse(s.text); });
+render.crossroads(); render.places(); render.answers();
+startScene(DATA.scenes.some(s => s.id === S.cur) ? S.cur : DATA.scenes[0].id);
+route(); addEventListener("hashchange", route);
+new ResizeObserver(chart).observe($("chart"));
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-q]"); if (o) { const q = o.dataset.q, i = +o.dataset.i; if (S.pick[q] === i) delete S.pick[q]; else S.pick[q] = i;
+    document.querySelectorAll(`[data-q="${q}"]`).forEach(b => b.setAttribute("aria-pressed", S.pick[q] === +b.dataset.i)); save(); return; }
+  const sc = e.target.closest("[data-scene]"); if (sc) { startScene(sc.dataset.scene); return; }
+  const g = e.target.closest("[data-go]"); if (g && play) { const opt = play.opts.find(x => x.i === +g.dataset.go); P.pick(play.st, g.dataset.code, opt);
+    play.html += `<p class="ln" style="color:var(--teal)">▸ ${esc(opt.text)}</p>`; const n = document.querySelectorAll("#stage .node").length;
+    step(opt.go); const nx = document.querySelectorAll("#stage .node")[n]; if (nx) nx.scrollIntoView({ block: "start" }); return; }
+  if (e.target.closest("[data-restart]")) { startScene(play.sc.id); return; }
+});
+document.addEventListener("input", e => { const t = e.target;
+  if (t.dataset.own) { S.own[t.dataset.own] = t.value; save(); }
+  if (t.id === "scenenote") { S.notes[S.cur] = t.value; save(); } });
+$("copy").addEventListener("click", async () => { render.answers(); try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "Copied"; } catch (err) { $("out").select(); $("copied").textContent = "Selected: press Ctrl+C"; } });
+$("clear").addEventListener("click", () => { if ($("clear").dataset.sure) { S.pick = {}; S.own = {}; S.notes = {}; save(); render.crossroads(); render.places(); $("scenenote").value = ""; $("clear").textContent = "Clear all answers"; delete $("clear").dataset.sure; }
+  else { $("clear").dataset.sure = 1; $("clear").textContent = "Tap again to clear everything"; } });
+addEventListener("claude:export", e => e.detail.setRows && e.detail.setRows("#v-answers", DATA.crossroads.episodes.flatMap(ep => ep.questions).map(q => ({ Code: q.id, Question: q.q, a: q.opts[0], b: q.opts[1], c: q.opts[2], "Office pick": L[q.rec], "Your pick": S.pick[q.id] !== undefined ? L[S.pick[q.id]] : "", "Your own": S.own[q.id] || "" }))));
+}
+</script>
+</body></html>
