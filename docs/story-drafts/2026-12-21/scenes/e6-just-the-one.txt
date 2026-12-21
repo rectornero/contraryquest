@@ -1,0 +1,130 @@
+# JUST THE ONE · Episode 6 · DRAFT for Nero to steer (21 Dec 2026)
+# Canon (Nero): Nero finds dad alone at a machine. The ONE clear moment of recognition. The party pulls Nero out first.
+# Tone (Nero): the usual irony, no warnings or lectures, the habit never made harmless, the person never the joke.
+# Jokes about dad, never about the habit. The machine sells cheerfully. Dad (Leone, "Leo"): a slacker who had to be a hero,
+# no friends, no willpower, a lovable moron; he does NOT come home yet (that is Ep 9).
+# E6-Q2 picks the centre of the scene. This draft lets you play all three: silence (B03), the voice (B04), the coin (B05).
+#! title: Just the One
+#! sub: Episode 6 · DRAFT. Deep in the Imperial Grave there is a warm room, and someone Nero knows is in it.
+#! parts: A=The warm room; B=Dad; C=The way out
+
+=== A00 | Director's switch | hub
+note: Not in the game. In the game this reads whether the player used the Wishing Shrines in Ep 4 to 6.
+-- Before the scene: how has Nero spent the last two episodes?
+> Play it as if he used the shrines {go A01; off 0; why: The canon path: Nero slipped, swore he wouldn't, and did.; set pulled}
+> Play it as if he never did {go A01; off 0; why: The player who never touched a shrine still gets the scene. It lands differently, not less.}
+
+=== A01 | The warm room | scene
+[bg grave_warm_room]
+-- The Imperial Grave is cold all the way down. Then, at the bottom of a stair nobody uses, there's a door with light under it, and the air behind it is warm.
+-- A small room. A chair. A machine with soft lights, humming a little tune to itself.
+-- And a man in an old guardian's coat, sitting very still in front of it.
+Martin (calm): (quietly) Oh. Oh, I know that coat. Everyone in Requie knows that coat. He comes down here every night.
+Evangeline (sad): He's polite. He always says good evening to me. He doesn't always hear me say it back.
+-- The man turns his head. He has Nero's eyebrows. He has, in fact, most of Nero's face, if you let it get tired.
+Leone (happy): ...Nero? Little Nero? Is that you?
+> "Hi, dad." {go B01; off 0; why: Plain and true. Nero can't think of anything cleverer, which is the point.; mood Leone +1}
+> Say nothing. Wave a little. {go B02; off 1; why: Nero freezes. Dad fills the silence, the way he always did.}
+> Turn round and walk out {go C01; off 3; why: Nero runs. The party doesn't let him: they're the ones who bring him back in. Canon: they pull Nero out first.; set walked_out}
+
+=== B01 | Hi, dad | scene
+Leone (happy): Look at you! You're taller! Are you taller? You're taller than me. Who allowed that?
+Nero: Grandma's bread.
+Leone (happy): Agata's bread. Of course. Ha. (softer) Is she well?
+Nero: She's well. She's angry at a bridge.
+Leone (happy): That's how you know she's well.
+-- The machine plays a happy little chime, like a friend joining the conversation. Dad's hand goes to it without looking.
+-> B06
+
+=== B02 | Wave | scene
+Leone (happy): You waved! You still wave like that! With the two fingers, like it's too much work for the other three!
+Leone (happy): I wave like that! That's my wave! You stole my wave!
+-- He laughs. It's a good laugh. It used to fill the guild hall, Laura told Nero once.
+-- The machine plays a happy little chime, like a friend joining the conversation. Dad's hand goes to it without looking.
+-> B06
+
+=== B06 | The machine | scene
+note: Dad doesn't explain. Nobody asks. The scene trusts the reader.
+Leone (happy): Sit down, sit down. There's only one chair. You have the chair. I'll have the... floor. The floor's good.
+-- He doesn't move from the chair. Nero doesn't sit on the floor. They both stay where they are, which is the most honest thing either of them has done all day.
+Leone (happy): I'm nearly done here. Just the one more. Then I'll come up and we'll... we'll have a proper talk. Like a dad.
+[if pulled]
+-- Nero knows that sentence. He knows the shape of it in his mouth. He said it at a shrine in the Great Library, and in Sabbia, and in Requie, last night.
+[else]
+-- Nero has heard that sentence before. In the Great Library, from an old man at the shrine. In Sabbia, from a cheerful stranger at Kasim's stall. It always sounded like a plan.
+[/if]
+> Sit next to him and don't touch the machine {go B03; off 0; why: The Office recommendation (E6-Q2 a). Nothing is said about the machine at all.; set sat_down; mood Leone +1}
+> Listen to the machine {go B04; off 1; why: E6-Q2 b. The machine's cheerful voice is the scene's only joke, and it isn't funny.; set listened}
+> Hold out your hand {go B05; off 2; why: E6-Q2 c. Dad offers Nero a coin for luck. Nero gives it back.; set hand_out}
+
+=== B03 | Nothing much | scene
+-- Nero sits on the arm of the chair. Dad shuffles over to make room on a chair that doesn't have any.
+Nero: The bridge in Fourleaves broke. I fixed a third of it.
+Leone (happy): A third! That's... that's more than I ever fixed of anything.
+Nero: Marco did the other two thirds.
+Leone (happy): Marco. Big Marco? Still doing two thirds of everything. Good man.
+-- They talk about nothing. Bread. Rain. A dog dad had once who was afraid of ducks. The machine hums. Dad's hand rests on it, and stays resting.
+-- After a while Nero notices dad hasn't pressed anything in a long time. He doesn't say so. Neither does dad.
+Leone (sad): ...You should go up, Nero. It's cold up there for your friends.
+-> C02
+
+=== B04 | The voice | scene
+-- The machine sings. It has a lovely voice, bright and warm, like the best shopkeeper in the world.
+-- Machine · You're on a streak! One more and it's yours!
+-- It says it to dad. It says it, at the same moment, in the same voice, to Nero.
+[if pulled]
+-- Nero knows the voice. The shrines in the Library had it. The stall in Sabbia had it. He'd thought it was a different friend each time.
+[/if]
+-- It has called them both "friend". It has called them both "champion". In all this time it has never once said either of their names.
+Leone (happy): It's very encouraging, isn't it. It's always so encouraging.
+Nero: Dad. What's my name?
+Leone (puzzled): ...Nero. You're Nero. Of course you're Nero.
+Nero: Yeah. It doesn't know that.
+-> C02
+
+=== B05 | The coin | scene
+Leone (happy): Here. For luck. The first one's on me. That's what dads do, isn't it? They give you the first one.
+-- He puts a coin in Nero's hand. It's warm from his pocket.
+-- Nero looks at it for a long time. Then he puts it back in dad's hand, and closes dad's fingers around it, one by one, the way you'd help someone hold something they might drop.
+Nero: You keep it. For luck.
+Leone (sad): ...That's backwards. I'm the dad.
+Nero: We're a backwards family. Mom said.
+-- Dad's face goes very still at "mom".
+-> C02
+
+=== C01 | Walked out | scene
+note: The canon beat: the party pulls Nero out first. Here they pull him back IN to the room, then out of it together.
+-- Nero gets as far as the stairs. Aria is sitting on the third step. Laura on the fourth. Zephir is lying on the fifth, which is how Zephir sits.
+Aria (sad): We're not going to say anything.
+Laura (worried): We decided on the way down. Nobody says anything clever.
+Zephir (sleepy): I wanted to say something clever. I was outvoted.
+Mara (happy): We're just going to be here! Very nearby! Like furniture!
+-- Nero stands on the stairs. Then he goes back down, because there are now six people sitting between him and running away, and it would take too long to step over all of them.
+-> B01
+
+=== C02 | The way out | scene
+-- Nero stands up. At the door he stops.
+[if pulled]
+-- He takes the little shrine token out of his satchel (he's been carrying it since the Library, "Lucky Token (probably lucky)") and puts it on the chair beside dad. It's the only thing he's ever left behind on purpose.
+[/if]
+Nero: The guild's still open. Castle Town C. Laura runs it. There's a desk.
+Leone (sad): I know. I left it to you. With the... with the other things.
+Nero: The debt.
+Leone (happy): The debt! Yes! I'm sorry about the debt. It's a very big debt. I was very good at it.
+-- That one is a joke about dad, and dad made it, and Nero laughs, and so does dad, and the machine doesn't know why.
+[if walked_out]
+-- On the stairs, the whole party is waiting, and nobody says anything clever.
+[else]
+-- On the stairs, the whole party is waiting. Nobody says anything clever. Mara holds Nero's sleeve all the way up, like she's worried he'll float off.
+[/if]
+-- Behind them, after a long while, the humming stops. Nobody can say whether dad switched it off, or it just ran out of song.
+[if sat_down]
+[end The quiet: dad stays, for now]
+[/if]
+[if listened]
+[end The voice: it never knew their names]
+[/if]
+[if hand_out]
+[end The coin: luck, kept]
+[/if]
+[end The stairs]
