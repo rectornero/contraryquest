@@ -18,6 +18,22 @@
  * @type boolean
  * @default false
  *
+ * @param Font face
+ * @desc Font for numbers, cards and menus (a face the game already loads, or one loaded from Font file).
+ * @default GameFont
+ *
+ * @param Font file
+ * @desc Optional file in fonts/ to load as Font face (for example IMFell.ttf). Leave empty if the game loads it.
+ * @default
+ *
+ * @param Title font face
+ * @desc Font for phase banners and cut-in names.
+ * @default GameFont
+ *
+ * @param Title font file
+ * @desc Optional file in fonts/ to load as Title font face (for example Caveat.ttf).
+ * @default
+ *
  * @param Title command
  * @desc Adds a title-screen command that jumps to the test map. Leave empty for none.
  * @default Battle test
@@ -51,6 +67,10 @@ var CONFIG_FILE = String(params['Config file'] || 'CQ_MapBattle.json');
 var ZOOM = Number(params['Zoom'] || 1) || 1;
 var CALM = String(params['Calm effects']) === 'true';
 var TITLE_CMD = String(params['Title command'] || '');
+var FONT = String(params['Font face'] || FONT);
+var TITLE_FONT = String(params['Title font face'] || FONT);
+if (params['Font file']) Graphics.loadFont(FONT, 'fonts/' + params['Font file']);
+if (params['Title font file'] && TITLE_FONT !== FONT) Graphics.loadFont(TITLE_FONT, 'fonts/' + params['Title font file']);
 
 var CQ = window.CQ = window.CQ || {};
 var MB = CQ.MapBattle = { active: false, pending: null, version: '0.1.0', auto: false, log: [] };
@@ -793,14 +813,14 @@ MB.chooseMove = function*(u) {
         if (d) {
             var nx = clamp(F.cursor.x + (d === 6 ? 1 : d === 4 ? -1 : 0), F.area.x0, F.area.x1);
             var ny = clamp(F.cursor.y + (d === 2 ? 1 : d === 8 ? -1 : 0), F.area.y0, F.area.y1);
-            if (nx !== F.cursor.x || ny !== F.cursor.y) { F.cursor.x = nx; F.cursor.y = ny; SoundManager.playCursor(); }
+            if (nx !== F.cursor.x || ny !== F.cursor.y) { F.cursor.x = nx; F.cursor.y = ny; MB.ui('move'); }
         }
         if (Input.isTriggered('pageup') || Input.isTriggered('pagedown')) {
             var ready = F.crew.filter(function(o) { return o.alive() && !o.acted; });
             if (ready.length > 1) {
                 var i = ready.indexOf(u) + (Input.isTriggered('pagedown') ? 1 : -1);
                 MB.setActive(ready[(i + ready.length) % ready.length]);
-                SoundManager.playCursor();
+                MB.ui('move');
                 return 'switch';
             }
         }
@@ -809,19 +829,19 @@ MB.chooseMove = function*(u) {
         if (tt && inArea(tt.x, tt.y)) { F.cursor.x = tt.x; F.cursor.y = tt.y; confirm = true; }
         if (confirm) {
             var other = unitAt(F.cursor.x, F.cursor.y, u);
-            if (other && other.isCrew && !other.acted) { MB.setActive(other); SoundManager.playCursor(); return 'switch'; }
+            if (other && other.isCrew && !other.acted) { MB.setActive(other); MB.ui('move'); return 'switch'; }
             var r = res[key(F.cursor.x, F.cursor.y)];
             if (r && (r.free || (r.x === u.x && r.y === u.y))) {
-                SoundManager.playOk();
+                MB.ui('ok');
                 F.view = { mode: 'walk', unit: u };
                 yield* MB.walk(u, pathTo(res, r.x, r.y));
                 return 'moved';
             }
             if (other && !other.isCrew) { F.inspect = F.inspect === other ? null : other; continue; }
-            SoundManager.playBuzzer();
+            MB.ui('no');
         }
         if (Input.isTriggered('cancel') || TouchInput.isCancelled()) {
-            SoundManager.playCancel();
+            MB.ui('back');
             var pick = yield* MB.menu([
                 { name: 'Next friend', symbol: 'next' },
                 { name: 'End the phase', symbol: 'end' },
@@ -842,9 +862,9 @@ MB.chooseAction = function*(u) {
         F.view = { mode: 'menu', unit: u };
         F.help = 'Choose a move';
         var items = u.spec.moves.map(function(m, i) {
-            var cost = m.tp ? '  ' + m.tp + '%' : m.mp ? '  ' + m.mp + ' MP' : '';
+            var cost = m.tp ? m.tp + '%' : m.mp ? m.mp + ' MP' : '';
             var can = movesTargets(u, m).length > 0 && u.battler.mp >= (m.mp || 0) && u.battler.tp >= (m.tp || 0);
-            return { name: (m._slot === 'ult' ? '\u2605 ' : '') + m.name + cost, symbol: 'm' + i, enabled: can };
+            return { name: (m._slot === 'ult' ? '\u2605 ' : '') + m.name, cost: cost, symbol: 'm' + i, enabled: can };
         });
         items.push({ name: 'Guard', symbol: 'guard' });
         items.push({ name: 'Wait', symbol: 'wait' });
@@ -874,7 +894,7 @@ MB.chooseTarget = function*(u, spec) {
         if (d) {
             idx = (idx + (d === 6 || d === 2 ? 1 : list.length - 1)) % list.length;
             F.view.target = list[idx];
-            SoundManager.playCursor();
+            MB.ui('move');
         }
         var tt = MB.touchTile();
         if (tt) {
@@ -882,7 +902,7 @@ MB.chooseTarget = function*(u, spec) {
             if (hit) { F.view.target = hit; return hit; }
         }
         if (Input.isTriggered('ok')) return list[idx];
-        if (Input.isTriggered('cancel') || TouchInput.isCancelled()) { SoundManager.playCancel(); return null; }
+        if (Input.isTriggered('cancel') || TouchInput.isCancelled()) { MB.ui('back'); return null; }
     }
 };
 
@@ -1154,6 +1174,11 @@ MB.sfx = function(name, vol, pitch) {
     AudioManager.playSe({ name: real, volume: vol == null ? 90 : vol, pitch: pitch || 100, pan: 0 });
 };
 
+MB.ui = function(kind) {
+    var v = { move: [45, 100], ok: [70, 100], back: [60, 100], no: [60, 100] }[kind] || [60, 100];
+    MB.sfx('ui_' + kind, v[0], v[1]);
+};
+
 MB.shake = function(px) { F.shakePow = Math.max(F.shakePow, px); };
 
 MB.knockback = function*(t, from, px) {
@@ -1204,9 +1229,9 @@ MB.playStrip = function(name, t) {
     })());
 };
 
-MB.numberBitmap = function(text, size, color) {
+MB.numberBitmap = function(text, size, color, face) {
     var bmp = new Bitmap(Math.ceil(size * text.length * 0.7) + 24, size + 20);
-    bmp.fontFace = 'GameFont';
+    bmp.fontFace = face || FONT;
     bmp.fontSize = size;
     bmp.textColor = color;
     bmp.outlineColor = 'rgba(29,22,16,0.95)';
@@ -1351,7 +1376,7 @@ MB.banner = function*(text, kind) {
     bmp.fillRect(0, 0, w, h, kind === 'foe' ? '#f6dfd6' : C.paper);
     bmp.fillRect(0, 6, w, 3, ink);
     bmp.fillRect(0, h - 9, w, 3, ink);
-    bmp.fontFace = 'GameFont';
+    bmp.fontFace = TITLE_FONT;
     bmp.fontSize = 46;
     bmp.textColor = ink;
     bmp.outlineWidth = 0;
@@ -1393,7 +1418,7 @@ MB.cutIn = function*(u, spec) {
     var mask = new PIXI.Graphics();
     box.addChild(mask);
     pic.mask = mask;
-    var title = new Sprite(MB.numberBitmap(spec.name, 40, '#fff4dc'));
+    var title = new Sprite(MB.numberBitmap(spec.name, 44, '#fff4dc', TITLE_FONT));
     title.anchor.y = 0.5;
     box.addChild(title);
     MB.sfx('ult_impact', 90, 100);
@@ -1451,7 +1476,7 @@ MB.victory = function*() {
     var bmp = new Bitmap(w, h);
     bmp.fillRect(0, 0, w, h, C.ink);
     bmp.fillRect(4, 4, w - 8, h - 8, C.paper);
-    bmp.fontFace = 'GameFont';
+    bmp.fontFace = FONT;
     bmp.textColor = C.ink;
     bmp.outlineWidth = 0;
     bmp.fontSize = 30;
@@ -1482,7 +1507,7 @@ MB.secondChance = function*() {
     else hint = 'Ultimates fill when you hit and get hit: save one for the big foe.';
     yield* MB.banner('Second Chance', 'crew');
     var bmp = new Bitmap(Graphics.width, 40);
-    bmp.fontFace = 'GameFont'; bmp.fontSize = 24; bmp.textColor = '#fff4dc'; bmp.outlineColor = 'rgba(0,0,0,0.9)'; bmp.outlineWidth = 5;
+    bmp.fontFace = FONT; bmp.fontSize = 24; bmp.textColor = '#fff4dc'; bmp.outlineColor = 'rgba(0,0,0,0.9)'; bmp.outlineWidth = 5;
     bmp.drawText(hint, 0, 0, Graphics.width, 40, 'center');
     var sp = new Sprite(bmp);
     sp.y = Graphics.height * 0.42;
@@ -1513,8 +1538,6 @@ MB.buildLayers = function(scene) {
     F.helpSp.y = 8;
     F.hud.addChild(F.helpSp);
     F.labels = [];
-    F.win = new MB_Window();
-    scene.addWindow(F.win);
     F.sprites = [];
 };
 
@@ -1523,7 +1546,6 @@ MB.removeLayers = function(scene) {
     tm.removeChild(F.groundLayer); tm.removeChild(F.fxLayer);
     F.sprites.forEach(function(s) { tm.removeChild(s); });
     scene.removeChild(F.hud);
-    scene._windowLayer.removeChild(F.win);
     scene._spriteset.filters = null;
 };
 
@@ -1740,7 +1762,7 @@ MB.setLabel = function(sp, text) {
     sp._mbText = text;
     var b = sp.bitmap;
     b.clear();
-    b.fontFace = 'GameFont'; b.fontSize = 18; b.textColor = '#ffe2d8'; b.outlineColor = 'rgba(29,22,16,1)'; b.outlineWidth = 4;
+    b.fontFace = FONT; b.fontSize = 18; b.textColor = '#ffe2d8'; b.outlineColor = 'rgba(29,22,16,1)'; b.outlineWidth = 4;
     b.drawText(text, 0, 0, 60, 30, 'left');
 };
 
@@ -1774,7 +1796,7 @@ MB.drawHud = function() {
         var hb = F.helpSp.bitmap;
         hb.clear();
         if (F.help || F.roundText) {
-            hb.fontFace = 'GameFont'; hb.fontSize = 20; hb.textColor = '#fff4dc';
+            hb.fontFace = FONT; hb.fontSize = 20; hb.textColor = '#fff4dc';
             hb.outlineColor = 'rgba(29,22,16,0.95)'; hb.outlineWidth = 5;
             hb.drawText(F.help || '', 0, 0, Graphics.width, 34, 'center');
             hb.drawText(F.roundText || '', 16, 0, 200, 34, 'left');
@@ -1800,7 +1822,7 @@ MB.drawHud = function() {
         var fb = ImageManager.loadFace(b.faceName()), fi = b.faceIndex();
         if (fb.isReady()) bmp.blt(fb, fi % 4 * 144, Math.floor(fi / 4) * 144, 144, 144, x + 6, y + 6, 76, 76);
         else F.hudDirty = true;
-        bmp.fontFace = 'GameFont'; bmp.outlineWidth = 0; bmp.textColor = C.ink; bmp.fontSize = 22;
+        bmp.fontFace = FONT; bmp.outlineWidth = 0; bmp.textColor = C.ink; bmp.fontSize = 22;
         bmp.drawText(b.name(), x + 90, y + 4, 150, 28, 'left');
         // HP
         var bx = x + 90, bw = 150;
@@ -1827,47 +1849,66 @@ MB.drawHud = function() {
 };
 
 //-----------------------------------------------------------------------------
-// A small command window for the action menu, using the game's window skin.
+// The move menu: drawn in our own paper-and-ink look (never the stock window).
 
-function MB_Window() { this.initialize.apply(this, arguments); }
-MB_Window.prototype = Object.create(Window_Command.prototype);
-MB_Window.prototype.constructor = MB_Window;
-MB_Window.prototype.initialize = function() {
-    this._items = [];
-    Window_Command.prototype.initialize.call(this, 0, 0);
-    this.openness = 0;
-    this.deactivate();
-};
-MB_Window.prototype.windowWidth = function() { return 290; };
-MB_Window.prototype.numVisibleRows = function() { return Math.max(1, (this._items || []).length); };
-MB_Window.prototype.makeCommandList = function() {
-    var self = this;
-    (this._items || []).forEach(function(it) { self.addCommand(it.name, it.symbol, it.enabled !== false); });
-};
-MB_Window.prototype.setItems = function(items) {
-    this._items = items;
-    this.height = this.fittingHeight(items.length);
-    this.refresh();
+MB.drawMenu = function(m) {
+    var rowH = 40, pad = 12, w = 300, h = pad * 2 + rowH * m.items.length;
+    var bmp = m.sprite.bitmap;
+    if (!bmp || bmp.width !== w || bmp.height !== h) { bmp = new Bitmap(w, h); m.sprite.bitmap = bmp; }
+    bmp.clear();
+    bmp.fillRect(0, 0, w, h, C.ink);
+    bmp.fillRect(3, 3, w - 6, h - 6, C.paper);
+    bmp.fillRect(8, 8, w - 16, 1, '#cbbd9e');
+    bmp.fillRect(8, h - 9, w - 16, 1, '#cbbd9e');
+    bmp.fontFace = FONT;
+    bmp.outlineWidth = 0;
+    m.items.forEach(function(it, i) {
+        var y = pad + i * rowH, on = i === m.index, can = it.enabled !== false;
+        if (on) {
+            bmp.fillRect(8, y + 2, w - 16, rowH - 4, can ? '#f0d78e' : '#e2dccd');
+            bmp.fillRect(8, y + 2, 4, rowH - 4, C.ink);
+        }
+        bmp.textColor = can ? C.ink : '#a99c84';
+        bmp.fontSize = 22;
+        bmp.drawText(it.name, 22, y, w - 110, rowH, 'left');
+        if (it.cost) { bmp.fontSize = 18; bmp.drawText(it.cost, w - 100, y, 84, rowH, 'right'); }
+    });
+    m.rowH = rowH; m.pad = pad;
 };
 
 MB.menu = function*(items, u) {
-    var w = F.win, picked = null;
-    w._handlers = {};
-    w.setItems(items);
-    items.forEach(function(it) { w.setHandler(it.symbol, function() { picked = it.symbol; }); });
-    w.setHandler('cancel', function() { picked = '__cancel'; });
-    var sp = F.scene._spriteset, s = sp.scale.x || 1;
-    var sx = (u.screenX() * s + sp.x) + 40, sy = (u.screenY() * s + sp.y) - w.height / 2 - 20;
-    if (sx + w.width > Graphics.width - 10) sx = (u.screenX() * s + sp.x) - 40 - w.width;
-    w.x = clamp(Math.round(sx), 10, Graphics.width - w.width - 10);
-    w.y = clamp(Math.round(sy), 50, Graphics.height - w.height - 120);
-    var first = items.findIndex(function(it) { return it.enabled !== false; });
-    w.select(Math.max(0, first));
-    w.open();
-    w.activate();
-    while (!picked) yield;
-    w.deactivate();
-    w.close();
+    var m = { items: items, index: Math.max(0, items.findIndex(function(it) { return it.enabled !== false; })),
+              sprite: new Sprite() };
+    MB.drawMenu(m);
+    var sp = F.scene._spriteset, s = sp.scale.x || 1, bw = m.sprite.bitmap.width, bh = m.sprite.bitmap.height;
+    var ux = u.screenX() * s + sp.x, uy = u.screenY() * s + sp.y;
+    var x = ux + 46;
+    if (x + bw > Graphics.width - 10) x = ux - 46 - bw;
+    m.sprite.x = clamp(Math.round(x), 10, Graphics.width - bw - 10);
+    m.sprite.y = clamp(Math.round(uy - bh / 2 - 24), 50, Graphics.height - bh - 120);
+    F.hud.addChild(m.sprite);
+    for (var i = 0; i <= 5; i++) { m.sprite.opacity = 255 * i / 5; m.sprite.scale.y = 0.7 + 0.3 * ease(i / 5); yield; }
+    var picked = null;
+    while (!picked) {
+        yield;
+        var n = items.length, old = m.index;
+        if (Input.isRepeated('down')) m.index = (m.index + 1) % n;
+        if (Input.isRepeated('up')) m.index = (m.index + n - 1) % n;
+        var tx = TouchInput.x - m.sprite.x, ty = TouchInput.y - m.sprite.y;
+        var row = Math.floor((ty - m.pad) / m.rowH);
+        var inside = tx >= 0 && tx < bw && row >= 0 && row < n;
+        if (inside && (TouchInput.isMoved() || TouchInput.isTriggered())) m.index = row;
+        if (m.index !== old) { MB.ui('move'); MB.drawMenu(m); }
+        if (Input.isTriggered('ok') || (inside && TouchInput.isTriggered())) {
+            if (items[m.index].enabled === false) MB.ui('no');
+            else { MB.ui('ok'); picked = items[m.index].symbol; }
+        }
+        if (Input.isTriggered('cancel') || TouchInput.isCancelled() || (TouchInput.isTriggered() && !inside)) {
+            MB.ui('back'); picked = '__cancel';
+        }
+    }
+    for (var j = 0; j <= 4; j++) { m.sprite.opacity = 255 * (1 - j / 4); yield; }
+    F.hud.removeChild(m.sprite);
     yield;
     return picked === '__cancel' ? null : picked;
 };

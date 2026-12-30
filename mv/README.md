@@ -31,6 +31,8 @@ What it does:
   thrust, mark, zap, debris, flourish...) play on the targets, with the Starchasers audio crew's own sounds.
 - Losing gives a free Second Chance (CQ canon) with one hint picked from the fight.
 
+No stock RPG Maker look (Nero, 30 Dec): the move menu, cards, banners and numbers are drawn by the plugin in our paper-and-ink style, with our own UI sounds. Fonts are plugin parameters (`Font face` / `Title font face`, optional files in `fonts/`), set to the game's own fonts on install.
+
 Not ported on purpose: the 4-card deck and gacha pulls, Clauses, Duos, Duel stage, Calling cards, danger tiles.
 
 Files that go into a game copy:
@@ -40,7 +42,7 @@ Files that go into a game copy:
 | `js/plugins/CQ_MapBattle.js` | `mv/plugins/CQ_MapBattle.js` |
 | `data/CQ_MapBattle.json` | written per game (see `mv/data/CQ_MapBattle.bench.json` for the shape) |
 | `img/system/CQMB_fx_*.png` | `mv/assets/fx/` (Starchasers SC-105-style drawn FX, AI-made, allowed for effects) |
-| `audio/se/CQMB_*.ogg` / `.m4a` | `mv/assets/se/` (Starchasers audio crew, `tools/audio/fx_punch.py`, our own) |
+| `audio/se/CQMB_*.ogg` / `.m4a` | `mv/assets/se/` (Starchasers audio crew, `tools/audio/fx_punch.py`, our own; UI blips `CQMB_ui_*` from `mv/tools/make_ui_sounds.py`) |
 
 The plugin adds moves to `$dataSkills` at load time from the config, and the config's `testMap` places foes on one
 map at load time, so the game's database and map files stay untouched. A title command ("Battle test") jumps there.
