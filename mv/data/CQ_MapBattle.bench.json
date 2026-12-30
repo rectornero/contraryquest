@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "crewBanner": "The guild moves",
+  "sides": { "monsters": "The monsters move" },
+  "guardState": 2,
+  "fightRadius": 6,
+  "testMap": {
+    "mapId": 1,
+    "start": [7, 10, 6],
+    "party": [1, 2, 3],
+    "foes": [
+      { "enemy": 1, "x": 15, "y": 9, "group": "a" },
+      { "enemy": 2, "x": 16, "y": 11, "group": "a" },
+      { "enemy": 3, "x": 14, "y": 12, "group": "a" },
+      { "enemy": 4, "x": 23, "y": 12, "group": "b" },
+      { "enemy": 1, "x": 22, "y": 14, "group": "b" },
+      { "enemy": 3, "x": 24, "y": 10, "group": "b" }
+    ]
+  },
+  "actors": {
+    "1": {
+      "move": 4,
+      "cutin": "Bench_Cutin_Nero",
+      "attack": { "name": "Attack", "formula": "a.atk * 4 - b.def * 2", "range": 1, "fx": "slash", "sound": "slash" },
+      "skill": { "name": "Double Dare", "formula": "a.atk * 3 - b.def", "range": 1, "repeats": 2, "fx": "thrust", "sound": "slash", "mp": 8 },
+      "ult": { "name": "Half-Demon Flare", "formula": "a.atk * 7 - b.def * 2", "range": 1, "area": "cross", "fx": "impact", "sound": "impact", "tp": 60 }
+    },
+    "2": {
+      "move": 4,
+      "cutin": "Bench_Cutin_Aria",
+      "attack": { "name": "Arrow", "formula": "a.atk * 4 - b.def * 2", "range": 3, "fx": "thrust", "sound": "slash", "shot": true },
+      "skill": { "name": "Pin Down", "formula": "a.atk * 3 - b.def", "range": 4, "fx": "mark", "sound": "hit_star", "mp": 10, "shot": true },
+      "ult": { "name": "Bramble Rain", "formula": "a.atk * 5 - b.def", "range": 4, "area": "cross", "fx": "debris", "sound": "impact", "tp": 60, "shot": true }
+    },
+    "3": {
+      "move": 3,
+      "cutin": "Bench_Cutin_Laura",
+      "attack": { "name": "Spark", "formula": "a.mat * 3 - b.mdf", "range": 2, "fx": "zap_hit", "sound": "zap_hit", "magic": true, "shot": true },
+      "skill": { "name": "Patch Up", "formula": "a.mat * 3 + 40", "range": 3, "kind": "heal", "fx": "flourish", "sound": "hit_sun", "mp": 12 },
+      "ult": { "name": "Overcharge", "formula": "a.mat * 6 - b.mdf", "range": 4, "area": "line", "fx": "zap", "sound": "spark_zap", "magic": true, "tp": 60 }
+    }
+  },
+  "enemies": {
+    "1": { "move": 3, "range": 1, "size": 1.3, "fx": "impact" },
+    "2": { "move": 2, "range": 1, "size": 1.4, "fx": "impact" },
+    "3": { "move": 3, "range": 2, "size": 1.5, "fx": "zap_hit", "magic": true, "shot": true },
+    "4": { "move": 2, "range": 1, "size": 2.4, "fx": "impact", "boss": true }
+  },
+  "defaults": { "foeMove": 3, "foeRange": 1, "foeSize": 1.5, "foeFx": "impact" }
+}
