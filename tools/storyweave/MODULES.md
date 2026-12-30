@@ -26,7 +26,8 @@ SW.module({
   label: "Battles",           // rail button text
   key: "f",                   // one-letter shortcut (taken: m w s p e c n f x g v k d b r u t, / ? [ ] , .)
   title: "Battle editor",     // tooltip
-  shape: "50% 50% 8px 8px",   // rail icon shape until a GPT Images icon exists at icons/<name>.png
+  icon: "battles",            // a key of SW.icons (Lucide, js/sw-icons.js); add yours there. Never ChatGPT (Nero 30 Dec)
+  shape: "50% 50% 8px 8px",   // drawn shape used only when there is no icon
   init(section) { },          // build your DOM inside section (display:flex row when shown)
   show() { }                  // called each time the view opens (only when a project is loaded)
 });
