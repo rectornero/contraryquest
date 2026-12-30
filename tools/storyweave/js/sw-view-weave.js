@@ -1,4 +1,4 @@
-/* Artache StoryWeave · Weave view (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · Weave view (our own studio code, 30 Dec 2026).
    Story steps run left to right, maps are lanes, every story page is a bead, and threads join the page that moves the
    story to a step with the pages that wake up at it. Pick a flag to see its own thread from where it is set to where
    it is checked. */
@@ -7,15 +7,32 @@
   const V = SW.views.weave = {};
   const NS = "http://www.w3.org/2000/svg";
   const s = (tag, attrs, ...kids) => { const el = document.createElementNS(NS, tag); for (const k in attrs || {}) { if (k.startsWith("on")) el.addEventListener(k.slice(2), attrs[k]); else el.setAttribute(k, attrs[k]); } kids.flat().forEach(c => c != null && el.appendChild(typeof c === "object" ? c : document.createTextNode(c))); return el; };
-  let root, wrap, side, model = null, selBead = null, hlSwitch = null, flagQ = "";
+  let root, wrap, strip, side, model = null, selBead = null, hlSwitch = null, flagQ = "";
   const COLW = 168, GUT = 210, BEADH = 30, BEADW = 150, HEAD = 56;
 
   V.init = function () {
     root = $("#v-weave");
-    root.append(wrap = h("div", { class: "weave-wrap" }), side = h("aside", { class: "card weave-side" }));
-    SW.on(what => { if (what === "project") { model = null; selBead = null; hlSwitch = null; } if (what === "step" && model && S.view === "weave") paintNow(); });
+    root.append(h("div", { class: "weave-main" }, wrap = h("div", { class: "weave-wrap" }), strip = h("div", { class: "weave-strip" })), side = h("aside", { class: "card weave-side" }));
+    SW.on(what => { if (what === "project") { model = null; selBead = null; hlSwitch = null; } if (what === "step" && model && S.view === "weave") { paintNow(); paintStrip(); if (!selBead) paintSide(); } });
   };
-  V.show = function () { if (!model) build(); paint(); paintSide(); scrollToNow(); };
+  V.show = function () { if (!model) build(); paint(); paintSide(); paintStrip(); scrollToNow(); };
+  /* what happens at the step on the slider: every page that wakes there, read at a glance */
+  function paintStrip() {
+    if (!model) return; const m = model, i = m.colOf(S.step), c = m.cols[i], ep = SW.epForStep(c);
+    const here = m.beads.filter(b => b.col === i).sort((a, b) => a.map.id - b.map.id || a.ev.id - b.ev.id);
+    const setter = S.project.ix.stepSets.find(x => x.to === c), next = m.cols[i + 1], prev = m.cols[i - 1];
+    strip.replaceChildren(h("div", { class: "wsh" }, h("span", { class: "dot c-" + (ep ? ep.color : "none"), style: { width: "12px", height: "12px" } }),
+        h("b", null, i === 0 ? "At the start" : "At step " + c), h("span", { class: "muted" }, (setter ? "after " + setter.eventName + " · " : "") + here.length + " page" + (here.length === 1 ? "" : "s") + " wake here"),
+        h("span", { style: { marginLeft: "auto", display: "flex", gap: "6px" } },
+          prev != null ? h("button", { class: "btn small", onclick: () => SW.setStep(prev) }, "◀ step " + prev) : null,
+          next != null ? h("button", { class: "btn small", onclick: () => SW.setStep(next) }, "step " + next + " ▶") : null)),
+      h("div", { class: "wcards" }, ...(here.length ? here.map(b => { const says = b.page.steps.filter(x => x.t === "say" || x.t === "narr").slice(0, 3);
+        return h("div", { class: "wcard" + (selBead === b ? " sel" : ""), onclick: () => { selBead = b; hlSwitch = null; paint(); paintSide(); scrollTo(b); } },
+          h("div", { class: "wct" }, SW.render.sprite(b.ev, b.page, 30), h("div", null, h("b", null, b.ev.name), h("small", null, b.map.name + " · page " + b.page.index)),
+            b.page.acc.sets.some(x => x.kind === "step") ? h("span", { class: "w", style: { color: "#D99A1E" } }, "★") : null),
+          ...says.map(x => h("p", null, x.t === "say" ? h("b", null, (x.who || "…") + ": ") : null, (x.lines ? x.lines.join(" ") : x.text).slice(0, 120)))); })
+        : [h("div", { class: "muted" }, "Nothing new wakes at this step.")])));
+  }
   V.highlightSwitch = function (id) { if (!model) build(); hlSwitch = id; selBead = null; paint(); paintSide(); const b = model.beads.find(b => b.page.acc.sets.some(x => x.kind === "switch" && x.id === id)); if (b) scrollTo(b); };
 
   function build() {
@@ -102,6 +119,10 @@
         hlSwitch != null ? h("div", { class: "row", style: { display: "flex", gap: "8px", alignItems: "center", margin: "8px 0" } }, h("span", { class: "chip switch" }, "⚑ " + (p.ix.switches[hlSwitch] || { name: "switch " + hlSwitch }).name), h("button", { class: "btn small ghost", onclick: () => { hlSwitch = null; paint(); paintSide(); } }, "Clear")) : null,
         h("input", { class: "field", placeholder: "Find a flag", value: flagQ, style: { width: "100%", margin: "6px 0 8px" }, oninput: e => { flagQ = e.target.value.toLowerCase(); paintSide(); const i = side.querySelector("input"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }),
         ...flags.map(f => h("div", { class: "nrow", style: hlSwitch === f.id ? { background: "#E6EEF7" } : null, onclick: () => V.highlightSwitch(f.id) },
-          h("span", { style: { color: "#3D6FA8" } }, "⚑"), h("span", null, f.name), h("span", { class: "w" }, f.set.length + " on · " + f.read.length + " checks")))));
+          h("span", { style: { color: "#3D6FA8" } }, "⚑"), h("span", null, f.name), h("span", { class: "w" }, f.set.length + " on · " + f.read.length + " checks"))),
+        h("h3", { class: "sideh" }, "Story steps"),
+        ...model.cols.map((c, i) => { const st = p.ix.stepSets.find(x => x.to === c), n = model.beads.filter(b => b.col === i).length, ep = SW.epForStep(c), on = model.colOf(S.step) === i;
+          return h("div", { class: "nrow" + (on ? " on" : ""), onclick: () => SW.setStep(c) }, h("span", { class: "dot c-" + (ep ? ep.color : "none") }), h("b", null, i === 0 ? "start" : "step " + c),
+            h("span", { class: "muted" }, st ? "after " + trim(st.eventName, 22) : ""), h("span", { class: "w" }, n + " page" + (n === 1 ? "" : "s"))); })));
   }
 })();

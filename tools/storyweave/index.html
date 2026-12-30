@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Artache StoryWeave</title>
-<!-- Artache StoryWeave: a story editor for Contrary Quest (RPG Maker MV). Runs from disk in Chrome or Edge, no server,
+<title>TZERØ StoryWeave</title>
+<!-- TZERØ StoryWeave: a story editor for Contrary Quest (RPG Maker MV). Runs from disk in Chrome or Edge, no server,
      no network. Reads the MV project folder only (never writes to it). Faces, tiles and sprites are drawn from that
      folder in this browser and are never copied anywhere. -->
 <link rel="stylesheet" href="css/storyweave.css">
@@ -12,7 +12,7 @@
 <body>
 <div id="app">
   <header id="loom">
-    <div class="brand"><span class="knot"></span>StoryWeave <small>Artache</small></div>
+    <div class="brand"><span class="knot"></span>StoryWeave <small>TZERØ</small></div>
     <div id="proj"></div>
     <div id="find" title="Find anything (Ctrl+K)"><span>Find a map, event, line, flag or step…</span><kbd>Ctrl K</kbd></div>
     <div id="stepper">
@@ -25,14 +25,14 @@
     </div>
   </header>
   <nav id="rail">
-    <button class="ri on" data-view="map" title="Map (M)"><i></i>Map</button>
-    <button class="ri i2" data-view="weave" title="Weave (W)"><i></i>Weave</button>
-    <button class="ri i3" data-view="story" title="Story in order (S)"><i></i>Story</button>
-    <button class="ri i4" data-view="props" title="Proposals (P)"><i></i>Proposals</button>
-    <button class="ri i5" data-view="notes" title="Notes (N)"><i></i>Notes<span class="count hidden"></span></button>
+    <button class="ri on" data-icon="map" data-view="map" title="Map (M)"><i></i>Map</button>
+    <button class="ri i2" data-icon="weave" data-view="weave" title="Weave (W)"><i></i>Weave</button>
+    <button class="ri i3" data-icon="story" data-view="story" title="Story in order (S)"><i></i>Story</button>
+    <button class="ri i4" data-icon="proposals" data-view="props" title="Proposals (P)"><i></i>Proposals</button>
+    <button class="ri i5" data-icon="notes" data-view="notes" title="Notes (N)"><i></i>Notes<span class="count hidden"></span></button>
     <div class="rail-gap"></div>
-    <button class="ri i6 open" title="Open a project"><i></i>Open</button>
-    <button class="ri helpb" title="Shortcuts (?)"><i style="border-radius:50%;border-style:dotted"></i>Help</button>
+    <button class="ri i6 open" data-icon="open" title="Open a project"><i></i>Open</button>
+    <button class="ri helpb" data-icon="help" title="Shortcuts (?)"><i style="border-radius:50%;border-style:dotted"></i>Help</button>
   </nav>
   <main>
     <section class="view" id="v-map"></section>
@@ -46,7 +46,7 @@
 <div class="overlay" id="welcome">
   <div class="panel welcome">
     <svg class="threads" viewBox="0 0 260 160"><path d="M0 40 C80 10 140 110 260 60" stroke="#B03A2E" stroke-width="5" fill="none"/><path d="M0 80 C90 50 150 140 260 100" stroke="#D99A1E" stroke-width="5" fill="none"/><path d="M0 120 C70 90 160 40 260 140" stroke="#3D6FA8" stroke-width="5" fill="none"/><path d="M20 160 C60 60 200 120 240 0" stroke="#7C8C22" stroke-width="5" fill="none"/></svg>
-    <h1>Artache StoryWeave</h1>
+    <h1>TZERØ StoryWeave</h1>
     <p class="lead">See your maps, where every event happens, and how they weave into the story. Explore proposals beside the canon.</p>
     <div class="choices">
       <button class="choice main" id="w-open"><b>Open my MV project</b><span>Pick the Contrary Quest folder (the one with Game.rpgproject). StoryWeave only reads it.</span></button>

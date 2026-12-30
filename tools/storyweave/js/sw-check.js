@@ -1,10 +1,11 @@
-/* Artache StoryWeave · gentle notes (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · gentle notes (our own studio code, 30 Dec 2026).
    Looks over the whole project for loose threads. Pure data, testable in Node. Notes, never errors: some are on purpose. */
 (function (root) {
   const SW = root.SW = root.SW || {};
   function check(maps, ix, db) {
     const out = [];
-    const add = (key, title, why, items) => { if (items.length) out.push({ key, title, why, items }); };
+    const add = (key, title, why, items) => { kinds.push({ key, title, n: items.length }); if (items.length) out.push({ key, title, why, items }); };
+    const kinds = []; out.kinds = kinds;
     const sw = Object.values(ix.switches);
     add("sw-never-read", "Flags turned on, never checked", "Something turns these on, but no page or branch looks at them yet. Fine if a later episode will.",
       sw.filter(s => s.set.some(w => w.on) && !s.read.length).map(s => ({ label: s.name, ref: s.set[0], detail: s.set.length + " place" + (s.set.length > 1 ? "s" : "") + " set it" })));

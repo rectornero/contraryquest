@@ -1,4 +1,4 @@
-/* Artache StoryWeave · app shell (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · app shell (our own studio code, 30 Dec 2026).
    Loads a project (demo, or Nero's MV project folder read-only), keeps the shared state, runs the top bar, the step
    slider, the find palette, shortcuts and the welcome screen. Views live in sw-view-*.js and register on SW.views. */
 (function () {
@@ -17,6 +17,10 @@
     set(k, v) { try { localStorage.setItem("storyweave:" + k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } }
   };
   SW.store = store;
+  /* rail icons: placeholder pictures in icons/<name>.png (GPT Images) when they exist, else the drawn shapes */
+  function railIcons() { document.querySelectorAll("#rail [data-icon]").forEach(b => { const src = "icons/" + b.dataset.icon + ".png", img = new Image();
+    img.onload = () => { const i = b.querySelector("i"); i.removeAttribute("style"); i.style.backgroundImage = "url(" + src + ")"; b.classList.add("has-icon"); }; img.src = src; }); }
+  if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", railIcons);
 
   /* ---------- state ---------- */
   const S = SW.state = { project: null, view: store.get("view", "map"), step: 0, listeners: [] };

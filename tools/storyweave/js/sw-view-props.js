@@ -1,4 +1,4 @@
-/* Artache StoryWeave · Proposals lane (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · Proposals lane (our own studio code, 30 Dec 2026).
    Rolewrite-style branching proposals beside the canon: a map of the branches, a player, how far each option strays
    from the expected route (0 expected … 3 way off), and "adopt" to turn a played path into an Office draft scene. */
 (function () {
@@ -47,17 +47,33 @@
       if (i >= 0) ps[i] = item; else ps.push(item); n++; }
     SW.toast(n ? n + " proposal" + (n > 1 ? "s" : "") + " loaded from " + dir.name + "/proposals" : "No .txt proposals in " + dir.name + "/proposals yet"); paintList();
   }
+  /* every moment with choices, side by side: how it goes today and where each option leads */
+  function overview(pr) {
+    const st = pr.story, cards = st.order.filter(c => st.nodes[c].options.length);
+    if (!cards.length) return null;
+    return h("div", { class: "pover" }, h("h3", { class: "sideh", style: { margin: "0 0 10px" } }, "Every choice in this proposal"),
+      h("div", { class: "pcards" }, ...cards.map(c => { const n = st.nodes[c], picked = run && run.path.find(x => x.from === c);
+        return h("div", { class: "pcard" + (run && run.code === c ? " on" : ""), onclick: () => { run.code = c; run.seen.add(c); paintMap(); paintPlayer(); } },
+          h("div", { class: "pct" }, h("span", { class: "chip" }, c), h("b", null, n.title)),
+          n.note ? h("p", { class: "today" }, /^TODAY:/i.test(n.note) ? h("b", null, "Today: ") : null, n.note.replace(/^TODAY:\s*/i, "").slice(0, 170)) : null,
+          ...n.options.map(o => h("div", { class: "pco" + (picked && picked.text === o.text ? " picked" : "") }, offDots(o.off || 0), h("span", null, o.text.length > 96 ? o.text.slice(0, 95) + "…" : o.text)))); })));
+  }
   function paintMap() {
     const pr = props()[cur]; if (!pr) { mapEl.replaceChildren(h("div", { class: "empty" }, "No proposals yet.")); return; }
-    const L = SW.rw.layout(pr.story), CW = 200, RH = 78, W = 60 + L.cols * CW, H = 100 + L.rows * RH;
+    const L = SW.rw.layout(pr.story), CW = 200, RH = 78;
+    // long chains wrap into bands that fit the width, so the map never hides off to the right
+    const perRow = Math.max(2, Math.floor(((mapEl.clientWidth || 900) - 70) / CW)), bands = Math.ceil(L.cols / perRow), BANDH = L.rows * RH + 46;
+    const Q = {}; Object.keys(L.pos).forEach(c => { const q = L.pos[c]; Q[c] = { col: q.col % perRow, row: q.row, band: Math.floor(q.col / perRow) }; });
+    const W = 60 + Math.min(L.cols, perRow) * CW, H = 90 + bands * BANDH;
     const parts = (pr.story.meta.parts || "").split(";").map(x => x.trim()).filter(Boolean).map(x => x.split("="));
     const partIdx = l => Math.max(0, parts.findIndex(p => p[0] === l)) % PART.length;
     const svg = s("svg", { width: W, height: H });
-    const P = c => { const q = L.pos[c]; return q ? { x: 40 + q.col * CW, y: 70 + q.row * RH } : null; };
+    const P = c => { const q = Q[c]; return q ? { x: 40 + q.col * CW, y: 64 + q.band * BANDH + q.row * RH } : null; };
     L.edges.forEach(e => { const a = P(e.from), b = P(e.to); if (!a || !b) return; const tk = run && run.taken.has(e.from + ">" + e.to);
       const x1 = a.x + 150, y1 = a.y + 22, x2 = b.x, y2 = b.y + 22; let d;
-      if (x2 > x1) d = "M" + x1 + "," + y1 + " C" + (x1 + x2) / 2 + "," + y1 + " " + (x1 + x2) / 2 + "," + y2 + " " + x2 + "," + y2;
-      else if (L.pos[e.from].col === L.pos[e.to].col) { const bx = a.x + 150; d = "M" + bx + "," + y1 + " C" + (bx + 34) + "," + y1 + " " + (bx + 34) + "," + y2 + " " + bx + "," + y2; }
+      if (x2 > x1 && Q[e.from].band === Q[e.to].band) d = "M" + x1 + "," + y1 + " C" + (x1 + x2) / 2 + "," + y1 + " " + (x1 + x2) / 2 + "," + y2 + " " + x2 + "," + y2;
+      else if (Q[e.to].band > Q[e.from].band) { const ax = a.x + 75, bx = b.x + 75, ay = a.y + 44, by = b.y; d = "M" + ax + "," + ay + " C" + ax + "," + (ay + 50) + " " + bx + "," + (by - 50) + " " + bx + "," + by; }
+      else if (Q[e.from].col === Q[e.to].col) { const bx = a.x + 150; d = "M" + bx + "," + y1 + " C" + (bx + 34) + "," + y1 + " " + (bx + 34) + "," + y2 + " " + bx + "," + y2; }
       else { const lift = Math.min(a.y, b.y) - 14; d = "M" + (a.x + 75) + "," + a.y + " C" + (a.x + 75) + "," + lift + " " + (b.x + 75) + "," + lift + " " + (b.x + 75) + "," + b.y; }
       const pa = { d, class: "pedge" + (tk ? " taken" : "") }; if (!tk) pa.style = "stroke:" + (e.kind === "opt" ? OFFC[e.off || 0] : "#6E7590"); svg.appendChild(s("path", pa)); });
     pr.story.order.forEach(c => { const n = pr.story.nodes[c], q = P(c); const end = n.body.some(b => b.t === "end");
@@ -69,7 +85,7 @@
     parts.forEach((p, i) => { svg.appendChild(s("rect", { x: 40 + i * 150, y: 22, width: 10, height: 10, rx: 5, fill: PART[i % PART.length] })); svg.appendChild(s("text", { x: 56 + i * 150, y: 31, style: "font:600 12px Alegreya Sans;fill:#4D5677" }, p[0] + " · " + (p[1] || ""))); });
     mapEl.replaceChildren(h("div", { class: "legendline" }, h("b", { style: { font: "800 20px Alegreya", color: "var(--ink)" } }, pr.story.title), h("span", null, pr.story.meta.sub || ""),
       h("span", { style: { marginLeft: "auto" } }, "Options: "), ...OFF.map((t, i) => h("span", { style: { display: "inline-flex", gap: "5px", alignItems: "center" } }, h("i", { style: { width: "18px", height: "0", borderTop: "2px dashed " + OFFC[i], display: "inline-block" } }), t)),
-      h("span", { style: { display: "inline-flex", gap: "5px", alignItems: "center" } }, h("i", { style: { width: "18px", height: "0", borderTop: "3px solid #B03A2E", display: "inline-block" } }), "your path")), svg);
+      h("span", { style: { display: "inline-flex", gap: "5px", alignItems: "center" } }, h("i", { style: { width: "18px", height: "0", borderTop: "3px solid #B03A2E", display: "inline-block" } }), "your path")), svg, overview(pr));
   }
   function offDots(n) { return h("span", { class: "off o" + n, title: OFF[n] }, ...[0, 1, 2].map(i => h("i", { class: i < n || (n === 0 && i === 0) ? "on" : "" }))); }
   function paintPlayer() {

@@ -1,4 +1,4 @@
-/* Artache StoryWeave · Map view (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · Map view (our own studio code, 30 Dec 2026).
    The real map drawn from the project's tiles, every event as a pin coloured by its storyline, live or asleep at the
    current story step, and a card that reads the event like a script. Read-only. */
 (function () {
@@ -139,8 +139,29 @@
             ...evs.filter(e => e.kind !== "prop").sort((a, b) => (a.kind === "story" ? 0 : 1) - (b.kind === "story" ? 0 : 1) || a.name.localeCompare(b.name)).map(e => {
               const lp = liveOf(e), pg = e.pages[(lp || 1) - 1];
               return h("div", { class: "nrow", onclick: () => { sel = e; selPage = 0; paintPins(); paintCard(); centerOn(e); } }, SW.render.sprite(e, pg, 32), h("b", null, e.name), h("span", { class: "muted" }, e.kind), h("span", { class: "w" }, lp ? (pg.firstLine || "").slice(0, 40) : "asleep"));
-            })) : null));
+            }), ...mapStory(map), ...mapDoors(map)) : null));
       return;
+    }
+    function mapStory(m) {
+      const rows = [];
+      m.events.forEach(e => e.pages.forEach(pg => { const need = (pg.conds.find(c => c.kind === "step") || {}).value;
+        const to = (pg.acc.sets.find(x => x.kind === "step" && x.value != null) || {}).value;
+        if (need == null && to == null) return; rows.push({ e, pg, need: need == null ? 0 : need, to }); }));
+      if (!rows.length) return [];
+      rows.sort((a, b) => a.need - b.need || a.e.id - b.e.id);
+      const nowNeed = Math.max(-1, ...rows.filter(r => r.need <= S.step).map(r => r.need));
+      return [h("h3", { class: "sideh" }, "This map through the story"),
+        h("div", { class: "mtl" }, ...rows.map(r => h("div", { class: "mrow" + (r.need === nowNeed ? " now" : r.need > S.step ? " later" : ""), onclick: () => { sel = r.e; selPage = r.pg.index; paintPins(); paintCard(); centerOn(r.e); } },
+          h("button", { class: "stp", title: "Slide to step " + r.need, onclick: ev => { ev.stopPropagation(); SW.setStep(r.need); } }, r.need ? String(r.need) : "start"),
+          SW.render.sprite(r.e, r.pg, 26), h("div", null, h("b", null, r.e.name + (r.e.pages.length > 1 ? " · " + r.pg.index : "")), h("small", null, (r.pg.firstLine || "(no lines)").slice(0, 70))),
+          r.to != null ? h("span", { class: "w", title: "Moves the story to step " + r.to }, "★ " + r.to) : null)))];
+    }
+    function mapDoors(m) {
+      const seen = {}; m.events.forEach(e => e.pages.forEach(pg => pg.acc.exits.forEach(id => { (seen[id] = seen[id] || []).push(e); })));
+      const ids = Object.keys(seen).map(Number); if (!ids.length) return [];
+      return [h("h3", { class: "sideh" }, "Doors lead to"),
+        ...ids.map(id => { const to = p.byId[id]; return h("div", { class: "nrow", onclick: () => to && SW.go({ mapId: id }) }, h("span", { style: { color: "var(--ink3)" } }, "➜"),
+          h("b", null, to ? to.name : "map " + id), h("span", { class: "w" }, [...new Set(seen[id].map(e => e.name))].join(", ").slice(0, 40))); })];
     }
     const ev = sel, lp = liveOf(ev), cur = selPage || lp || 1, page = ev.pages[cur - 1];
     const ep = SW.epOf(ev.episode);

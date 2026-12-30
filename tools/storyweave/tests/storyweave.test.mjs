@@ -1,4 +1,4 @@
-// Artache StoryWeave · data tests (run: node --test tools/storyweave/tests/). No browser needed.
+// TZERØ StoryWeave · data tests (run: node --test tools/storyweave/tests/). No browser needed.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

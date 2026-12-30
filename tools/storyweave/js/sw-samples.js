@@ -1,4 +1,4 @@
-/* Artache StoryWeave · test proposals (Office drafts, never canon). Made by tools/build_samples.py. */
+/* TZERØ StoryWeave · test proposals (Office drafts, never canon). Made by tools/build_samples.py. */
 (function (root) { const SW = root.SW = root.SW || {}; SW.samples = [
 {
 "file": "u0-prologue-fourleaves.txt",

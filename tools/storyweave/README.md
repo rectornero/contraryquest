@@ -1,4 +1,4 @@
-# Artache StoryWeave
+# TZERØ StoryWeave
 
 A visual story editor for Contrary Quest (RPG Maker MV). Nero reads and traces the story on maps, threads and cards,
 without opening map events. One page that runs from disk in Chrome or Edge on the PC: no server, no network, no cost.

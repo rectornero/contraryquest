@@ -10,6 +10,6 @@ for arg in sys.argv[1:]:
         text = p.read_text(encoding="utf-8")
         group = next((l.split(":", 1)[1].strip() for l in text.splitlines() if l.startswith("#! group:")), src.parent.name)
         scenes.append({"file": p.name, "group": group, "text": text})
-out.write_text("/* Artache StoryWeave · test proposals (Office drafts, never canon). Made by tools/build_samples.py. */\n"
+out.write_text("/* TZERØ StoryWeave · test proposals (Office drafts, never canon). Made by tools/build_samples.py. */\n"
                "(function (root) { const SW = root.SW = root.SW || {}; SW.samples = " + json.dumps(scenes, ensure_ascii=False, indent=0) + "; })(typeof window !== \"undefined\" ? window : globalThis);\n", encoding="utf-8")
 print(len(scenes), "scenes ->", out)

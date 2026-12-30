@@ -1,4 +1,4 @@
-/* Artache StoryWeave · Notes (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · Notes (our own studio code, 30 Dec 2026).
    Gentle notes about loose threads across the project, plus every note Nero pinned on an event. */
 (function () {
   const SW = window.SW, { $, h } = SW.dom, S = SW.state;
@@ -7,19 +7,44 @@
   V.init = function () { root = $("#v-notes"); root.append(body = h("div", { class: "notes" })); SW.on(w => { if ((w === "notes" || w === "project") && S.view === "notes") V.show(); }); };
   V.show = function () {
     const p = S.project; if (!p) return; const out = [];
+    out.push(glance(p), health(p));
     const mine = SW.notes.all(), keys = Object.keys(mine);
-    out.push(h("div", { class: "panel nbox", style: { gridColumn: "1/-1", background: "#FFF8E1", borderColor: "#EAD9A6" } }, h("h3", null, "✎ My notes", h("span", { class: "ncount" }, keys.length)),
+    out.push(h("div", { class: "panel nbox", style: { background: "#FFF8E1", borderColor: "#EAD9A6" } }, h("h3", null, "✎ My notes", h("span", { class: "ncount" }, keys.length)),
       h("p", { class: "why" }, "Notes you pin on events from their card. They stay in this browser on this PC."),
       ...(keys.length ? keys.map(k => { const [mid, eid] = k.split(":").map(Number); const m = p.byId[mid]; const ev = m && m.events.find(e => e.id === eid);
         return h("div", { class: "nrow", onclick: () => SW.go({ mapId: mid, eventId: eid }) }, h("b", null, ev ? ev.name : "event " + eid), h("span", null, mine[k].slice(0, 140)), h("span", { class: "w" }, m ? m.name : "map " + mid)); })
         : [h("div", { class: "muted", style: { fontSize: "14px" } }, "None yet. Open any event on the map and write in “My note on this event”.")]),
       keys.length ? h("div", { style: { marginTop: "8px" } }, h("button", { class: "btn small", onclick: exportNotes }, "Save my notes to the story folder")) : null));
-    p.notes.forEach(n => out.push(h("div", { class: "panel nbox" }, h("h3", null, n.title, h("span", { class: "ncount" }, n.items.length)), h("p", { class: "why" }, n.why),
+    p.notes.forEach(n => out.push(h("div", { class: "panel nbox", id: "note-" + n.key }, h("h3", null, n.title, h("span", { class: "ncount" }, n.items.length)), h("p", { class: "why" }, n.why),
       ...n.items.slice(0, 60).map(it => h("div", { class: "nrow", onclick: () => it.ref && it.ref.mapId && SW.go({ mapId: it.ref.mapId, eventId: it.ref.eventId, page: it.ref.page }) }, h("span", null, it.label), h("span", { class: "w" }, it.detail + (it.ref && it.ref.mapName ? " · " + it.ref.mapName : "")))),
       n.items.length > 60 ? h("div", { class: "muted" }, "…and " + (n.items.length - 60) + " more") : null)));
     if (!p.notes.length) out.push(h("div", { class: "panel nbox" }, h("h3", null, "No loose threads found"), h("p", { class: "why" }, "Every flag that is turned on is also checked somewhere, and every step leads on.")));
     body.replaceChildren(...out);
   };
+  /* the whole project in numbers, by episode */
+  function glance(p) {
+    const eps = SW.CQ.episodes.map(e => ({ e, maps: 0, story: 0, lines: 0, choices: 0 })), other = { maps: 0, story: 0, lines: 0, choices: 0 };
+    let events = 0, pages = 0;
+    p.maps.forEach(m => { const row = eps.find(r => m.id >= r.e.maps[0] && m.id <= r.e.maps[1]) || other; row.maps++;
+      m.events.forEach(ev => { events++; if (ev.kind === "story") row.story++;
+        ev.pages.forEach(pg => { pages++; row.lines += pg.lineCount || 0; row.choices += pg.steps.filter(s => s.t === "choice").length; }); }); });
+    const most = Math.max(1, ...eps.map(r => r.lines));
+    return h("div", { class: "panel nbox glance" }, h("h3", null, "The project at a glance"),
+      h("div", { class: "nums" }, ...[[p.maps.length, "maps"], [events, "events"], [pages, "event pages"], [p.ix.steps.length, "story steps"], [Object.keys(p.ix.switches).length, "flags"], [p.proposals.length, "proposals"]]
+        .map(([n, l]) => h("div", null, h("b", null, String(n)), h("span", null, l)))),
+      h("div", { class: "eprows" }, ...eps.map(r => h("div", { class: "eprow", onclick: () => { const m = p.maps.find(m => m.id >= r.e.maps[0] && m.id <= r.e.maps[1]); if (m) SW.go({ mapId: m.id }); } },
+        h("i", { style: { background: SW.colors[r.e.color] } }), h("b", null, r.e.name),
+        h("span", { class: "bar" }, h("span", { style: { width: Math.round(100 * r.lines / most) + "%", background: SW.colors[r.e.color] } })),
+        h("span", { class: "w" }, r.maps + " maps · " + r.story + " story events · " + r.lines + " lines · " + r.choices + " choices")))));
+  }
+  /* every check, also the ones with nothing to say */
+  function health(p) {
+    const kinds = p.notes.kinds || [];
+    return h("div", { class: "panel nbox health" }, h("h3", null, "Loose threads"),
+      h("p", { class: "why" }, "Gentle notes, never errors: some threads are loose on purpose."),
+      ...kinds.map(k => h("div", { class: "nrow" + (k.n ? "" : " clear"), onclick: () => { const el = document.getElementById("note-" + k.key); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+        h("span", { class: "hdot" }, k.n ? "•" : "✓"), h("span", null, k.title), h("span", { class: "w" }, k.n ? k.n + " to look at" : "all clear"))));
+  }
   async function exportNotes() {
     const p = S.project, mine = SW.notes.all();
     const lines = ["# StoryWeave notes · " + p.title + " · " + new Date().toISOString().slice(0, 10), ""];

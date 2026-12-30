@@ -1,4 +1,4 @@
-/* Artache StoryWeave · proposals core. Rolewrite parser and runner (our own studio code), copied 30 Dec 2026 from
+/* TZERØ StoryWeave · proposals core. Rolewrite parser and runner (our own studio code), copied 30 Dec 2026 from
    tools/rolewrite/play.js (21 Dec), unchanged apart from the namespace and the layout helper at the end.
    Original header:
    Rolewrite core (copied 21 Dec 2026 from the Starchasers Dex module gs-play.js, parser and runner only).

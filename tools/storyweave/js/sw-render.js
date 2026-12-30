@@ -1,4 +1,4 @@
-/* Artache StoryWeave · shared drawing of scripts, faces and sprites (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · shared drawing of scripts, faces and sprites (our own studio code, 30 Dec 2026).
    Faces and sprites come from the project's own img/ folder, drawn in this browser only. */
 (function () {
   const SW = window.SW, { h } = SW.dom;

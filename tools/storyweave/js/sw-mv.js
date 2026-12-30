@@ -1,4 +1,4 @@
-/* Artache StoryWeave · MV reader (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · MV reader (our own studio code, 30 Dec 2026).
    Reads an RPG Maker MV project's data files (plain JSON) and turns map events into readable story pieces.
    Pure data: no DOM, so tests can run it in Node. Read-only: nothing here ever writes to the MV project. */
 (function (root) {
@@ -277,7 +277,7 @@
       return e || eps.find(e => r.m.id >= e.maps[0] && r.m.id <= e.maps[1]) || { key: "other", name: "Other maps" }; };
     const out = {};
     rows.forEach(r => { const e = epOf(r); const o = out[e.key] = out[e.key] || { name: e.name, lines: ["# " + e.name + " · the story in the game today", "",
-        "Read from the RPG Maker project by Artache StoryWeave" + (opts.date ? " on " + opts.date : "") + ". Story pages in the order the story step wakes them.", ""], pages: 0 };
+        "Read from the RPG Maker project by TZERØ StoryWeave" + (opts.date ? " on " + opts.date : "") + ". Story pages in the order the story step wakes them.", ""], pages: 0 };
       o.pages++; const L = o.lines;
       L.push("## " + (r.need >= 0 ? "Step " + r.need : "Any step") + " · " + r.ev.name + " (" + r.m.name + (r.ev.pages.length > 1 ? ", page " + r.pg.index : "") + ")");
       const conds = r.pg.conds.filter(c => c.kind !== "step").map(c => c.text); if (conds.length) L.push("_Needs: " + conds.join(", ") + "_");

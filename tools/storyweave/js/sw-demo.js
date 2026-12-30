@@ -1,4 +1,4 @@
-/* Artache StoryWeave · demo project (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · demo project (our own studio code, 30 Dec 2026).
    A tiny made-up MV project so StoryWeave can be tried and tested without the real one.
    Lines are SAMPLES for the demo, not canon. Tiles, people and faces are simple placeholder drawings made by code. */
 (function (root) {

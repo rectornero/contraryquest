@@ -1,4 +1,4 @@
-/* Artache StoryWeave · map drawing (our own studio code, 30 Dec 2026).
+/* TZERØ StoryWeave · map drawing (our own studio code, 30 Dec 2026).
    Draws an RPG Maker MV map from its tile ids and the project's own tileset pictures, in the browser only.
    Tile-id layout and autotile quarter tables follow the MV map format so maps look as they do in the editor. */
 (function (root) {
