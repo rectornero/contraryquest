@@ -167,8 +167,10 @@
           lineCount: says.reduce((n, s) => n + s.lines.length, 0), firstLine: says.length ? says[0].lines.join(" ") : "",
           speakers: [...new Set(says.map(s => s.who).filter(Boolean))], faces: says.filter(s => s.face).map(s => ({ face: s.face, index: s.faceIndex, who: s.who })) };
       });
-      const kind = classify(ev, pages);
+      const mbf = /<MB foe:\s*(\d+)\s*>/i.exec(ev.note || ""), mbg = /<MB group:\s*([^>]+?)\s*>/i.exec(ev.note || "");
+      const kind = mbf ? "fight" : classify(ev, pages);
       events.push({ id: ev.id, name: ev.name || ("EV" + ev.id), note: ev.note || "", x: ev.x, y: ev.y, pages, kind, mapId,
+        mbFoe: mbf ? +mbf[1] : 0, mbGroup: mbg ? mbg[1] : "",
         episode: episodeOf(cfg, mapId, pages) });
     });
     return { id: mapId, name: (db.mapInfos[mapId] && db.mapInfos[mapId].name) || ("Map " + mapId), displayName: map.displayName || "",
