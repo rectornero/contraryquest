@@ -44,6 +44,13 @@ choose (default plan: `Desktop\Claude\ContraryQuest\story`).
 - **Map, story layers**: the scene tray (drag a scene onto a spot; on an event it takes the event's name), ✎ scene
   pins, and markers for hidden skips, glitch spots and hints (+ Marker, then click the map). Saved in this browser.
 - **Write my version**: ✎ on any proposal option opens that branch as a new scene in the editor.
+- **Battles** (`F`): troops laid out by dragging monsters from the shelf onto the battle screen (drag to move, ✕ to
+  take out, double-click = appears later), monsters tuned with sliders (stats, EXP, gold, actions and how often), a
+  quick fight test for the party at any level (won %, HP left, turns, who hurts most, a verdict from "Too easy" to "Too
+  hard", "Hard and fair" being the aim), and **Map fights**: each map's random fights (drag troops in, how often,
+  regions, steps between fights, the map's overall difficulty), visible touch encounters and battles inside events.
+- **Changes and Write to a game copy**: every data change is kept aside (the "N changes" chip, undo with Ctrl Z) and
+  written only into a copy of the project Nero picks, after backing up each file it overwrites. See `MODULES.md`.
 - **Find** (`Ctrl K` or `/`): maps, events, lines, choices, flags, proposal lines, or a step number.
 
 "Awake" is a best guess: a flag counts as on (and an item as held) once the page that sets it has run, judged by the

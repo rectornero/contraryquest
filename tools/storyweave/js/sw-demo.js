@@ -64,6 +64,10 @@
   const page = (c, image, list, trigger) => ({ conditions: cond(c), image, list: list.concat([end]), trigger: trigger || 0, moveType: 0, priorityType: 1, directionFix: false, stepAnime: false, through: false, walkAnime: true, moveFrequency: 3, moveRoute: { list: [end], repeat: true, skippable: false, wait: false }, moveSpeed: 3 });
   const ev = (id, name, x, y, pages, note) => ({ id, name, note: note || "", x, y, pages });
   const F = "DemoFaces";
+  function curveClass(id, name, base, grow, learnings) { return { id, name, learnings, params: base.map((b, i) => Array.from({ length: 100 }, (_, lv) => Math.round(b + grow[i] * Math.max(0, lv - 1)))), traits: [], expParams: [30, 20, 30, 30] }; }
+  function skill(id, name, scope, type, f, mp, hitType) { return { id, name, scope, mpCost: mp, hitType, damage: { type, formula: f, variance: 20, critical: type === 1, elementId: 0 }, effects: id === 2 ? [{ code: 21, dataId: 2, value1: 1, value2: 0 }] : [], iconIndex: 0, description: "" }; }
+  function enemy(id, name, battler, params, exp, gold, acts) { return { id, name, battlerName: battler, battlerHue: 0, params, exp, gold, dropItems: [{ kind: 1, dataId: 1, denominator: 4 }, { kind: 0, dataId: 1, denominator: 1 }, { kind: 0, dataId: 1, denominator: 1 }], actions: acts.map(a => ({ skillId: a[0], rating: a[1], conditionType: 0, conditionParam1: 0, conditionParam2: 0 })), traits: [], note: "" }; }
+  function troop(id, name, ms) { return { id, name, members: ms.map(m => ({ enemyId: m[0], x: m[1], y: m[2], hidden: false })), pages: [{ conditions: {}, list: [end], span: 0 }] }; }
 
   function agataIntro() {
     let l = say(F, 0, "The bread won't fetch itself, Nero.").concat(say(F, 5, "It could. If it believed in itself."));
@@ -131,6 +135,7 @@
     };
     const river = {
       displayName: "Riverside", tilesetId: 1, width: 24, height: 16, note: "", parallaxName: "",
+      encounterList: [{ troopId: 1, weight: 6, regionSet: [] }, { troopId: 2, weight: 3, regionSet: [] }, { troopId: 3, weight: 1, regionSet: [] }], encounterStep: 28,
       data: makeMap(24, 16, m => {
         for (let y = 0; y < 16; y++) for (let x = 9; x < 15; x++) m.set(x, y, K.water);
         for (let y = 0; y < 8; y++) { m.set(12, y, K.path); }
@@ -146,6 +151,8 @@
         ev(2, "Bridge spot", 9, 8, [
           page({ variableValid: true, variableValue: 1600, itemValid: true, itemId: 2 }, img(null), say(F, 5, "Bridge. Planks. How hard can it be?").concat([item(2, false, 3), sw(5, true), step(2000)])),
         ]),
+        ev(5, "Moss rat", 19, 8, [page({}, img(7, 4), [{ code: 301, indent: 0, parameters: [0, 2, true, false] }, { code: 214, indent: 0, parameters: [] }], 2)]),
+        ev(6, "River wisp", 16, 2, [page({ variableValid: true, variableValue: 1600 }, img(6, 2), [{ code: 101, indent: 0, parameters: ["", 0, 0, 2] }, { code: 401, indent: 0, parameters: ["The water hums. Something bright rises out of it."] }, { code: 301, indent: 0, parameters: [0, 4, false, false] }])]),
         ev(3, "Festival sign", 3, 6, [
           page({ variableValid: true, variableValue: 2000 }, { tileId: B.sign, characterName: "", direction: 2, pattern: 0, characterIndex: 0 }, [{ code: 101, indent: 0, parameters: ["", 0, 0, 2] }, { code: 401, indent: 0, parameters: ["Lantern Festival tomorrow! Bring a lantern. Or a friend with one."] }])
         ]),
@@ -155,9 +162,20 @@
     return {
       System: { gameTitle: "StoryWeave demo (sample lines)", switches: ["", "", "snoozed", "bread_done", "marco_asked", "bridge_done"], variables: ["", "Story Step"] },
       MapInfos: [null, { id: 1, name: "Prologue", parentId: 0, order: 1 }, { id: 2, name: "Fourleaves Square", parentId: 1, order: 2 }, { id: 3, name: "Lena's Bakery", parentId: 2, order: 3 }, { id: 4, name: "Riverside", parentId: 1, order: 4 }],
-      Actors: [null, { id: 1, name: "Nero", faceName: F, faceIndex: 5 }, { id: 2, name: "Agata", faceName: F, faceIndex: 0 }, { id: 3, name: "Lena", faceName: F, faceIndex: 1 }, { id: 4, name: "Marco", faceName: F, faceIndex: 2 }, { id: 5, name: "Twins", faceName: F, faceIndex: 3 }, { id: 6, name: "Old Pino", faceName: F, faceIndex: 4 }],
+      Actors: [null, { id: 1, name: "Nero", faceName: F, faceIndex: 5, classId: 1, initialLevel: 5 }, { id: 2, name: "Agata", faceName: F, faceIndex: 0, classId: 2, initialLevel: 5 }, { id: 3, name: "Lena", faceName: F, faceIndex: 1 }, { id: 4, name: "Marco", faceName: F, faceIndex: 2 }, { id: 5, name: "Twins", faceName: F, faceIndex: 3 }, { id: 6, name: "Old Pino", faceName: F, faceIndex: 4 }],
       Items: [null, { id: 1, name: "Warm Loaf" }, { id: 2, name: "Planks (probably wood)" }],
-      Weapons: [null], Armors: [null], Troops: [null], CommonEvents: [null],
+      Weapons: [null], Armors: [null], CommonEvents: [null],
+      /* battle sample data (not canon): two classes, five skills, four monsters, four troops */
+      Classes: [null, curveClass(1, "Drifter", [420, 40, 20, 15, 12, 14, 22, 18], [42, 4, 2.4, 1.8, 1.4, 1.6, 2.6, 2], [{ level: 1, skillId: 3 }]),
+        curveClass(2, "Baker", [500, 60, 16, 19, 18, 18, 15, 14], [52, 6, 1.9, 2.3, 2.1, 2.1, 1.6, 1.6], [{ level: 1, skillId: 4 }])],
+      Skills: [null, skill(1, "Attack", 1, 1, "a.atk * 4 - b.def * 2", 0, 1), skill(2, "Guard", 11, 0, "", 0, 0), skill(3, "Spark", 1, 1, "100 + a.mat * 2 - b.mdf * 2", 5, 2),
+        skill(4, "Warm bread", 7, 3, "200 + a.mat * 4", 6, 0), skill(5, "Bite", 1, 1, "a.atk * 4 - b.def * 2 + 10", 0, 1), skill(6, "Splash", 2, 1, "a.mat * 3 - b.mdf", 4, 2)],
+      Enemies: [null, enemy(1, "Puddle blob", "DemoBlob", [180, 20, 22, 14, 12, 10, 14, 10], 12, 8, [[1, 5]]),
+        enemy(2, "Moss rat", "DemoRat", [240, 0, 34, 18, 8, 10, 30, 12], 20, 12, [[1, 5], [5, 6]]),
+        enemy(3, "Reed crab", "DemoCrab", [520, 10, 46, 44, 10, 24, 12, 10], 40, 25, [[1, 5], [2, 4]]),
+        enemy(4, "River wisp", "DemoWisp", [1800, 300, 34, 34, 62, 44, 40, 20], 160, 90, [[1, 4], [6, 6]])],
+      Troops: [null, troop(1, "Puddle blob ×2", [[1, 300, 440], [1, 516, 440]]), troop(2, "Moss rats", [[2, 260, 440], [2, 408, 460], [2, 556, 440]]),
+        troop(3, "Reed crab and blob", [[3, 320, 450], [1, 520, 440]]), troop(4, "River wisp (boss)", [[4, 408, 430]])],
       Tilesets: [null, { id: 1, name: "Demo", tilesetNames: ["DemoA1", "DemoA2", "", "", "", "DemoB", "", "", ""], flags: [] }],
       maps: { 1: { displayName: "", tilesetId: 1, width: 1, height: 1, data: new Array(6).fill(0), events: [null] }, 2: fourleaves, 3: bakery, 4: river }
     };
@@ -228,7 +246,13 @@
       gf.fillStyle = "#23305A"; gf.beginPath(); gf.arc(x + 58, y + 78, 4.5, 0, 7); gf.arc(x + 86, y + 78, 4.5, 0, 7); gf.fill();
       gf.strokeStyle = "#8E4B3C"; gf.lineWidth = 3; gf.beginPath(); gf.arc(x + 72, y + 90, 9, .2 * Math.PI, .8 * Math.PI); gf.stroke();
     }
-    return { "img/tilesets/DemoA1.png": a1, "img/tilesets/DemoA2.png": a2, "img/tilesets/DemoB.png": b, "img/characters/DemoPeople.png": ppl, "img/faces/DemoFaces.png": fc };
+    // monsters: code-drawn placeholders, one per demo enemy
+    const mon = (w, hgt, draw) => { const c = cv(w, hgt), g = c.getContext("2d"); draw(g, w, hgt); return c; };
+    const blob = mon(150, 120, (g, w, H) => { g.fillStyle = "#6E9BC2"; g.beginPath(); g.ellipse(75, 82, 66, 38, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(75, 64, 46, 44, 0, Math.PI, 0); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(58, 62, 9, 0, 7); g.arc(92, 62, 9, 0, 7); g.fill(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(60, 64, 4, 0, 7); g.arc(94, 64, 4, 0, 7); g.fill(); });
+    const rat = mon(160, 110, (g) => { g.fillStyle = "#7C8C22"; g.beginPath(); g.ellipse(80, 70, 52, 30, 0, 0, 7); g.fill(); g.beginPath(); g.arc(126, 56, 22, 0, 7); g.fill(); g.strokeStyle = "#5A6618"; g.lineWidth = 6; g.beginPath(); g.moveTo(30, 74); g.quadraticCurveTo(0, 60, 12, 30); g.stroke(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(132, 50, 4, 0, 7); g.fill(); g.fillStyle = "#9BB03A"; g.beginPath(); g.arc(116, 36, 9, 0, 7); g.fill(); });
+    const crab = mon(180, 120, (g) => { g.fillStyle = "#B03A2E"; g.beginPath(); g.ellipse(90, 78, 56, 32, 0, 0, 7); g.fill(); g.beginPath(); g.arc(26, 46, 20, 0, 7); g.arc(154, 46, 20, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(74, 52, 8, 0, 7); g.arc(106, 52, 8, 0, 7); g.fill(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(74, 52, 4, 0, 7); g.arc(106, 52, 4, 0, 7); g.fill(); });
+    const wisp = mon(200, 220, (g) => { const gr = g.createRadialGradient(100, 100, 10, 100, 100, 95); gr.addColorStop(0, "#FFF6D6"); gr.addColorStop(.5, "#D99A1E"); gr.addColorStop(1, "rgba(217,154,30,0)"); g.fillStyle = gr; g.beginPath(); g.arc(100, 100, 95, 0, 7); g.fill(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(84, 96, 6, 0, 7); g.arc(116, 96, 6, 0, 7); g.fill(); });
+    return { "img/enemies/DemoBlob.png": blob, "img/enemies/DemoRat.png": rat, "img/enemies/DemoCrab.png": crab, "img/enemies/DemoWisp.png": wisp, "img/tilesets/DemoA1.png": a1, "img/tilesets/DemoA2.png": a2, "img/tilesets/DemoB.png": b, "img/characters/DemoPeople.png": ppl, "img/faces/DemoFaces.png": fc };
   }
   SW.demo = { files, images, shapeOf };
 })(typeof window !== "undefined" ? window : globalThis);
