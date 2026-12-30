@@ -148,3 +148,17 @@ dialog h3{margin-bottom:8px}
 .slots{display:grid;grid-template-columns:repeat(4,150px);gap:8px;margin:10px 0}
 .slots label{display:flex;flex-direction:column;gap:4px;font-size:13px;border:1.5px solid var(--rule);border-radius:10px;padding:6px;background:var(--panel2)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--loom);color:#F4EEDF;padding:8px 18px;border-radius:18px;font-size:14px;box-shadow:var(--shadow);z-index:50;transition:opacity .3s}
+/* expression editor */
+.exprbox:empty{display:none}
+.exprbox{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--rule);border-radius:12px;padding:8px 10px;background:var(--panel2)}
+.exprbox h4{margin:0;font:800 15px Alegreya,Georgia,serif}
+.exprbox .how{font-size:13px;color:var(--ink2)}
+.exprbox .words{font-size:12px;color:var(--ink3)}
+.xrow{display:grid;grid-template-columns:86px 1fr 34px;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}
+.xrow input[type=range]{width:100%}
+.xrow .v{font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+.xsec{font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+#partGrid.moods{grid-template-columns:repeat(4,1fr);gap:4px}
+.tile.mood{padding:3px 2px}
+.tile.mood canvas{width:54px;height:54px}
+.tile.mood span{font-size:11px;line-height:1.1}

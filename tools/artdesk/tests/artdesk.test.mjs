@@ -61,13 +61,52 @@ test("Roll is repeatable and respects locks", () => {
   const base = { params: { hair: "bun" }, colors: { skin: "#123456" } };
   for (let s = 1; s < 20; s++) { const r = AD.sprite.roll(s, { hair: true, colors: true }, base); assert.equal(r.params.hair, "bun"); assert.equal(r.colors.skin, "#123456"); }
 });
-test("face sheet: 8 moods, each different, mood words map to faces", () => {
-  assert.equal(AD.face.MOODS.length, 8);
+test("faces: 16 moods, each different, mood words map to faces", () => {
+  const M = AD.face.MOODS; assert.equal(M.length, 16);
+  assert.deepEqual([...M.slice(0, 8).map(m => m.id)], ["neutral", "happy", "sad", "angry", "surprised", "worried", "thinking", "shy"]);
+  assert.equal(new Set(M.map(m => m.id)).size, 16);
+  for (const m of M) { assert.ok(m.how && m.how.length > 20, m.id + " has drawing notes"); assert.ok(m.words.length >= 3, m.id + " has words"); }
   const grid = AD.face.renderFaceGrid({}, {});
-  assert.equal(grid.length, 288 * 144 * 4);
+  assert.equal(grid.length, AD.face.GRID_W * AD.face.GRID_H * 4); assert.deepEqual([AD.face.GRID_W, AD.face.GRID_H], [288, 288]);
+  const key = f => f.mat.join() + "|" + [...f.sh].join(), seen = new Set();
   const neutral = AD.face.renderFace({}, "neutral");
-  for (const m of AD.face.MOODS.slice(1)) { const f = AD.face.renderFace({}, m.id); let d = 0; for (let i = 0; i < f.mat.length; i++) if (f.mat[i] !== neutral.mat[i] || f.sh[i] !== neutral.sh[i]) d++; assert.ok(d > 4, m.id); }
+  for (const m of M) {
+    const f = AD.face.renderFace({}, m.id); seen.add(key(f));
+    if (m.id !== "neutral") { let d = 0; for (let i = 0; i < f.mat.length; i++) if (f.mat[i] !== neutral.mat[i] || f.sh[i] !== neutral.sh[i]) d++; assert.ok(d > 4, m.id); }
+  }
+  assert.equal(seen.size, 16, "no two moods draw the same face");
   assert.equal(AD.face.moodIndex("nervous"), 5); assert.equal(AD.face.moodIndex("Happy"), 1); assert.equal(AD.face.moodIndex("blushing"), 7); assert.equal(AD.face.moodIndex("???"), 0);
+  assert.equal(M[AD.face.moodIndex("crying")].id, "cry"); assert.equal(M[AD.face.moodIndex("smug")].id, "smug"); assert.equal(M[AD.face.moodIndex("cheeky")].id, "wink");
+  const h = AD.face.moodFace("happy"); assert.equal(h.sheet, 0); assert.equal(h.index, 1);
+  const w = AD.face.moodFace("wink"); assert.equal(w.sheet, 1); assert.equal(w.index, 7);
+});
+test("expression overrides change one character's mood only", () => {
+  const a = AD.cast.create("A"), b = AD.cast.create("B");
+  const before = AD.cast.faceSheet(a, 0).data.slice();
+  a.expr.happy = Object.assign(AD.face.exprFor("happy"), { closed: null, mouth: "grin", sparkle: true });
+  const after = AD.cast.faceSheet(a, 0).data; let d = 0; for (let i = 0; i < after.length; i++) if (after[i] !== before[i]) d++;
+  assert.ok(d > 20, "happy face changed");
+  let elsewhere = 0; // mood 2 (sad) cell must not change
+  for (let y = 0; y < 144; y++) for (let x = 288; x < 432; x++) { const i = (y * 576 + x) * 4; if (after[i + 3] !== before[i + 3] || after[i] !== before[i]) elsewhere++; }
+  assert.equal(elsewhere, 0);
+  assert.deepEqual([...AD.cast.faceSheet(b, 0).data], [...before]);
+  const back = AD.cast.deserialize(AD.cast.serialize([a]))[0];
+  assert.equal(back.expr.happy.mouth, "grin"); assert.equal(back.expr.happy.closed, null);
+  assert.deepEqual([...AD.cast.faceSheet(back, 0).data], [...after]);
+  const p2 = AD.cast.faceSheet(a, 1); assert.deepEqual([p2.w, p2.h], [576, 288]); assert.ok(opaque(p2.data, 576, 0, 0, 576, 288) > 1000);
+});
+test("old cast files (8 faces) still open", () => {
+  const c = AD.cast.create("Old"), file = JSON.parse(AD.cast.serialize([c]));
+  file.v = 1; delete file.cast[0].expr;
+  const t = new Uint8ClampedArray(288 * 144 * 4); t[(10 * 288 + 20) * 4] = 200; t[(10 * 288 + 20) * 4 + 3] = 255;
+  file.cast[0].face = AD.raster.packRle(t);
+  const back = AD.cast.deserialize(JSON.stringify(file))[0];
+  assert.equal(back.touch.face.length, 288 * 288 * 4); assert.equal(back.touch.face[(10 * 288 + 20) * 4], 200);
+});
+test("drawing board expression templates", () => {
+  const T = AD.guides.TEMPLATES;
+  assert.equal(T.expr.opts.mood.length, 16); assert.ok(T.expr.tips({ layout: "one face", mood: "Crying" })[0].startsWith("Crying"));
+  assert.deepEqual({ ...AD.guides.place("facesheet", { w: 576, h: 288 }) }, { x: 288, y: 0, size: 288 });
 });
 test("touch-ups: colour, erase, restore, and they survive a template change", () => {
   const c = AD.cast.create("Test"), t = c.touch.walk, i = (10 * 144 + 70) * 4;

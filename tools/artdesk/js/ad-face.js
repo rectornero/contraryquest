@@ -5,38 +5,77 @@
   const AD = root.AD = root.AD || {};
   const S = 72;
 
-  /* Order = index in the MV face sheet. words: mood words StoryWeave can match to pick a face. */
+  /* The 16 moods. Moods 1-8 are the core set most face packs ship (neutral, smile, sad, angry, surprised, worried,
+     thinking, shy); 9-16 are the next most common in larger sets. Order = index across two MV face sheets:
+     sheet 1 holds 1-8, sheet 2 holds 9-16, each 4 x 2.
+     Expression fields: open (lid opening), tilt (+ lowers the outer lid corner), brow [inner, outer] lift in px,
+     browR (right brow, if different), look [x, y] iris shift, mouth, closed ("happy" arch | "rest" U, both eyes),
+     wink ("happy" on the right eye only), iris (size), blush, tear, tears, sweat, sparkle, puff. how: drawing notes. */
   const MOODS = [
-    { id: "neutral", label: "Neutral", words: ["calm", "plain", "normal", "default", "listening"] },
-    { id: "happy", label: "Happy", words: ["glad", "joy", "smile", "laugh", "pleased", "warm", "cheerful"] },
-    { id: "sad", label: "Sad", words: ["down", "hurt", "low", "sorry", "tear", "gloomy"] },
-    { id: "angry", label: "Cross", words: ["angry", "mad", "annoyed", "cross", "stern", "fed up", "grumpy"] },
-    { id: "surprised", label: "Surprised", words: ["shock", "gasp", "wow", "startled", "amazed"] },
-    { id: "worried", label: "Worried", words: ["nervous", "anxious", "unsure", "uneasy", "scared", "afraid"] },
-    { id: "thinking", label: "Thinking", words: ["hmm", "curious", "wonder", "puzzled", "sly", "plotting"] },
-    { id: "shy", label: "Shy", words: ["blush", "embarrassed", "flustered", "bashful", "touched"] }
+    { id: "neutral", label: "Neutral", words: ["calm", "plain", "normal", "default", "listening"],
+      e: { open: 1, tilt: 0, brow: [0, 0], look: [0, 0], mouth: "line" },
+      how: "Relaxed brows, eyes fully open and level, mouth a short soft line." },
+    { id: "happy", label: "Happy", words: ["glad", "joy", "smile", "pleased", "warm", "cheerful"],
+      e: { open: 1, tilt: 0, brow: [1, 1], look: [0, 0], mouth: "smile", closed: "happy" },
+      how: "Brows lift a little, eyes curve up into arches, mouth corners rise." },
+    { id: "sad", label: "Sad", words: ["down", "hurt", "low", "sorry", "gloomy"],
+      e: { open: 0.8, tilt: 0.5, brow: [2.5, -1], look: [0, 1], mouth: "frown", tear: true },
+      how: "Inner brow ends lift, outer lids droop, eyes look down, mouth corners drop." },
+    { id: "angry", label: "Cross", words: ["angry", "mad", "annoyed", "cross", "stern", "fed up", "grumpy"],
+      e: { open: 0.85, tilt: -0.75, brow: [-2.5, 1], look: [0, 0], mouth: "tight" },
+      how: "Inner brow ends press down toward the nose, lids slant in, mouth tight and flat." },
+    { id: "surprised", label: "Surprised", words: ["shock", "gasp", "wow", "startled", "amazed"],
+      e: { open: 1.25, tilt: 0, brow: [3, 3], look: [0, 0], mouth: "o", iris: 0.8 },
+      how: "Brows high and round, eyes wide with small irises, mouth a small O." },
+    { id: "worried", label: "Worried", words: ["nervous", "anxious", "unsure", "uneasy", "scared", "afraid"],
+      e: { open: 1, tilt: 0.35, brow: [3, -0.5], look: [0, 0], mouth: "wavy", sweat: true },
+      how: "Inner brows up and pinched, eyes open, wobbly mouth, a sweat drop." },
+    { id: "thinking", label: "Thinking", words: ["hmm", "curious", "wonder", "puzzled", "considering"],
+      e: { open: 0.85, tilt: 0, brow: [0, 0], browR: [2, 2.5], look: [2, -1], mouth: "side" },
+      how: "One brow raised, eyes glance up and aside, mouth pulled to one side." },
+    { id: "shy", label: "Shy", words: ["blush", "embarrassed", "flustered", "bashful", "touched"],
+      e: { open: 0.85, tilt: 0.25, brow: [1.5, 0], look: [-1, 1.5], mouth: "small", blush: true },
+      how: "Soft raised inner brows, eyes look down and away, tiny smile, blush." },
+    { id: "laugh", label: "Laughing", words: ["laugh", "giggle", "haha", "delighted", "beaming"],
+      e: { open: 1, tilt: 0, brow: [2, 2], look: [0, 0], mouth: "grin", closed: "happy", blush: true },
+      how: "Brows high, eyes squeezed into arches, mouth wide open, cheeks push up." },
+    { id: "cry", label: "Crying", words: ["cry", "crying", "sob", "tears", "weep", "heartbroken"],
+      e: { open: 1, tilt: 0.5, brow: [3, -1.5], look: [0, 0], mouth: "wail", closed: "rest", tears: true },
+      how: "Inner brows very high, eyes shut tight, tears running, mouth open and turned down." },
+    { id: "smug", label: "Smug", words: ["smug", "sly", "proud", "teasing", "cocky", "plotting"],
+      e: { open: 0.55, tilt: 0.1, brow: [-0.5, 0.5], browR: [1.5, 2.5], look: [2, 0], mouth: "smirk" },
+      how: "Half-closed lids, one brow up, eyes slide to the side, one mouth corner up." },
+    { id: "pout", label: "Pouting", words: ["pout", "sulk", "huff", "hmph", "petty", "miffed"],
+      e: { open: 0.8, tilt: -0.3, brow: [-1.5, 0.5], look: [-2, 0], mouth: "pout", blush: true, puff: true },
+      how: "Brows dip in, eyes look away, lips pushed into a small knot, cheeks puffed." },
+    { id: "determined", label: "Determined", words: ["determined", "ready", "focused", "serious", "resolute", "brave"],
+      e: { open: 0.9, tilt: -0.45, brow: [-2, 0.5], look: [0, 0], mouth: "firm", sparkle: true },
+      how: "Brows low and straight, eyes steady and a bit narrow, mouth set firm." },
+    { id: "confused", label: "Confused", words: ["confused", "huh", "lost", "baffled", "what"],
+      e: { open: 1, tilt: 0, brow: [2.5, 2], browR: [-1, -1], look: [-1, -1], mouth: "wavy", sweat: true },
+      how: "One brow up, one down, eyes drift, wobbly mouth, maybe a sweat drop." },
+    { id: "sleepy", label: "Sleepy", words: ["sleepy", "tired", "drowsy", "yawn", "bored", "weary"],
+      e: { open: 0.35, tilt: 0.2, brow: [0.5, -0.5], look: [0, 1], mouth: "open", iris: 0.9 },
+      how: "Heavy lids nearly shut, brows slack, mouth slightly open." },
+    { id: "wink", label: "Wink", words: ["wink", "playful", "cheeky", "joking", "secret"],
+      e: { open: 1, tilt: 0, brow: [1, 1], browR: [0, -0.5], look: [0, 0], mouth: "smile", wink: "happy", sparkle: true },
+      how: "One eye closes in an arch, the other stays open, a bright smile." }
   ];
+  const EXPR = Object.fromEntries(MOODS.map(m => [m.id, m.e]));
   function moodIndex(word) {
     const w = String(word || "").toLowerCase().trim();
     if (!w) return 0;
     const i = MOODS.findIndex(m => m.id === w || m.label.toLowerCase() === w);
     if (i >= 0) return i;
-    const j = MOODS.findIndex(m => m.words.some(x => w.includes(x) || x.includes(w)));
-    return j >= 0 ? j : 0;
+    const j = MOODS.findIndex(m => m.words.some(x => w === x));
+    if (j >= 0) return j;
+    const k = MOODS.findIndex(m => m.words.some(x => w.includes(x) || (w.length > 3 && x.includes(w))));
+    return k >= 0 ? k : 0;
   }
-
-  /* How each mood changes eyes, brows and mouth. open: lid opening; tilt: + lowers the outer lid corner;
-     brow: [inner lift, outer lift] in px; look: iris shift in px; closed: "happy" (arched) | "rest" (gentle U). */
-  const EXPR = {
-    neutral:   { open: 1, tilt: 0, brow: [0, 0], look: [0, 0], mouth: "line" },
-    happy:     { open: 1, tilt: 0, brow: [1, 1], look: [0, 0], mouth: "smile", closed: "happy" },
-    sad:       { open: 0.8, tilt: 0.5, brow: [2.5, -1], look: [0, 1], mouth: "frown", tear: true },
-    angry:     { open: 0.85, tilt: -0.75, brow: [-2.5, 1], look: [0, 0], mouth: "tight" },
-    surprised: { open: 1.25, tilt: 0, brow: [3, 3], look: [0, 0], mouth: "o", iris: 0.8 },
-    worried:   { open: 1, tilt: 0.35, brow: [3, -0.5], look: [0, 0], mouth: "wavy", sweat: true },
-    thinking:  { open: 0.85, tilt: 0, brow: [0, 0], browR: [2, 2.5], look: [2, -1], mouth: "side" },
-    shy:       { open: 0.85, tilt: 0.25, brow: [1.5, 0], look: [-1, 1.5], mouth: "small", blush: true }
-  };
+  /* Which file and face index a mood lives at: sheet 0 = Name.png, sheet 1 = Name_2.png. */
+  const moodFace = word => { const i = moodIndex(word); return { sheet: i < 8 ? 0 : 1, index: i % 8, mood: MOODS[i].id }; };
+  /* A character may tweak any mood: overrides sit in ch.expr[moodId]. */
+  const exprFor = (moodId, overrides) => Object.assign({}, EXPR[moodId] || EXPR.neutral, overrides && overrides[moodId]);
 
   const EYE_SIZE = { round: [8, 8, 5.4, 6.2], big: [9, 10, 6.4, 7.6], sharp: [9, 6, 5, 5.2], sleepy: [8, 8, 5.2, 6], calm: [8, 8, 5.2, 6], dot: [3, 4, 0, 0] };
 
@@ -44,7 +83,7 @@
     const M = AD.raster.M, Rs = AD.raster;
     const [ew, ehBase, iw, ih] = EYE_SIZE[style] || EYE_SIZE.round;
     let open = ex_.open * (style === "sleepy" ? 0.6 : 1);
-    const closed = ex_.closed || (style === "calm" && ex_.open <= 1.05 ? "rest" : null);
+    const closed = (side > 0 && ex_.wink) || ex_.closed || (style === "calm" && ex_.open <= 1.05 ? "rest" : null);
     const rx = ew / 2, ry = ehBase / 2;
     const toLocal = px => (px - ex) * side; // +x = outward
     if (style === "dot" && !closed) {
@@ -106,11 +145,28 @@
     else if (kind === "wavy") for (let x = -3; x <= 2; x++) Rs.set(L, mx + x, my + (Math.abs(x) % 2 === 0 ? 0 : 1), M.MOUTH, 0);
     else if (kind === "side") { for (let x = 0; x <= 3; x++) Rs.set(L, mx + x, my + (x === 3 ? -1 : 0), M.MOUTH, 0); }
     else if (kind === "small") arc(2.4, -1.6, false, 0.45, M.MOUTH, 0);
+    else if (kind === "grin" || kind === "wail") {
+      const up = kind === "grin";
+      Rs.fill(L, [mx - 6, my - 3, mx + 6, my + 7], (px, py) => {
+        const x = px - mx, y = py - my;
+        return up ? (y > -0.5 && y < 5.6 - (x * x) / 5 && Math.abs(x) < 5.4) : (y > 0 && y < 5 && Math.abs(x) < 2.2 + (y < 2.5 ? y * 0.6 : (5 - y) * 0.7));
+      }, M.MOUTH, 0);
+      Rs.fill(L, [mx - 4, my + 1, mx + 4, my + 6], (px, py) => { const x = px - mx, y = py - my; return up ? (y > 3.2 && y < 5.4 - (x * x) / 5) : (y > 3 && y < 4.6 && Math.abs(x) < 1.6); }, M.BLUSH, 2);
+      if (up) Rs.fill(L, [mx - 5, my - 1, mx + 5, my + 2], (px, py) => py - my > -0.3 && py - my < 1 && Math.abs(px - mx) < 4.2, M.EYEW, 3);
+    }
+    else if (kind === "smirk") { for (let x = -3; x <= 2; x++) Rs.set(L, mx + x, my + (x >= 1 ? -(x) + 1 : 0), M.MOUTH, 0); Rs.set(L, mx + 3, my - 2, M.MOUTH, 0); }
+    else if (kind === "pout") { Rs.fill(L, [mx - 3, my - 2, mx + 3, my + 3], (px, py) => ((px - mx - 0.5) / 1.7) ** 2 + ((py - my - 0.5) / 1.3) ** 2 <= 1, M.MOUTH, 0);
+      Rs.fill(L, [mx - 2, my - 1, mx + 2, my + 2], (px, py) => ((px - mx - 0.5) / 0.8) ** 2 + ((py - my - 0.4) / 0.6) ** 2 <= 1, M.BLUSH, 2); }
+    else if (kind === "firm") { Rs.fill(L, [mx - 4, my, mx + 4, my + 1], (px, py) => Math.abs(px - mx) < 3.6 && py > my && py < my + 1, M.MOUTH, 0); Rs.set(L, mx - 4, my - 1, M.MOUTH, 0); Rs.set(L, mx + 3, my - 1, M.MOUTH, 0); }
+    else if (kind === "open") Rs.fill(L, [mx - 3, my - 1, mx + 3, my + 3], (px, py) => ((px - mx) / 2.2) ** 2 + ((py - my - 1) / 1.4) ** 2 <= 1, M.MOUTH, 0);
   }
+  const MOUTHS = { line: "Soft line", smile: "Smile", grin: "Big laugh", small: "Small smile", smirk: "Smirk", frown: "Frown", tight: "Tight",
+    firm: "Firm", o: "O", open: "Slightly open", wail: "Crying open", wavy: "Wobbly", side: "To one side", pout: "Pout" };
 
-  function renderFace(params, moodId) {
+  /* mood: a mood id, or an expression object (missing fields fall back to neutral). */
+  function renderFace(params, mood) {
     const p = Object.assign({}, AD.sprite.DEFAULT_PARAMS, params);
-    const ex_ = EXPR[moodId] || EXPR.neutral, Rs = AD.raster, M = Rs.M;
+    const ex_ = typeof mood === "object" && mood ? Object.assign({}, EXPR.neutral, mood) : (EXPR[mood] || EXPR.neutral), Rs = AD.raster, M = Rs.M;
     const P = Rs.pic(S, S), L = () => Rs.layer(S, S), put = (fn, o) => { const l = L(); fn(l); Rs.stamp(P, l, o); };
     const head = { cx: 36, cy: 31, rx: 17.5, ry: 18.5 };
     const hb = L(), hf = L(), hat = L(), hatB = L();
@@ -151,6 +207,7 @@
       const jaw = v > 0.25 ? 1 - 0.2 * (v - 0.25) / 0.75 : 1;
       return v >= -1 && v <= 1 && Math.abs(u) <= Math.sqrt(Math.max(0, 1 - v * v)) * jaw;
     }, M.SKIN, Rs.roundShade(head.cx, head.cy, head.rx, head.ry, 0.62, -0.82)));
+    if (ex_.puff) put(l => { for (const sx of [-1, 1]) Rs.ellipse(l, 36 + sx * 13.4, 42, 3.2, 3, M.SKIN, sx < 0 ? 2 : 1); });
     const ey = 35.5, gap = 7.3, esz = EYE_SIZE[p.eyes] || EYE_SIZE.round;
     put(l => {
       Rs.set(l, 36, 41, M.SKIN, 1); Rs.set(l, 35, 40, M.SKIN, 3);
@@ -165,21 +222,25 @@
     }, { edge: false });
     Rs.stamp(P, hf); Rs.stamp(P, hat);
     if (ex_.tear) put(l => Rs.fill(l, [24, 39, 30, 46], (px, py) => { const x = px - 27.5, y = py - 43.5; return y > -2.5 && y < 1.6 && Math.abs(x) < 1.4 * Math.min(1, (y + 2.5) / 2) + (y > 0 ? 0 : 0); }, M.EYEW, 3), { edge: false });
+    if (ex_.tears) put(l => { for (const sx of [-1, 1]) Rs.fill(l, [36 + sx * gap - 4, ey, 36 + sx * gap + 4, 52], (px, py) => {
+      const x = (px - (36 + sx * gap)) * sx, y = py - ey; return y > 2 && y < 11.5 && Math.abs(x - (3 + y * 0.12)) < (y > 9 ? 1.4 : 0.9); }, M.EYEW, (px) => (px < 36 ? 3 : 2)); }, { edge: false });
+    if (ex_.sparkle) put(l => { const cx = 53.5, cy = 22.5; Rs.fill(l, [cx - 4, cy - 4, cx + 4, cy + 4], (px, py) => { const x = Math.abs(px - cx), y = Math.abs(py - cy); return (x < 0.6 && y < 3.6) || (y < 0.6 && x < 3.6) || (x < 1.2 && y < 1.2); }, M.EYEW, 3); }, { edge: false });
     if (ex_.sweat) put(l => Rs.fill(l, [49, 18, 56, 28], (px, py) => { const x = px - 52.5, y = py - 24; return (x * x) / 4 + (y * y) / 9 <= 1 && (y > -1 || Math.abs(x) < (y + 3) * 0.8); }, M.EYEW, (px, py) => px < 52 ? 3 : 2));
     return P;
   }
 
-  /* 144 x 144 RGBA (2x pixels). */
-  function renderFaceRGBA(params, colors, moodId) {
+  /* 72 x 72 RGBA (exported at 2x = 144). overrides: the character's own mood tweaks (ch.expr). */
+  function renderFaceRGBA(params, colors, moodId, overrides) {
     const p = Object.assign({}, AD.sprite.DEFAULT_PARAMS, params), c = Object.assign({}, AD.sprite.DEFAULT_COLORS, colors);
-    return AD.raster.colorize(renderFace(p, moodId), c, { outline: p.outline, strength: p.shading });
+    return AD.raster.colorize(renderFace(p, exprFor(moodId, overrides)), c, { outline: p.outline, strength: p.shading });
   }
-  /* The 8 moods on a 72-grid sheet (288 x 144); export doubles it to 576 x 288. */
-  function renderFaceGrid(params, colors) {
-    const out = new Uint8ClampedArray(288 * 144 * 4);
-    MOODS.forEach((m, i) => AD.raster.blit(out, 288, renderFaceRGBA(params, colors, m.id), S, S, (i % 4) * S, ((i / 4) | 0) * S));
+  /* All 16 moods on a 72 grid, 4 across x 4 down (288 x 288). Rows 1-2 = face sheet 1, rows 3-4 = face sheet 2. */
+  const GRID_W = 288, GRID_H = 288;
+  function renderFaceGrid(params, colors, overrides) {
+    const out = new Uint8ClampedArray(GRID_W * GRID_H * 4);
+    MOODS.forEach((m, i) => AD.raster.blit(out, GRID_W, renderFaceRGBA(params, colors, m.id, overrides), S, S, (i % 4) * S, ((i / 4) | 0) * S));
     return out;
   }
 
-  AD.face = { S, MOODS, EXPR, moodIndex, renderFace, renderFaceRGBA, renderFaceGrid };
+  AD.face = { S, MOODS, EXPR, MOUTHS, GRID_W, GRID_H, moodIndex, moodFace, exprFor, renderFace, renderFaceRGBA, renderFaceGrid };
 })(typeof window !== "undefined" ? window : globalThis);

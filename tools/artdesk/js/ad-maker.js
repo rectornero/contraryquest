@@ -61,14 +61,22 @@
         onclick: e => { e.stopPropagation(); S.locks[k] = !S.locks[k]; renderTiles(); } }, S.locks[k] ? "🔒" : "🔓");
       tabs.append(el("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; renderTiles(); } }, v.label, lock));
     }
+    if (S.kind === "face") tabs.append(el("button", { class: S.tab === "expr" ? "on" : "", title: "Pick a mood and shape its expression", onclick: () => { S.tab = "expr"; renderTiles(); } }, "Expressions ✦"));
     tabs.append(el("button", { title: "Lock colours so Roll keeps them", onclick: () => { S.locks.colors = !S.locks.colors; renderTiles(); } },
       "Colours", el("span", { class: "lock" + (S.locks.colors ? " locked" : "") }, S.locks.colors ? "🔒" : "🔓")));
     const grid = $("#partGrid"); grid.innerHTML = "";
     const c = ch(), useFace = S.kind === "face" || S.tab === "eyes";
-    for (const [id, label] of Object.entries(cat[S.tab].items)) {
+    if (S.tab === "expr" && S.kind !== "face") S.tab = "hair";
+    renderExpr(); grid.classList.toggle("moods", S.tab === "expr");
+    if (S.tab === "expr") {
+      AD.face.MOODS.forEach((m, i) => grid.append(el("button", { class: "tile mood" + (i === S.mood ? " on" : ""), title: m.how,
+        onclick: () => { S.mood = i; $("#moodSel").value = i; renderTiles(); renderEditor(); renderNav(); renderPreview(); } },
+        thumbCanvas(AD.face.renderFaceRGBA(c.params, c.colors, m.id, c.expr), 72, 72), el("span", {}, `${i + 1} ${m.label}`))));
+    }
+    else for (const [id, label] of Object.entries(cat[S.tab].items)) {
       const params = Object.assign({}, c.params, { [S.tab]: id });
       let cv;
-      if (useFace) cv = thumbCanvas(AD.face.renderFaceRGBA(params, c.colors, "neutral"), 72, 72);
+      if (useFace) cv = thumbCanvas(AD.face.renderFaceRGBA(params, c.colors, S.kind === "face" ? AD.face.MOODS[S.mood].id : "neutral", c.expr), 72, 72);
       else cv = thumbCanvas(AD.raster.colorize(AD.sprite.renderFrame(params, 0, 1), c.colors, { outline: params.outline, strength: params.shading }), 48, 48);
       grid.append(el("button", { class: "tile" + (c.params[S.tab] === id ? " on" : ""), title: label,
         onclick: () => { c.params[S.tab] = id; changed(); } }, cv, el("span", {}, label)));
@@ -78,6 +86,53 @@
       ex.append(el("button", { class: c.params[k] ? "on" : "", onclick: () => { c.params[k] = !c.params[k]; changed(); } }, label));
     ex.append(el("button", { title: "Lock extras so Roll keeps them", onclick: () => { S.locks.extras = !S.locks.extras; renderTiles(); } },
       "Extras", el("span", { class: "lock" + (S.locks.extras ? " locked" : "") }, S.locks.extras ? "🔒" : "🔓")));
+  }
+
+  /* ---------- expression editor (per character, per mood) ---------- */
+  function renderExpr() {
+    const box = $("#exprBox"); box.innerHTML = "";
+    if (S.kind !== "face" || S.tab !== "expr") return;
+    const c = ch(), m = AD.face.MOODS[S.mood], e = AD.face.exprFor(m.id, c.expr), tweaked = !!(c.expr && c.expr[m.id]);
+    const set = (k, v, full) => { c.expr = c.expr || {}; c.expr[m.id] = Object.assign(AD.face.exprFor(m.id, c.expr), { [k]: v }); if (full) changed(); else exprRefresh(); };
+    const rng = (label, get, put, min, max, step, title) => {
+      const v = el("span", { class: "v" }, (+get()).toFixed(step < 1 ? 1 : 0)), inp = el("input", { type: "range", min, max, step, value: get(), title: title || "" });
+      inp.addEventListener("input", () => { put(+inp.value); v.textContent = (+inp.value).toFixed(step < 1 ? 1 : 0); });
+      return el("div", { class: "xrow" }, el("span", {}, label), inp, v);
+    };
+    const pair = (k, i) => () => (e[k] || e.brow)[i];
+    const putPair = (k, i) => v => { const a = (e[k] || e.brow).slice(); a[i] = v; e[k] = a; set(k, a); };
+    const look = i => () => (e.look || [0, 0])[i], putLook = i => v => { const a = (e.look || [0, 0]).slice(); a[i] = v; e.look = a; set("look", a); };
+    const sel = (label, val, opts, put) => { const s = el("select", {}, Object.entries(opts).map(([k, n]) => el("option", { value: k }, n))); s.value = val; s.onchange = () => put(s.value); return el("div", { class: "xrow" }, el("span", {}, label), s, el("span")); };
+    box.append(el("h4", {}, `Mood ${S.mood + 1}: ${m.label}` + (tweaked ? " (tweaked)" : "")),
+      el("div", { class: "how" }, m.how), el("div", { class: "words" }, "StoryWeave words: " + m.words.join(", ")),
+      el("div", { class: "words" }, `In the game: ${S.mood < 8 ? "Name.png" : "Name_2.png"}, face ${S.mood % 8 + 1} of 8`),
+      el("div", { class: "xsec" }, "Eyes"),
+      sel("Shape", e.closed || "", { "": "Open", happy: "Closed, smiling arch", rest: "Closed, resting" }, v => set("closed", v || null, true)),
+      rng("Opening", () => e.open, v => set("open", v), 0.2, 1.4, 0.05, "How wide the lids open"),
+      rng("Outer corners", () => e.tilt, v => set("tilt", v), -1, 1, 0.05, "Up = sharp and cross, down = soft and sad"),
+      rng("Look across", look(0), putLook(0), -3, 3, 0.5), rng("Look up/down", look(1), putLook(1), -2, 2, 0.5),
+      el("div", { class: "chips toggles" }, el("button", { class: e.wink ? "on" : "", onclick: () => set("wink", e.wink ? null : "happy", true) }, "Wink (right eye)")),
+      el("div", { class: "xsec" }, "Brows"),
+      rng("Inner ends", pair("brow", 0), putPair("brow", 0), -3, 4, 0.5, "Up = worried or sad, down = cross"),
+      rng("Outer ends", pair("brow", 1), putPair("brow", 1), -3, 4, 0.5),
+      el("div", { class: "chips toggles" }, el("button", { class: e.browR ? "on" : "", onclick: () => set("browR", e.browR ? null : e.brow.slice(), true) }, "Right brow different")),
+      e.browR ? rng("Right inner", pair("browR", 0), putPair("browR", 0), -3, 4, 0.5) : "",
+      e.browR ? rng("Right outer", pair("browR", 1), putPair("browR", 1), -3, 4, 0.5) : "",
+      el("div", { class: "xsec" }, "Mouth and extras"),
+      sel("Mouth", e.mouth, AD.face.MOUTHS, v => set("mouth", v, true)),
+      el("div", { class: "chips toggles" }, [["blush", "Blush"], ["tear", "Tear"], ["tears", "Tears"], ["sweat", "Sweat drop"], ["sparkle", "Sparkle"], ["puff", "Puffed cheeks"]]
+        .map(([k, n]) => el("button", { class: e[k] ? "on" : "", onclick: () => set(k, !e[k], true) }, n))),
+      el("div", { class: "row wrap" },
+        el("button", { class: "btn small", disabled: !tweaked, onclick: () => { delete c.expr[m.id]; changed(); } }, "Back to the template"),
+        el("button", { class: "btn small ghost", title: "Use this character's version of this mood for everyone in the cast", onclick: () => { S.cast.forEach(o => { if (o !== c) { o.expr = o.expr || {}; o.expr[m.id] = Object.assign({}, e); } }); changed(); A.toast(`${m.label} copied to the whole cast`); } }, "Give it to the whole cast")));
+  }
+  let exprTimer = 0;
+  function exprRefresh() { save(); clearTimeout(exprTimer); exprTimer = setTimeout(() => { renderEditor(); renderNav(); renderPreview(); const keep = document.activeElement; renderTilesKeepFocus(keep); }, 80); }
+  function renderTilesKeepFocus() {
+    // redraw tile pictures without rebuilding the editor (keeps the slider being dragged)
+    const c = ch(), tiles = document.querySelectorAll("#partGrid .tile.mood canvas");
+    tiles.forEach((cv, i) => cv.getContext("2d").putImageData(new ImageData(AD.face.renderFaceRGBA(c.params, c.colors, AD.face.MOODS[i].id, c.expr), 72, 72), 0, 0));
+    const h = document.querySelector("#exprBox h4"); if (h) h.textContent = `Mood ${S.mood + 1}: ${AD.face.MOODS[S.mood].label} (tweaked)`;
   }
 
   /* ---------- colours ---------- */
@@ -149,7 +204,7 @@
     const box = $("#frameNav"); box.innerHTML = "";
     const full = CAST.compose(ch(), S.kind), w = sheetW(), h = sheetH(), s = S.kind === "walk" ? 3 : 2;
     const cv = document.createElement("canvas"); cv.width = w * s; cv.height = h * s;
-    cv.style.width = (S.kind === "walk" ? 216 : 288) + "px";
+    cv.style.width = "216px";
     const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(A.rgbaToCanvas(full, w, h), 0, 0, w * s, h * s);
     const n = CELL[S.kind], [ox, oy] = cellOrigin();
     g.strokeStyle = "rgba(35,48,90,.15)";
@@ -158,10 +213,10 @@
     g.strokeStyle = "#D99A1E"; g.lineWidth = 3; g.strokeRect(ox * s + 1.5, oy * s + 1.5, n * s - 3, n * s - 3);
     cv.addEventListener("click", e => {
       const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * w / n), y = Math.floor((e.clientY - r.top) / r.height * h / n);
-      if (S.kind === "walk") { S.f = x; S.d = y; } else { S.mood = y * 4 + x; $("#moodSel").value = S.mood; }
+      if (S.kind === "walk") { S.f = x; S.d = y; } else { S.mood = y * 4 + x; $("#moodSel").value = S.mood; if (S.tab === "expr") renderTiles(); }
       renderEditor(); renderNav(); renderPreview();
     });
-    const label = S.kind === "walk" ? `${["Down", "Left", "Right", "Up"][S.d]} · ${["step A", "standing", "step B"][S.f]}` : `Mood ${S.mood + 1}: ${AD.face.MOODS[S.mood].label}`;
+    const label = S.kind === "walk" ? `${["Down", "Left", "Right", "Up"][S.d]} · ${["step A", "standing", "step B"][S.f]}` : `Mood ${S.mood + 1}: ${AD.face.MOODS[S.mood].label} · ${S.mood < 8 ? "sheet 1" : "sheet 2"}`;
     box.append(el("div", { class: "mini-title" }, label), cv);
   }
 
@@ -299,7 +354,7 @@
     };
     $("#charName").addEventListener("input", e => { ch().name = e.target.value; save(); renderCast(); $("#charName").focus(); });
     $("#rollBtn").onclick = () => { const r = AD.sprite.roll((Math.random() * 1e9) | 0, S.locks, ch()); ch().params = r.params; ch().colors = r.colors; changed(); };
-    document.querySelectorAll("#sheetKind button").forEach(b => b.onclick = () => { S.kind = b.dataset.kind; changed(); });
+    document.querySelectorAll("#sheetKind button").forEach(b => b.onclick = () => { S.kind = b.dataset.kind; if (S.kind === "face") S.tab = "expr"; changed(); });
     document.querySelectorAll("#pxTools button").forEach(b => b.onclick = () => { S.tool = b.dataset.tool; renderEditor(); });
     ["#optOnion", "#optGrid"].forEach(s => $(s).addEventListener("change", renderEditor));
     $("#optBase").addEventListener("change", e => { ch().base[S.kind] = e.target.checked; changed("pixels"); });
@@ -310,12 +365,13 @@
     $("#freezeBtn").onclick = () => { pushUndo(); CAST.freeze(ch(), S.kind); changed("pixels"); A.toast("Frozen: this sheet now ignores template changes. Clear sheet to undo it."); };
     document.querySelectorAll("#prevDir button").forEach(b => b.onclick = () => { S.prevDir = +b.dataset.d; document.querySelectorAll("#prevDir button").forEach(x => x.classList.toggle("on", x === b)); renderPreview(); });
     const ms = $("#moodSel"); AD.face.MOODS.forEach((m, i) => ms.append(el("option", { value: i }, `${i + 1}. ${m.label}`)));
-    ms.addEventListener("change", () => { S.mood = +ms.value; if (S.kind === "face") { renderEditor(); renderNav(); } renderPreview(); });
+    ms.addEventListener("change", () => { S.mood = +ms.value; if (S.kind === "face") { renderEditor(); renderNav(); renderTiles(); } renderPreview(); });
     $("#setSel").addEventListener("change", e => { const s = C.SETS[+e.target.value]; if (!s) return; Object.assign(ch().colors, { clothA: s.A, clothB: s.B, clothC: s.C, leather: s.leather, metal: s.metal }); changed(); });
     document.querySelectorAll("#outlineSeg button").forEach(b => b.onclick = () => { ch().params.outline = b.dataset.o; changed(); });
     $("#shadeRange").addEventListener("change", e => { ch().params.shading = +e.target.value; changed(); });
     $("#expSingle").onclick = () => A.downloadRGBA(CAST.walkSheet(ch()), "$" + CAST.safeName(ch().name) + ".png");
-    $("#expFaces").onclick = () => A.downloadRGBA(CAST.faceSheet(ch()), CAST.safeName(ch().name) + ".png");
+    $("#expFaces").onclick = () => A.downloadRGBA(CAST.faceSheet(ch(), 0), CAST.safeName(ch().name) + ".png");
+    $("#expFaces2").onclick = () => A.downloadRGBA(CAST.faceSheet(ch(), 1), CAST.safeName(ch().name) + "_2.png");
     $("#expSheet").onclick = buildSheet;
     $("#impSheet").onclick = importPng;
     document.addEventListener("keydown", e => {

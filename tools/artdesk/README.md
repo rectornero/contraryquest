@@ -15,26 +15,42 @@ Makes RPG Maker MV characters from our own clickable templates, then lets you to
 - **Touch-ups**: pencil, eraser, fill, line, picker and restore, with mirror, "all 3 frames", onion skin and undo
   (Ctrl Z / Ctrl Y). Touch-ups sit on top of the template, so they stay when you change a colour or a part.
   "Freeze look" copies everything into touch-ups when you want to go fully by hand. Keys: B E G L I, arrows change frame.
-- **Faces**: every character also gets eight 144 px faces, drawn on a 72 px grid and doubled so pixels stay crisp.
+- **Faces**: every character also gets sixteen 144 px faces (two MV face sheets), drawn on a 72 px grid and doubled so pixels stay crisp.
 - **Export** (files land in Downloads; copy them into the game yourself):
   - Walk sheet `$Name.png`, 144 x 192: 3 frames x 4 directions of 48 px (rows down, left, right, up). The `$` tells MV it holds one character.
-  - Face sheet `Name.png`, 576 x 288: the eight moods for `img/faces`.
+  - Face sheets `Name.png` (moods 1-8) and `Name_2.png` (moods 9-16), 576 x 288 each, for `img/faces`.
   - 8-slot sheets: up to eight characters on one 576 x 384 walk sheet, or eight faces (any mood each) on one 576 x 288 face sheet.
 - **Open a PNG** brings your own walk sheet (144 x 192, or one slot of a 576 x 384 sheet) in as touch-ups.
 - **Save cast / Open cast** keep the whole cast in one `.json` file.
 
-Face sheet order (MV face index 0 to 7), with the mood words StoryWeave can match to pick a face (`AD.face.moodIndex`):
+Sixteen moods, picked from what portrait packs for RPGs and visual novels ship most: a core of neutral, happy, sad,
+angry, surprised and thinking in almost every pack, then blush/shy, worried, crying, laughing, smug, pout,
+determined, confused, sleepy and wink in the larger sets. The eight most used fill the first sheet, so a game that only
+needs eight faces can skip the second. StoryWeave matches mood words to a face (`AD.face.moodIndex`, `AD.face.moodFace`):
 
-| Index | Mood | Words |
-|---|---|---|
-| 0 | Neutral | calm, plain, normal, listening |
-| 1 | Happy | glad, joy, smile, laugh, warm |
-| 2 | Sad | down, hurt, low, sorry, tear |
-| 3 | Cross | angry, mad, annoyed, stern, grumpy |
-| 4 | Surprised | shock, gasp, wow, startled |
-| 5 | Worried | nervous, anxious, unsure, scared |
-| 6 | Thinking | hmm, curious, wonder, puzzled, sly |
-| 7 | Shy | blush, embarrassed, flustered, touched |
+| # | Sheet, MV index | Mood | Words |
+|---|---|---|---|
+| 1 | Name.png, 0 | Neutral | calm, plain, normal, default, listening |
+| 2 | Name.png, 1 | Happy | glad, joy, smile, pleased, warm, cheerful |
+| 3 | Name.png, 2 | Sad | down, hurt, low, sorry, gloomy |
+| 4 | Name.png, 3 | Cross | angry, mad, annoyed, cross, stern, fed up, grumpy |
+| 5 | Name.png, 4 | Surprised | shock, gasp, wow, startled, amazed |
+| 6 | Name.png, 5 | Worried | nervous, anxious, unsure, uneasy, scared, afraid |
+| 7 | Name.png, 6 | Thinking | hmm, curious, wonder, puzzled, considering |
+| 8 | Name.png, 7 | Shy | blush, embarrassed, flustered, bashful, touched |
+| 9 | Name_2.png, 0 | Laughing | laugh, giggle, haha, delighted, beaming |
+| 10 | Name_2.png, 1 | Crying | cry, crying, sob, tears, weep, heartbroken |
+| 11 | Name_2.png, 2 | Smug | smug, sly, proud, teasing, cocky, plotting |
+| 12 | Name_2.png, 3 | Pouting | pout, sulk, huff, hmph, petty, miffed |
+| 13 | Name_2.png, 4 | Determined | determined, ready, focused, serious, resolute, brave |
+| 14 | Name_2.png, 5 | Confused | confused, huh, lost, baffled, what |
+| 15 | Name_2.png, 6 | Sleepy | sleepy, tired, drowsy, yawn, bored, weary |
+| 16 | Name_2.png, 7 | Wink | wink, playful, cheeky, joking, secret |
+
+**Expressions tab** (Faces mode): click a mood, then shape it for this character only: eye shape (open, smiling arch,
+resting), opening, outer corners, where the eyes look, wink, both brows (or the right one on its own), mouth (14
+shapes) and extras (blush, tear, tears, sweat drop, sparkle, puffed cheeks). "Back to the template" undoes it, "Give it
+to the whole cast" copies it to everyone. Each mood shows short drawing notes. Cast files from before (8 faces) still open.
 
 ## Drawing board
 
@@ -50,8 +66,10 @@ A layered canvas for your own art.
   Drag them with the Guides tool.
 - **Templates with guidelines**: figure (2.5 heads = MV sprite, 4, 5.7 = story figures, 7, 8; front, three-quarter,
   side), face construction (anime or natural; three views), MV face frame, walk-sheet cells, side-view battler cells
-  (motion labels), creature (four legs, winged, blob). Each shows short drawing tips.
-- **Sizes**: presets for MV faces, walk sheets, battlers, pictures, enemies, busts, concept pages, tiles, or custom.
+  (motion labels), creature (four legs, winged, blob), **expressions** (one mood large with its notes, or all 16 in a
+  grid: brows, lids, eyes, mouth and extras for each), **face sheet cells** (4 x 2 of 144 with mood names, sheet 1 or 2).
+  Each shows short drawing tips.
+- **Sizes**: presets for MV faces, MV face sheets (576 x 288), walk sheets, battlers, pictures, enemies, busts, concept pages, tiles, or custom.
 - **Save drawing / Open** keep layers in a `.artdesk.json` file; **Export PNG** flattens the visible layers (1x, 2x or half).
 
 ## Rules this tool keeps
@@ -69,7 +87,7 @@ A layered canvas for your own art.
 | `js/ad-raster.js` | material + shade pictures, outlines, colouring, packing |
 | `js/ad-hair.js` | hair and headwear templates in head units (shared by sprites and faces) |
 | `js/ad-sprite.js` | walk-sprite rig and parts, 3 x 4 frames |
-| `js/ad-face.js` | face templates and the eight moods |
+| `js/ad-face.js` | face templates and the sixteen moods (expression values, words, drawing notes) |
 | `js/ad-cast.js` | characters, touch-ups, MV sheet layouts, cast files |
 | `js/ad-maker.js` | character maker page |
 | `js/ad-guides.js` | guides and construction templates |

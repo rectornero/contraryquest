@@ -3,7 +3,7 @@
   const AD = window.AD, A = AD.app, { $, el } = A, C = AD.color;
   const STORE = "board.v1";
   const PRESETS = [
-    ["MV face", 144, 144], ["Face, drawn large", 576, 576], ["MV walk sheet (one character)", 144, 192], ["MV side-view battler", 576, 384],
+    ["MV face", 144, 144], ["MV face sheet (8 faces)", 576, 288], ["Face, drawn large", 576, 576], ["MV walk sheet (one character)", 144, 192], ["MV side-view battler", 576, 384],
     ["MV picture / screen", 816, 624], ["Enemy picture", 480, 480], ["Bust portrait", 800, 1000], ["Concept page", 1600, 1200], ["Tile (48)", 48, 48]
   ];
   const TOOLS = [
@@ -348,13 +348,14 @@
     const T = AD.guides.TEMPLATES[B.tpl.id]; if (!T || B.tpl.id === "none") return;
     for (const [k, vals] of Object.entries(T.opts || {})) {
       const s = el("select", {}, vals.map(v => el("option", { value: v }, k === "heads" ? `${v} heads${v === 2.5 ? " (MV sprite)" : v === 5.7 ? " (story figures)" : ""}` : v)));
-      s.value = B.tpl[k]; s.onchange = () => { B.tpl[k] = k === "heads" ? +s.value : s.value; B.dirty = true; save(); };
-      box.append(el("div", { class: "gopt" }, k === "heads" ? "Proportion" : k === "view" ? "View" : k === "style" ? "Style" : "Kind", s));
+      if (B.tpl[k] == null) B.tpl[k] = vals[0];
+      s.value = B.tpl[k]; s.onchange = () => { B.tpl[k] = k === "heads" ? +s.value : s.value; B.dirty = true; save(); if (typeof T.tips === "function") renderTplOpts(); };
+      box.append(el("div", { class: "gopt" }, { heads: "Proportion", view: "View", style: "Style", layout: "Layout", mood: "Expression", sheet: "Sheet" }[k] || "Kind", s));
     }
     box.append(el("div", { class: "gopt" }, slider("Strength", B.tpl, "opacity", 0.15, 1, 0.05, pct)),
       el("div", { class: "gopt" }, el("button", { class: "btn small", onclick: () => { Object.assign(B.tpl, AD.guides.place(B.tpl.id, B.doc)); B.dirty = true; } }, "Fit to canvas"),
         el("button", { class: "btn small", onclick: () => setTool("guide") }, "Move it")));
-    tips.append(el("b", {}, "Guidelines"), el("ul", {}, (T.tips || []).map(t => el("li", {}, t))));
+    tips.append(el("b", {}, "Guidelines"), el("ul", {}, (typeof T.tips === "function" ? T.tips(B.tpl) : T.tips || []).map(t => el("li", {}, t))));
   }
   function thumb(l) { const c = newCanvas(40, 30), g = c.getContext("2d"); const k = Math.min(40 / B.doc.w, 30 / B.doc.h); g.drawImage(l.canvas, (40 - B.doc.w * k) / 2, (30 - B.doc.h * k) / 2, B.doc.w * k, B.doc.h * k); return c; }
   function renderLayers() {

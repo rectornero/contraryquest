@@ -19,6 +19,18 @@
         "Keep the feet on the red line in every frame so the character doesn't bob."] },
     battler: { label: "Battler cells", opts: {},
       tips: ["MV side-view battlers: 64 x 64 cells, 9 across and 6 down (576 x 384).", "Each motion is 3 frames; the labels show which motion goes where.", "Face left: the party stands on the right of the screen."] },
+    expr: { label: "Expressions", opts: { layout: ["one face", "all 16"], mood: [] },
+      tips: t => {
+        const M = moods(), m = M.find(x => x.label === t.mood) || M[0];
+        return (t.layout === "all 16" ? ["All 16 moods in the order the character maker and StoryWeave use. Draw each face over its guide on its own layer.",
+          "The face stays the same; only brows, lids, mouth and the small extras move. Keep the hair and jaw identical in every cell."]
+          : [`${m.label}: ${m.how}`, "Words StoryWeave reads as this mood: " + m.words.join(", ") + "."]).concat(
+          ["Brows carry most of the feeling: inner ends up = worried or sad, inner ends down = cross.", "Change as few lines as you can between moods; small changes read better at 144 px."]);
+      } },
+    facesheet: { label: "Face sheet cells", opts: { sheet: ["1 (Name.png, moods 1-8)", "2 (Name_2.png, moods 9-16)"] },
+      tips: ["MV face sheets are 576 x 288: 4 faces across, 2 down, 144 x 144 each. In a message, face 1 is the top left.",
+        "Sheet 1 holds the 8 most used moods; sheet 2 the other 8. Same order as the character maker's export.",
+        "Keep the eye line and chin at the same height in every cell so faces don't jump when the mood changes."] },
     creature: { label: "Creature", opts: { kind: ["four legs", "winged", "blob"] },
       tips: ["Start with the body mass, then where the legs plant.", "Give the silhouette one shape nobody else has: it reads before any colour.", "A creature's head is often bigger than real anatomy at small sizes."] }
   };
@@ -65,6 +77,55 @@
     }
     if (T && T.id && T.id !== "none") template(g, V, doc, T);
     g.restore();
+  }
+
+  const moods = () => (root.AD && root.AD.face ? root.AD.face.MOODS : [{ id: "neutral", label: "Neutral", words: ["neutral"], how: "", e: { open: 1, tilt: 0, brow: [0, 0], look: [0, 0], mouth: "line" } }]);
+  TEMPLATES.expr.opts.mood = moods().map(m => m.label);
+
+  /* One expression guide: face oval, brows, eyes, mouth and extras from a mood's expression values (72 px face units). */
+  function exprGuide(g, X, Y, S, cx, top, H, m, ink, soft) {
+    const e = m.e, k = H / 72, P = (x, y) => [X(cx + (x - 36) * k), Y(top + y * k)];
+    const path = (pts, close) => { g.beginPath(); pts.forEach(([x, y], i) => { const [a, b] = P(x, y); i ? g.lineTo(a, b) : g.moveTo(a, b); }); if (close) g.closePath(); g.stroke(); };
+    const curve = (a, c, b) => { g.beginPath(); g.moveTo(...P(...a)); g.quadraticCurveTo(...P(...c), ...P(...b)); g.stroke(); };
+    const ov = (x, y, rx, ry) => { g.beginPath(); g.ellipse(...P(x, y), Math.max(0.5, S(rx * k)), Math.max(0.5, S(ry * k)), 0, 0, 7); g.stroke(); };
+    g.save(); g.strokeStyle = soft; g.setLineDash([4, 3]);
+    g.beginPath(); g.ellipse(...P(36, 38), S(25 * k), S(29 * k), 0, 0, 7); g.stroke();
+    path([[4, 34], [10, 34]]); path([[62, 34], [68, 34]]); path([[36, 4], [36, 22]]); path([[36, 60], [36, 70]]);
+    g.restore();
+    const ey = 34, gap = 11;
+    for (const s of [-1, 1]) {
+      const x0 = 36 + s * gap, br = s > 0 && e.browR ? e.browR : e.brow;
+      g.save(); g.lineWidth *= 1.7; path([[x0 - s * 4.5, ey - 9 - br[0]], [x0 + s * 0.5, ey - 10.2 - (br[0] + br[1]) / 2], [x0 + s * 5.5, ey - 9 - br[1]]]); g.restore();
+      const closed = (s > 0 && e.wink) || e.closed;
+      if (closed === "happy") curve([x0 - 5, ey + 1], [x0, ey - 5], [x0 + 5, ey + 1]);
+      else if (closed) curve([x0 - 5, ey - 1], [x0, ey + 4], [x0 + 5, ey - 1]);
+      else {
+        const ry = 3.6 * (e.open || 1), inn = [x0 - s * 4.5, ey], out = [x0 + s * 5, ey - 0.5 + (e.tilt || 0) * 2.4];
+        g.save(); g.lineWidth *= 1.4; curve(inn, [x0, ey - ry * 1.9], out); g.restore();
+        curve(inn, [x0, ey + ry * 1.3], out);
+        const look = e.look || [0, 0]; g.save(); g.fillStyle = soft; g.beginPath(); g.arc(...P(x0 + look[0] * 0.8, ey + look[1] * 0.6), S(Math.min(2.8 * (e.iris || 1), ry) * k), 0, 7); g.fill(); g.restore();
+      }
+    }
+    const my = 52, mt = e.mouth || "line";
+    const shapes = {
+      line: () => path([[32, my], [40, my]]), small: () => path([[34, my], [38, my]]),
+      smile: () => curve([30.5, my - 1], [36, my + 3.5], [41.5, my - 1]), frown: () => curve([31, my + 1.5], [36, my - 2], [41, my + 1.5]),
+      tight: () => path([[31, my], [41, my]]), firm: () => path([[30.5, my + 0.5], [36, my - 0.3], [41.5, my + 0.5]]),
+      o: () => ov(36, my + 0.5, 2.2, 2.8), open: () => ov(36, my + 1, 3.2, 2.6),
+      wavy: () => path([[31, my], [33.5, my - 1.2], [36, my], [38.5, my - 1.2], [41, my]]), side: () => path([[36, my], [41, my - 1.5]]),
+      grin: () => { path([[29.5, my - 1.5], [42.5, my - 1.5]]); curve([29.5, my - 1.5], [36, my + 6.5], [42.5, my - 1.5]); },
+      wail: () => { g.beginPath(); g.ellipse(...P(36, my + 1.5), S(4.5 * k), S(4 * k), 0, 0, 7); g.stroke(); },
+      smirk: () => curve([31.5, my + 0.5], [37, my + 1], [41.5, my - 2]), pout: () => curve([33.5, my + 0.5], [36, my - 1.8], [38.5, my + 0.5])
+    };
+    (shapes[mt] || shapes.line)();
+    g.save(); g.strokeStyle = soft;
+    if (e.blush || e.puff) for (const s of [-1, 1]) e.puff ? ov(36 + s * 13.4, 42, 3.2, 3) : [0, 2, 4].forEach(d => path([[36 + s * (10 + d) - 1, 43.5], [36 + s * (10 + d) + 1, 41.5]]));
+    if (e.tear) path([[48, 38], [47, 42], [48, 44], [49, 42], [48, 38]]);
+    if (e.tears) for (const s of [-1, 1]) path([[36 + s * gap, ey + 4], [36 + s * (gap + 0.5), ey + 11.5]]);
+    if (e.sweat) path([[56, 18], [54, 23], [56, 25], [58, 23], [56, 18]]);
+    if (e.sparkle) { path([[53.5, 19], [53.5, 26]]); path([[50, 22.5], [57, 22.5]]); }
+    g.restore();
+    g.textAlign = "center"; g.fillText(m.label, ...P(36, 77));
   }
 
   function template(g, V, doc, T) {
@@ -147,6 +208,26 @@
       line(cx, top, cx, top + 144 * s);
       g.restore();
       ell(cx, top + 66 * s, 40 * s, 46 * s);
+    } else if (T.id === "expr") {
+      const M = moods();
+      if (T.layout === "all 16") {
+        const c = H / 4, x0 = cx - 2 * c;
+        M.slice(0, 16).forEach((m, i) => {
+          const gx = x0 + (i % 4) * c, gy = top + (i / 4 | 0) * c;
+          g.save(); g.strokeStyle = soft; g.strokeRect(X(gx), Y(gy), S(c), S(c)); g.restore();
+          exprGuide(g, X, Y, S, gx + c / 2, gy + c * 0.02, c * 0.86, m, ink, soft);
+        });
+      } else exprGuide(g, X, Y, S, cx, top, H * 0.92, M.find(x => x.label === T.mood) || M[0], ink, soft);
+    } else if (T.id === "facesheet") {
+      const s = H / 288, x0 = cx - 288 * s, page = String(T.sheet || "1").startsWith("2") ? 1 : 0, M = moods();
+      for (let i = 0; i < 8; i++) {
+        const gx = x0 + (i % 4) * 144 * s, gy = top + (i / 4 | 0) * 144 * s, m = M[page * 8 + i];
+        g.strokeStyle = ink; g.strokeRect(X(gx), Y(gy), S(144 * s), S(144 * s));
+        g.save(); g.strokeStyle = soft; g.setLineDash([5, 4]);
+        line(gx, gy + 60 * s, gx + 144 * s, gy + 60 * s); line(gx, gy + 104 * s, gx + 144 * s, gy + 104 * s); line(gx + 72 * s, gy, gx + 72 * s, gy + 144 * s);
+        g.restore();
+        label(`${page * 8 + i + 1}. ${m ? m.label : ""}`, gx + 5 * s, gy + 9 * s);
+      }
     } else if (T.id === "sprite") {
       const s = H / 192, x0 = cx - 72 * s;
       for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
@@ -194,6 +275,8 @@
     if (id === "sprite") return doc.w === 144 && doc.h === 192 ? { x: 72, y: 0, size: 192 } : fit(0.75);
     if (id === "battler") return doc.w === 576 && doc.h === 384 ? { x: 288, y: 0, size: 384 } : fit(1.5);
     if (id === "face") return fit(1.1);
+    if (id === "expr") return fit(1);
+    if (id === "facesheet") return doc.w === 576 && doc.h === 288 ? { x: 288, y: 0, size: 288 } : fit(2);
     if (id === "creature") return fit(1.1);
     return fit(0.45);
   }
