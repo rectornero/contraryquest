@@ -265,5 +265,34 @@
     return hits;
   }
 
-  SW.mv = { cleanText, makeDb, readMap, readList, pageConditions, buildIndex, livePage, search, classify, faceKey };
+  /* The story as it is in the project today, as Markdown: one text per episode, every story page in step order with its
+     lines, choices and actions. Saved to the story folder (it stays on the PC), so proposals can be read beside it. */
+  function storyText(maps, opts) {
+    opts = opts || {}; const eps = SW.CQ.episodes, rows = [];
+    maps.forEach(m => m.events.forEach(ev => { if (!(ev.kind === "story" || (opts.talk && ev.kind === "gab"))) return;
+      ev.pages.forEach(pg => { if (!pg.lineCount && !pg.acc.sets.length) return;
+        const need = (pg.conds.find(c => c.kind === "step") || {}).value; rows.push({ m, ev, pg, need: need == null ? -1 : need }); }); }));
+    rows.sort((a, b) => a.need - b.need || a.m.id - b.m.id || a.ev.id - b.ev.id || a.pg.index - b.pg.index);
+    const epOf = r => { const e = r.need >= 0 ? eps.find(e => r.need >= e.steps[0] && r.need <= e.steps[1]) : null;
+      return e || eps.find(e => r.m.id >= e.maps[0] && r.m.id <= e.maps[1]) || { key: "other", name: "Other maps" }; };
+    const out = {};
+    rows.forEach(r => { const e = epOf(r); const o = out[e.key] = out[e.key] || { name: e.name, lines: ["# " + e.name + " · the story in the game today", "",
+        "Read from the RPG Maker project by Artache StoryWeave" + (opts.date ? " on " + opts.date : "") + ". Story pages in the order the story step wakes them.", ""], pages: 0 };
+      o.pages++; const L = o.lines;
+      L.push("## " + (r.need >= 0 ? "Step " + r.need : "Any step") + " · " + r.ev.name + " (" + r.m.name + (r.ev.pages.length > 1 ? ", page " + r.pg.index : "") + ")");
+      const conds = r.pg.conds.filter(c => c.kind !== "step").map(c => c.text); if (conds.length) L.push("_Needs: " + conds.join(", ") + "_");
+      L.push("");
+      r.pg.steps.forEach(s => { const pad = "  ".repeat(Math.min(5, s.depth || 0));
+        if (s.t === "say") L.push(pad + (s.who ? "**" + s.who + "**: " : "") + s.lines.join(" "));
+        else if (s.t === "narr") L.push(pad + "_" + s.text + "_");
+        else if (s.t === "choice") L.push(pad + "> Choice: " + s.options.join(" / "));
+        else if (s.t === "when") L.push(pad + "- If \u201c" + s.text + "\u201d:");
+        else if (s.t === "if") L.push(pad + "- If " + s.text + ":");
+        else if (s.t === "else") L.push(pad + "- Otherwise:");
+        else if (s.t === "note") L.push(pad + "<!-- " + s.text + " -->");
+        else if (s.t === "act" && s.kind !== "move" && s.kind !== "fx") L.push(pad + "[" + s.text + "]"); });
+      L.push(""); });
+    return Object.keys(out).map(k => ({ key: k, name: out[k].name, pages: out[k].pages, text: out[k].lines.join("\n") }));
+  }
+  SW.mv = { storyText, cleanText, makeDb, readMap, readList, pageConditions, buildIndex, livePage, search, classify, faceKey };
 })(typeof window !== "undefined" ? window : globalThis);

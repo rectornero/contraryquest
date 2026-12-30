@@ -13,12 +13,20 @@
     rows.sort((a, b) => a.need - b.need || a.m.id - b.m.id || a.ev.id - b.ev.id || a.pg.index - b.pg.index);
     return rows;
   }
+  async function saveText() {
+    const date = new Date().toISOString().slice(0, 10), parts = SW.mv.storyText(S.project.maps, { talk: withTalk, date });
+    if (!parts.length) return SW.toast("No story pages to save.");
+    try { let where = ""; for (const p of parts) where = await SW.writeStoryFile("today/" + p.key + "-" + p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".md", p.text);
+      SW.toast(where === "downloaded" ? parts.length + " files saved to your downloads" : parts.length + " episode files saved in " + where.split("/")[0] + "/today"); }
+    catch (e) { SW.toast("Could not save: " + e.message); }
+  }
   function paint(scroll) {
     const p = S.project; if (!p) return; const rows = beats(); const out = [];
     out.push(h("div", { style: { display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" } }, h("h1", { style: { fontSize: "30px" } }, "The story in order"),
       h("span", { class: "muted" }, rows.length + " pages, sorted by the step that wakes them"),
       h("label", { style: { marginLeft: "auto", display: "flex", gap: "6px", alignItems: "center", fontSize: "14px" } }, h("input", { type: "checkbox", checked: withTalk, onchange: e => { withTalk = e.target.checked; SW.store.set("story:talk", withTalk); paint(); } }), "Include townsfolk talk"),
-      h("button", { class: "btn small", onclick: () => { rows.forEach(r => { open[key(r)] = true; }); paint(); } }, "Open all"), h("button", { class: "btn small", onclick: () => { open = {}; paint(); } }, "Close all")));
+      h("button", { class: "btn small", onclick: () => { rows.forEach(r => { open[key(r)] = true; }); paint(); } }, "Open all"), h("button", { class: "btn small", onclick: () => { open = {}; paint(); } }, "Close all"),
+      h("button", { class: "btn small", onclick: saveText, title: "One Markdown file per episode in today/ inside your story folder. It stays on your PC." }, "Save the story as text")));
     let lastEp = null, lastNeed = null, nowEl = null;
     rows.forEach(r => {
       const ep = r.need >= 0 ? SW.epForStep(r.need) : null; const ek = ep ? ep.key : "none";

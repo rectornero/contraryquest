@@ -19,13 +19,25 @@
   V.openAt = function (i, code) { cur = i; start(i); if (code) { run.code = code; run.seen.add(code); } V.show(); };
   function props() { return S.project.proposals; }
   function start(i) { const pr = props()[i]; if (!pr) { run = null; return; } run = { code: pr.story.start, st: { vars: {}, mood: {}, used: {} }, path: [], seen: new Set([pr.story.start]), taken: new Set(), log: [] }; }
+  // groups come from each scene's "#! group:" line; the Episodes 0–4 update proposals come first, then other test drafts, then my folder
+  function groupOf(pr) { return pr.source === "folder" ? "My story folder" : (pr.story.meta.group || "Test drafts"); }
   function paintList() {
-    const ps = props();
-    listEl.replaceChildren(...ps.map((pr, i) => { const st = SW.rw.stats(pr.story);
-      return h("div", { class: "pi" + (i === cur ? " on" : ""), onclick: () => { cur = i; start(i); V.show(); } }, h("b", null, pr.story.title),
-        h("small", null, (pr.source === "test" ? "Test draft · " : "My folder · ") + st.nodes + " moments · " + st.choices + " choices · " + st.ends + " endings")); }),
+    const ps = props(), groups = [];
+    ps.forEach((pr, i) => { const g = groupOf(pr); let row = groups.find(x => x.name === g); if (!row) groups.push(row = { name: g, items: [] }); row.items.push(i); });
+    const shut = SW.store.get("propsShut", {});
+    const out = [];
+    groups.forEach(g => {
+      const open = !shut[g.name];
+      out.push(h("div", { class: "pgroup" + (open ? "" : " shut"), onclick: () => { shut[g.name] = open; SW.store.set("propsShut", shut); paintList(); } },
+        h("span", null, (open ? "▾ " : "▸ ") + g.name), h("small", null, String(g.items.length))));
+      if (open) g.items.forEach(i => { const pr = ps[i], st = SW.rw.stats(pr.story), ep = pr.story.meta.episode;
+        out.push(h("div", { class: "pi" + (i === cur ? " on" : ""), onclick: () => { cur = i; start(i); V.show(); } },
+          h("b", null, ep ? h("i", { class: "epdot", style: { background: SW.epColor ? SW.epColor(ep) : "var(--ink)" } }) : null, pr.story.title),
+          h("small", null, (pr.source === "test" ? "Office draft · " : "My folder · ") + st.nodes + " moments · " + st.choices + " choices · " + st.ends + (st.ends === 1 ? " ending" : " endings")))); });
+    });
+    listEl.replaceChildren(...out,
       h("div", { style: { padding: "10px 4px" } }, h("button", { class: "btn small", onclick: loadFolder, title: "Reads proposals/*.txt from your story folder" }, "Load from my story folder")),
-      h("p", { class: "muted", style: { fontSize: "12px", padding: "0 6px" } }, "Test drafts: the four 21 Dec Rolewrite scenes (Episodes 5–8). Write new ones as .txt in the Rolewrite format and put them in proposals/ inside your story folder."));
+      h("p", { class: "muted", style: { fontSize: "12px", padding: "0 6px" } }, "Office drafts, never canon. The Episodes 0–4 updates show how each moment goes in the game today, then a few directions for the new theme. Write your own as .txt in the Rolewrite format and put them in proposals/ inside your story folder."));
   }
   async function loadFolder() {
     const dir = await SW.storyFolder(true); if (!dir) return SW.toast("No story folder picked.");
@@ -65,7 +77,8 @@
     const r = SW.rw.run(pr.story, run.code, run.st), node = pr.story.nodes[run.code] || { title: "?", note: "" };
     const dr = SW.rw.drift(run.path), avg = run.path.length ? dr.sum / run.path.length : 0;
     const body = h("div", { class: "body" });
-    if (node.note) body.appendChild(h("div", { class: "note", style: { marginBottom: "10px" } }, "Director's note: " + node.note));
+    if (node.note) { const today = /^TODAY:\s*/i.test(node.note);
+      body.appendChild(h("div", { class: "note" + (today ? " today" : ""), style: { marginBottom: "10px" } }, h("b", null, today ? "In the game today: " : "Director's note: "), node.note.replace(/^TODAY:\s*/i, ""))); }
     r.lines.forEach(l => { if (l.t === "say") body.appendChild(h("div", { class: "ln", style: { marginBottom: "8px" } }, SW.render.faceFor(l.who, 44), h("div", { class: "bubble" }, h("div", { class: "who" }, l.who, l.mood ? h("i", null, "(" + l.mood + ")") : null), h("p", null, l.text))));
       else if (l.t === "sys") body.appendChild(h("div", { class: "note", style: { margin: "6px 0" } }, l.who + " · " + l.text));
       else body.appendChild(h("div", { class: "narr", style: { margin: "6px 0" } }, l.text)); });

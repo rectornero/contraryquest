@@ -1,0 +1,76 @@
+# EPISODE 4 UPDATE · The Great Library and the ruins · Office proposal for Nero to steer (30 Dec 2026)
+# Each moment: how it goes TODAY, then directions. Off-route = distance from today's canon. Nothing here is canon.
+# The addiction thread keeps its tone rules: irony, no lectures, never a joke about the habit or the people in it.
+#! title: Episode 4 update · The Great Library
+#! sub: Zephir, the Order of the Last Page, the Wishing Shrine and the Unwritten, retold with glitch lore and the new summon rules.
+#! parts: A=The Library; B=The Shrine; C=The Unwritten; D=After
+#! group: Episodes 0–4 · update proposals
+#! episode: E4
+
+=== A01 | Zephir | scene
+note: TODAY: Zephir is found hyperfocused in the Great Library, too lazy to leave; only the artifact riddle tempts him out. Friedrich studies there too.
+-- A wizard lies on the library floor, arms out, reading a book held by nobody.
+Zephir (sleepy): Floor's the best seat. Nobody asks you to move.
+Nero: I think I love you.
+Zephir: Get in line. The line is also on the floor.
+> Keep Zephir's intro {go A02; off 0; why: Already the most Nero-like newcomer.}
+> Zephir is the theme's purest form: he already lives the quiet life Nero wants, and joins only because the riddle is more fun than the floor {go A02; off 1; why: A mirror for Nero: what a happy life looks like, and why it isn't enough alone.; set zephir_mirror}
+> Zephir knows the glitches: lying on certain floors, he "falls through" to shortcuts, a lazy hidden skip {go A02; off 2; why: Hidden creative skips with a character reason. The laziest man in the game finds the fastest routes.; set floor_skip}
+
+=== A02 | The Order of the Last Page | scene
+note: TODAY: the Library holds the only written records of the Abyss and of the old Hero who sealed it; first hint about grandpa; first time the player hears "Entropy".
+Mireille (calm): The world is a page. The Abyss is a hole in it. When the hole grows, the words around it start to slip.
+Nero: Words like "floor"?
+Mireille: Words like "floor".
+> Keep the lore as it is {go B01; off 0; why: Grandpa's first hint and Entropy both stay.}
+> The Order explains the glitches the party has seen: reality really is breakable where the Abyss leans on it, and some people learn to step through the cracks {go B01; off 1; why: The lore anchor for Nero's intentional glitches and speedrun-style skips: immersive, never a bug.; set glitch_lore}
+> The Order keeps a forbidden index of known cracks; borrowing it (if you can) marks hidden skips on the map {go B01; off 2; why: Turns skips into a discovery reward instead of a menu. Optional and hard to get.; set crack_index}
+
+=== B01 | The Wishing Shrine | scene
+note: TODAY: the Wishing Shrine is the first Abyss gacha, silent, no cost panel; Nero pulls "just once" (the start of the addiction arc, played straight). Player pulls only in Ep 4-6.
+-- A little shrine in the ruins. It glows warm. It hums a tune that feels like your favourite song, a bit off.
+Kasim (happy): Just one wish, friend. Everybody gets lucky once.
+Nero: I don't do this. My dad did this.
+-- Nero's hand is already on the bell.
+> Keep the Shrine and the playable pulls as written {go B02; off 0; why: Today's design. It now sits next to the town's summon circle, so the two must feel very different.}
+> Keep Nero's slip as story only; the player never pulls at the Shrine, it stays a machine the party walks away from {go B02; off 1; why: The direction doc's Office pick: keep dad's recovery story, no gacha system on it. The only summons in play are the honest, earned ones in town.; set shrine_story}
+> Make the Shrine the summon circle's dark twin: same brass, same hum, but it takes instead of gives, and you see the difference only if you look {go B02; off 2; why: Ties the in-world summon gate and the Abyss into one idea. Strong, but it needs care so the honest circle never feels tainted.; set dark_twin}
+
+=== B02 | Just once | scene
+note: TODAY: the start of the addiction arc; small nudges until Episode 6, where Nero finds dad alone at a machine.
+-- The shrine rings. Something falls into Nero's hands: a shiny junk trinket, warm for a second, then nothing.
+Nero: Huh. Nothing.
+Nero (thought): One more would make it something.
+Laura (worried): Nero? We're leaving.
+> Keep the beat as written {go C01; off 0; why: The thread's first quiet moment, told with irony and no lecture.}
+> The trinket goes on the Someday list's opposite page: a list Nero didn't mean to start {go C01; off 1; why: Makes the habit visible next to his real dreams, without one word of warning.; set second_list}
+> Aria sees the pull and says nothing, and the player sees her say nothing {go C01; off 1; why: Adds weight through a friend's silence. Sets up the party pulling him out in Episode 6.; set aria_sees}
+
+=== C01 | The Unwritten | scene
+note: TODAY: boss the Unwritten; the Abyss Break hits Castle Town C's roads and the monster recruits defend the town for the first time.
+-- A page with nothing on it, standing up. It writes itself as it fights you.
+Zephir (worried): It's reading our moves. Do something we've never done.
+Nero: Like what?
+Zephir: Effort.
+> Keep the boss and the town defence {go C02; off 0; why: Both are installed.}
+> The Unwritten erases your last used skill each turn, so the party must keep changing plans; very hard, very fair {go C02; off 1; why: The "very hard main story" ask, with a rule players can read and beat.; set hard_unwritten}
+> The town defence is played by your creatures: the ones you befriended and housed fight for Castle Town C while you're away {go C02; off 1; why: Pays off collection and the life sim. Who you made friends with changes how the town holds.; set creature_defence}
+
+=== C02 | What Episode 4 becomes | scene
+[if glitch_lore]
+-- Now the party knows: the world can crack. Some cracks lead somewhere.
+[/if]
+[if floor_skip]
+-- Zephir lies down on a floor. The floor lets him through. He doesn't explain.
+[/if]
+[if shrine_story]
+-- The shrine keeps humming behind them. Nobody turns round. Almost nobody.
+[/if]
+[if dark_twin]
+-- Back home, the brass circle hums too. It sounds kinder. Nero listens twice to be sure.
+[/if]
+[if creature_defence]
+-- The town held. The creatures held it.
+[/if]
+Nero (thought): Four jobs. Four shiny things. One hammock, still not slept in.
+[end Episode 4 update path chosen]

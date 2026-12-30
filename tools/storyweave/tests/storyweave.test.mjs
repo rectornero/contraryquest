@@ -82,15 +82,34 @@ test("demo autotile shapes match the editor's rule", () => {
   const all = () => true, none = () => false;
   assert.equal(SW.demo.shapeOf(all), 0); assert.equal(SW.demo.shapeOf(none), 46);
 });
-test("the four test proposals parse and play to an ending", () => {
-  assert.equal(SW.samples.length, 4);
+test("every test proposal parses and plays to an ending", () => {
+  assert.equal(SW.samples.length, 9);
   SW.samples.forEach(s => {
     const st = SW.rw.parse(s.text); const L = SW.rw.layout(st);
-    assert.ok(st.order.length >= 8, s.file); assert.ok(Object.keys(L.pos).length === st.order.length);
+    assert.ok(st.order.length >= 6, s.file); assert.ok(st.meta.group, s.file + " has a group");
+    SW.rw.edges(st).forEach(e => assert.ok(st.nodes[e.to], s.file + ": " + e.from + " -> " + e.to + " exists")); assert.ok(Object.keys(L.pos).length === st.order.length);
     // always take the first open option: must reach an ending within 60 moves
     const state = { vars: {}, mood: {}, used: {} }; let code = st.start, end = null;
     for (let i = 0; i < 60 && !end; i++) { const r = SW.rw.run(st, code, state); if (r.end) end = r.end; else if (r.jump) code = r.jump;
       else if (r.options && r.options.length) { const o = r.options.find(x => x.open && !x.used); SW.rw.pick(state, code, o); code = o.go; } else if (r.game) code = r.game.win; else break; }
     assert.ok(end, s.file + " reaches an ending");
   });
+});
+test("Episodes 0-4 update proposals: one per episode, listed first, every option scored and explained", () => {
+  const ups = SW.samples.filter(s => /^u\d/.test(s.file));
+  assert.deepEqual(plain(ups.map(s => SW.rw.parse(s.text).meta.episode)), ["P", "E1", "E2", "E3", "E4"]);
+  assert.ok(SW.samples.slice(0, 5).every(s => /^u\d/.test(s.file)));
+  ups.forEach(s => { const st = SW.rw.parse(s.text);
+    st.order.forEach(c => { const n = st.nodes[c]; const opts = n.options;
+      if (!opts.length) return;
+      assert.ok(/^TODAY:/.test(n.note || ""), s.file + " " + c + " says how it goes today");
+      assert.ok(opts.some(o => (o.off || 0) === 0), s.file + " " + c + " keeps a stay-as-is option");
+      opts.forEach(o => assert.ok(o.why, s.file + " " + c + " option has a why")); }); });
+});
+test("the story exports as text, one file per episode, in step order", () => {
+  const parts = SW.mv.storyText(maps, { date: "2026-12-30" });
+  assert.ok(parts.length >= 1); const pro = parts.find(p => p.key === "P"); assert.ok(pro, "prologue file");
+  assert.match(pro.text, /^# Prologue · the story in the game today/);
+  const steps = [...pro.text.matchAll(/^## Step (\d+)/gm)].map(m => +m[1]);
+  assert.deepEqual(steps, steps.slice().sort((a, b) => a - b)); assert.ok(/\*\*Agata\*\*: /.test(pro.text), "has Agata's lines");
 });

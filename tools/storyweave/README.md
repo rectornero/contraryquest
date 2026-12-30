@@ -20,11 +20,15 @@ choose (default plan: `Desktop\Claude\ContraryQuest\story`).
 - **Story step slider** (top): drag through the story; ticks mark every step the story uses; `[` and `]` jump between them.
 - **Weave**: steps left to right, maps as lanes, each story page a bead. Threads join the page that moves the story to
   a step with the pages that wake up at it. Pick a flag to see where it is turned on and where it is checked.
-- **Story**: every story page in step order, read like a script, with the current step marked.
+- **Story**: every story page in step order, read like a script, with the current step marked. **Save the story as
+  text** writes one Markdown file per episode into `today/` in the story folder (stays on the PC), to read beside proposals.
 - **Proposals**: Rolewrite-style branching drafts. Map of the branches, a player with faces, off-route dots on every
   option (0 expected … 3 way off) with the reason, a drift meter for the path, Back, and **Adopt this path as a draft**
-  (writes an Office draft `.qs` into `drafts/` in the story folder). Test drafts: the four 21 Dec scenes (Episodes 5–8).
-  New proposals: `.txt` files in `proposals/` inside the story folder.
+  (writes an Office draft `.qs` into `drafts/` in the story folder). Grouped by each scene's `#! group:` line:
+  **Episodes 0–4 · update proposals** (30 Dec: for each key moment, how it goes in the game today, then directions for
+  the new theme: harder play, hidden skips, glitches in lore, the in-world summon gate) come first, then the four 21 Dec
+  scenes (Episodes 5–8). Sources in `samples/`; rebuild with `python3 tools/build_samples.py samples/updates
+  samples/drafts-2026-12-21`. New proposals: `.txt` files in `proposals/` inside the story folder.
 - **Notes**: gentle notes on loose threads (flags turned on but never checked, checked but never set, steps nobody
   reaches, steps nothing waits for, doors to missing maps, story events that never wake, choices nobody remembers).
 - **Find** (`Ctrl K` or `/`): maps, events, lines, choices, flags, proposal lines, or a step number.

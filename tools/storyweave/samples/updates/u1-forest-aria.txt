@@ -1,0 +1,85 @@
+# EPISODE 1 UPDATE · Route 1, the forests, the Forgotten Ruins · Office proposal for Nero to steer (30 Dec 2026)
+# Each moment: how it goes TODAY, then directions. Off-route = distance from today's canon. Nothing here is canon.
+#! title: Episode 1 update · The forest
+#! sub: Aria's fake rescue, Trangor's gate, the Hollow Warden and the first Shiny Thing, retold harder and with hidden skips.
+#! parts: A=The road; B=Aria; C=Dark Forest; D=Ruins
+#! group: Episodes 0–4 · update proposals
+#! episode: E1
+
+=== A01 | The arrow | scene
+note: TODAY: on Route 1 a hunter's arrow in a post points to the forest; beats 3-5 are solo, only Nero's thoughts.
+-- An arrow sticks out of the bridge post Nero fixed. It points at the forest.
+Nero (thought): She left a clue. Or she's bad at archery.
+Nero (thought): A sensible man goes home. I am a sensible man. Why are my legs walking into the forest?
+> Keep it as it is {go A02; off 0; why: Solo opening, then Aria's arrival lands harder. Works today.}
+> Nero writes "find Mirta, then home" on the Someday list, and crosses out "home" later in the episode {go A02; off 1; why: Keeps the theme visible: every detour away from the quiet life is a choice he makes for a friend.; set list_ep1}
+> Make Route 1 a real gauntlet: few, tough map fights that ask you to use the terrain {go A02; off 1; why: The new direction wants continuous challenge. Route 1 is today a warm-up; this makes it the first honest test.; set hard_route}
+
+=== A02 | The fake tent | scene
+note: TODAY: Mystery Forest. Aria's fake tent, a staged "kidnapping" to see if Nero comes. He does, late and scared.
+-- A tent, ripped just so. A trail of footprints, very clear, very helpful.
+Nero: This is a trap.
+Nero: It's a trap with her scarf in it.
+Nero (thought): I hate that this works on me.
+> Keep the staged kidnapping {go B01; off 0; why: The joke and Aria's test both still fit the new theme.}
+> Add a hidden skip: if you read the footprints backwards you reach Forest Spring early and catch Aria setting up her own rescue {go B01; off 2; why: A creative skip that is also the funniest scene in the episode. Off the main line, so nobody misses the story by taking the normal road.; set tent_skip}
+> Cut the staging: Aria really is in trouble, and the rescue is real {go B01; off 3; why: Plays it straight and makes Nero braver than he is. Loses the backwards-romance joke. Not recommended.; set real_rescue}
+
+=== B01 | Aria joins | scene
+note: TODAY: Forest Spring. Nero "rescues" Aria from a monster that is clearly acting; she joins and calls him brave.
+Aria (proud): My hero.
+Nero: The monster waved goodbye.
+Aria: Heroes don't notice details.
+> Keep it {go C01; off 0; why: The core of the episode.}
+> Aria joins by contract: the mark on her wrist glows when she "agrees" to travel with him (planted at the festival) {go C01; off 1; why: Gives party members a world rule: some companions come by contract. That is the seed of the in-world portal for contracting party members, never sold for money.; set aria_contract}
+> Aria joins only for this episode; Nero has to earn her staying in Episode 2 {go C01; off 2; why: Makes the party a choice the player works for. Changes Episode 2's opening.; set aria_temp}
+
+=== C01 | The Wind Invoker | scene
+note: TODAY: Dark Forest. Zombie and Arcane Slimes, the "N x A" tree, Brezza the Wind Invoker (Aria's secret maid) can be recruited; she joins the guild in Episode 2.
+-- A maid in the middle of a dark forest, sweeping leaves. The leaves sweep back.
+Brezza (calm): I don't know this lady.
+Aria (annoyed): I don't know this maid.
+Nero: You two have the same hairpin.
+> Keep the recruit as it is {go C02; off 0; why: Brezza is the first monster to move into Castle Town C; the loop starts here.}
+> Recruiting becomes the creature system's first step: befriended creatures get a card in the Monster Journal and can later be called to work in town {go C02; off 1; why: Builds toward creature collection with no chance involved: you get who you befriend.; set journal_cards}
+> Brezza also teaches the first "reality crack": wind that blows through a wall that shouldn't let it {go C02; off 2; why: A soft intro to glitches, explained as Abyss residue near the artifact. Brezza knows; she won't say why.; set wind_glitch}
+
+=== C02 | Trangor's gate | scene
+note: TODAY: Trangor blocks the gate; Brezza talks him down. Never a fight. Wrong answer = a lost retry.
+Trangor (stern): The little prince wants through.
+Nero: The little what?
+Trangor: Nothing. Wrong answer. Try again.
+> Keep the talk, as it is {go D01; off 0; why: Diplomacy with stakes, and the "little prince" hint, both work.}
+> Make the talk harder, a real puzzle of what Trangor wants, with three Second Chances' worth of jokes {go D01; off 1; why: Fits "everything a discovery": the answer is hidden in gabs earlier in the forest.; set hard_talk}
+> Add a hidden creative skip: climb the N x A tree and drop over the wall; Trangor finds you on his side and is offended {go D01; off 2; why: A reward for exploring, off the main line. Trangor's offended lines become a running joke.; set tree_skip}
+
+=== D01 | The Hollow Warden | scene
+note: TODAY: Forgotten Ruins. Manual turn battle with timed hits. "Sorry, old man... I held." Nero pockets the first Helland Artifact.
+-- Armour with nobody in it, standing guard over nothing, for longer than anyone remembers.
+Hollow Warden (sad): Sorry, old man... I held.
+Aria (thought): ...That's one.
+> Keep the boss as it is {go D02; off 0; why: Installed and tuned. The Warden's arc to the finale stays.}
+> Make the Warden truly hard: it "holds" a line on the floor, and the fight is about breaking its patience, not its armour {go D02; off 1; why: The new direction wants a very hard main story. A readable pattern makes hard feel fair.; set hard_warden}
+> The Warden can be spared and later recruited at the end of the episode instead of in the epilogue {go D02; off 2; why: Earlier creature friend, strong feelings. Moves a finale beat forward, so it needs Nero's call.; set warden_early}
+
+=== D02 | What Episode 1 becomes | scene
+[if list_ep1]
+-- On the Someday list: "find Mirta, then home". The word "home" now has a small line through it.
+[/if]
+[if tent_skip]
+-- Players who read footprints backwards will never forget Aria's face.
+[/if]
+[if aria_contract]
+-- Aria's mark glowed once, when she said yes. Nero didn't see it.
+[/if]
+[if journal_cards]
+-- The Monster Journal has its first card: a maid who isn't a maid.
+[/if]
+[if tree_skip]
+-- Trangor still mentions the tree. Often.
+[/if]
+[if hard_warden]
+-- The Warden held. The player held longer.
+[/if]
+Nero (thought): One shiny thing, one strange girl, zero hammocks. Next town has beds, right?
+[end Episode 1 update path chosen]
