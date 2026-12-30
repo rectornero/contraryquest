@@ -152,3 +152,7 @@
 .mk-drawbar{left:50%;top:10px;transform:translateX(-50%);background:var(--ink);color:#F4EEDF;border-radius:14px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;font-size:13px;box-shadow:var(--shadow)}
 .mk-drawbar .btn{border-color:#F4EEDF;background:transparent;color:#F4EEDF}
 .mk-drawbar .btn.solid{background:var(--saffron);color:var(--loom);border-color:var(--saffron)}
+.mk-anchor{display:grid;grid-template-columns:repeat(3,18px);gap:2px}
+.mk-anchor button{width:18px;height:18px;border:1.5px solid var(--rule);background:var(--panel2);border-radius:4px;padding:0}
+.mk-anchor button.on{background:var(--saffron);border-color:var(--saffron)}
+.mk-maplist .field{font-size:14px}
