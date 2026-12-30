@@ -1,18 +1,9 @@
-# Rail icons (placeholders)
+# Rail icons
 
-Nero, 30 Dec 2026: "Draw icons with GPT Images: this is a tool for us, they are fine as placeholders."
-The page uses `icons/<name>.png` when the file exists and falls back to the drawn shapes when it doesn't.
+The rail uses Lucide icons (https://lucide.dev, lucide-static 1.97.0), inlined as SVG in `js/sw-icons.js`.
+Licence: ISC, plus MIT for the two icons Lucide took from Feather (compass, database); both texts are in
+`LICENSE-lucide.txt`. Registered in `../LICENSES.md`.
 
-Files: `map.png`, `weave.png`, `story.png`, `proposals.png`, `notes.png`, `open.png`, `help.png`
-(square, transparent background, shown at 34 px, so make them 256 px or more).
+Nero, 30 Dec 2026: never use ChatGPT for our work. The old plan to draw these with GPT Images is dropped.
 
-Prompt used for each (one new ChatGPT chat per icon, same style words every time):
-"A small flat app icon, [SUBJECT]. Warm loom-paper cream and deep indigo ink, one accent of
-saffron, thick soft outlines, simple shapes, readable at 32 pixels, centred, transparent background,
-no text, no letters."
-
-Subjects: map = a folded paper map with a pin; weave = three coloured threads crossing on a small loom;
-story = an open book with a ribbon bookmark; proposals = a path that forks into dashed branches;
-notes = a pinned paper note with a pencil; open = an open folder; help = a speech bubble with a small star.
-
-Each icon is registered in LICENSES.md (source: GPT Images, made for this tool, no third-party art in the prompt).
+To change an icon, copy the inner paths of another Lucide SVG into `SW.icons` under the rail name.

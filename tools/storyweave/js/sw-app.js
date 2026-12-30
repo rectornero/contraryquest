@@ -17,9 +17,9 @@
     set(k, v) { try { localStorage.setItem("storyweave:" + k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } }
   };
   SW.store = store;
-  /* rail icons: placeholder pictures in icons/<name>.png (GPT Images) when they exist, else the drawn shapes */
-  function railIcons() { document.querySelectorAll("#rail [data-icon]").forEach(b => { const src = "icons/" + b.dataset.icon + ".png", img = new Image();
-    img.onload = () => { const i = b.querySelector("i"); i.removeAttribute("style"); i.style.backgroundImage = "url(" + src + ")"; b.classList.add("has-icon"); }; img.src = src; }); }
+  /* rail icons: Lucide SVGs from js/sw-icons.js (no ChatGPT, Nero 30 Dec); a name without an icon keeps the drawn shape */
+  function railIcon(b) { const svg = SW.iconSvg && SW.iconSvg(b.dataset.icon), i = b.querySelector("i"); if (!svg || !i) return; i.removeAttribute("style"); i.innerHTML = svg; b.classList.add("has-svg"); }
+  function railIcons() { document.querySelectorAll("#rail [data-icon]").forEach(railIcon); }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", railIcons);
 
   /* ---------- state ---------- */
@@ -209,7 +209,7 @@
     if (m._mounted) return; m._mounted = true;
     const gap = $("#rail .rail-gap"), btn = h("button", { class: "ri mod", "data-view": m.name, "data-icon": m.icon || m.name, title: (m.title || m.label) + (m.key ? " (" + m.key.toUpperCase() + ")" : "") },
       h("i", { style: m.shape ? { borderRadius: m.shape } : null }), m.label || m.name);
-    btn.addEventListener("click", () => setView(m.name)); gap.parentNode.insertBefore(btn, gap);
+    btn.addEventListener("click", () => setView(m.name)); gap.parentNode.insertBefore(btn, gap); railIcon(btn);
     const sec = h("section", { class: "view", id: "v-" + m.name }); $("main").appendChild(sec);
     if (m.init) m.init(sec);
   }
