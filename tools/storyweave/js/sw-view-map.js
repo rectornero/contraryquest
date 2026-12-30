@@ -13,7 +13,7 @@
       h("aside", { class: "side" }, h("div", { class: "head" }, h("h2", null, "Maps"), h("input", { class: "field", id: "mapq", placeholder: "Filter maps", style: { width: "100%", marginTop: "8px" }, oninput: paintList })), list = h("div", { class: "scroll" })),
       stage = h("div", { class: "stage" },
         h("div", { class: "tools" },
-          h("div", { class: "grp" }, ...[["story", "Story", "madder"], ["gab", "Talk", "woad"], ["door", "Doors", "weld"], ["other", "Other", "none"]].map(([k, l, c]) => h("button", { "data-f": k, onclick: () => toggle(k) }, h("span", { class: "dot c-" + c }), l))),
+          h("div", { class: "grp" }, ...[["story", "Story", "madder"], ["gab", "Talk", "woad"], ["door", "Doors", "weld"], ["fight", "Fights", "fight"], ["other", "Other", "none"]].map(([k, l, c]) => h("button", { "data-f": k, onclick: () => toggle(k) }, h("span", { class: "dot c-" + c }), l))),
           h("div", { class: "grp" }, h("button", { "data-f": "live", onclick: () => toggle("live"), title: "Hide events asleep at this step" }, "Only awake"), h("button", { "data-f": "labels", onclick: () => toggle("labels") }, "Names"), h("button", { "data-f": "regions", onclick: () => toggle("regions") }, "Regions")),
           h("div", { class: "grp layersgrp" }, h("button", { "data-f": "scenes", onclick: () => toggle("scenes"), title: "Your scenes placed on this map" }, "✎ Scenes"),
             ...Object.keys(SW.layers.KINDS).map(k => h("button", { "data-l": k, onclick: () => SW.layers.toggle(k), title: "Show " + SW.layers.KINDS[k].label.toLowerCase() + "s" }, h("span", { class: "lk", style: { background: SW.layers.KINDS[k].color } }, SW.layers.KINDS[k].icon), SW.layers.KINDS[k].label.replace(" spot", "")))),
@@ -77,7 +77,7 @@
     if (sel && changed) setTimeout(() => centerOn(sel, true), 0);
   };
   function paintTitle() { const ep = SW.epOf(epKeyOf(map));
-    title.replaceChildren(h("span", { class: "dot c-" + (ep ? ep.color : "none") }), h("h2", null, map.name), map.displayName && map.displayName !== map.name ? h("span", { class: "muted" }, "“" + map.displayName + "”") : null,
+    title.replaceChildren(h("span", { class: "dot c-" + (ep ? ep.color : "none") }), h("h2", null, map.name), map.displayName && map.displayName !== map.name ? h("span", { class: "muted" }, "“" + map.displayName + "”") : "",
       h("span", { class: "muted" }, map.width + "×" + map.height + " · " + map.events.length + " events")); }
   function drawBase() {
     ts = map.width * map.height > 4000 ? 24 : 48;
@@ -88,7 +88,7 @@
       SW.tiles.drawMap(g, map, sh, ts, { regions: filt.regions });
       if (!sh.some(Boolean)) { g.fillStyle = "#CFC4A8"; g.fillRect(0, 0, base.width, base.height); g.fillStyle = "#6E7590"; g.font = "16px Alegreya Sans"; g.fillText("Tileset pictures not found in img/tilesets", 12, 24); } });
   }
-  function shown(ev) { const k = ev.kind === "story" ? "story" : ev.kind === "gab" ? "gab" : ev.kind === "door" ? "door" : "other"; return filt[k]; }
+  function shown(ev) { if (ev.kind === "fight") return filt.fight !== false; const k = ev.kind === "story" ? "story" : ev.kind === "gab" ? "gab" : ev.kind === "door" ? "door" : "other"; return filt[k]; }
   function liveOf(ev) { return SW.mv.livePage(ev, S.step, S.project.ix.known); }
   function beatNow() { const st = S.project.ix.steps.filter(v => v <= S.step); return st.length ? st[st.length - 1] : -1; }
   function paintPins() {
@@ -99,7 +99,7 @@
       const page = ev.pages[(lp || 1) - 1]; const isNew = lp && page && page.conds.some(c => c.kind === "step" && c.value === beat);
       const door = page && page.acc.exits[0] ? p.byId[page.acc.exits[0]] : null;
       const label = ev.name + (door ? " → " + door.name : "") + (notes[map.id + ":" + ev.id] ? " ✎" : "");
-      const pin = h("div", { class: "pin k-" + ev.kind + (lp ? "" : " off") + (sel === ev ? " sel" : ""), style: { left: ev.x * ts + "px", top: ev.y * ts + "px", width: ts + "px", height: ts + "px", "--th": ev.kind === "door" ? "#7C8C22" : ev.kind === "gab" ? "#3D6FA8" : ev.kind === "story" ? SW.epColor(ev.episode) : "#6E7590" },
+      const pin = h("div", { class: "pin k-" + ev.kind + (lp ? "" : " off") + (sel === ev ? " sel" : ""), style: { left: ev.x * ts + "px", top: ev.y * ts + "px", width: ts + "px", height: ts + "px", "--th": ev.kind === "door" ? "#7C8C22" : ev.kind === "gab" ? "#3D6FA8" : ev.kind === "story" ? SW.epColor(ev.episode) : ev.kind === "fight" ? "#8C2F39" : "#6E7590" },
         onclick: e => { e.stopPropagation(); if (placing) return placeAt(placing, { x: ev.x, y: ev.y }); if (marking) return addMarker({ x: ev.x, y: ev.y }); sel = ev; selPage = 0; paintPins(); paintCard(); SW.go({ mapId: map.id, eventId: ev.id, quiet: true, stay: true }); },
         ondblclick: () => { if (door) V.focus({ mapId: door.id }); },
         onmouseenter: e => showHover(ev, lp, pin), onmouseleave: () => hover.classList.add("hidden") },
@@ -190,8 +190,17 @@
             ...evs.filter(e => e.kind !== "prop").sort((a, b) => (a.kind === "story" ? 0 : 1) - (b.kind === "story" ? 0 : 1) || a.name.localeCompare(b.name)).map(e => {
               const lp = liveOf(e), pg = e.pages[(lp || 1) - 1];
               return h("div", { class: "nrow", onclick: () => { sel = e; selPage = 0; paintPins(); paintCard(); centerOn(e); } }, SW.render.sprite(e, pg, 32), h("b", null, e.name), h("span", { class: "muted" }, e.kind), h("span", { class: "w" }, lp ? (pg.firstLine || "").slice(0, 40) : "asleep"));
-            }), ...mapStory(map), ...mapDoors(map)) : null));
+            }), ...mapStory(map), ...mapDoors(map), ...mapFights(map)) : null));
       return;
+    }
+    function mapFights(m) {
+      if (!SW.views.battles) return [];
+      const raw = SW.edit.get("Map", m.id) || {}, list = raw.encounterList || [], T = SW.edit.list("Troops"), touch = m.events.filter(e => e.kind === "fight").length;
+      const evb = m.events.filter(e => e.kind !== "fight" && e.pages.some(pg => pg.acc.battles.length)).length;
+      return [h("h3", { class: "sideh" }, "Fights here"),
+        h("div", { class: "mrow", style: { cursor: "pointer" }, onclick: () => SW.views.battles.openMap(m.id) },
+          h("span", { class: "w" }, list.length ? list.map(e => (T[e.troopId] || {}).name || "troop " + e.troopId).join(", ") + " · about every " + (raw.encounterStep || 30) + " steps" : "No random fights"),
+          h("span", { class: "muted" }, (touch ? touch + " visible" : "") + (touch && evb ? " · " : "") + (evb ? evb + " in events" : "")), h("button", { class: "btn small" }, "Tune in Battles"))];
     }
     function mapStory(m) {
       const rows = [];
@@ -238,6 +247,7 @@
           nextAt.length ? h("div", { class: "row" }, h("span", { class: "lab" }, "Then"), ...nextAt.slice(0, 8).map(n => h("button", { class: "chip", onclick: () => SW.go({ mapId: n.mapId, eventId: n.eventId, page: n.page }) }, n.eventName + " · " + n.mapName))) : null,
           setsSw.length ? h("div", { class: "row" }, h("span", { class: "lab" }, "Turns on"), ...setsSw.map(swChip)) : null,
           readsSw.length ? h("div", { class: "row" }, h("span", { class: "lab" }, "Checks"), ...readsSw.map(swChip)) : null,
+          page.acc.battles.length && SW.views.battles ? h("div", { class: "row" }, h("span", { class: "lab" }, "Fights"), ...page.acc.battles.map(b => b.troopId > 0 ? h("button", { class: "chip", onclick: () => SW.views.battles.openTroop(b.troopId) }, "⚔ " + ((SW.edit.list("Troops")[b.troopId] || {}).name || "troop " + b.troopId)) : h("span", { class: "chip" }, b.troopId === -1 ? "⚔ from random fights" : "⚔ troop from a variable"))) : null,
           exits.length ? h("div", { class: "row" }, h("span", { class: "lab" }, "Goes to"), ...exits.map(m => h("button", { class: "chip", onclick: () => V.focus({ mapId: m.id }) }, "➜ " + m.name))) : null,
           ev.note ? h("div", { class: "row" }, h("span", { class: "lab" }, "MV note"), h("span", { class: "muted" }, ev.note)) : null),
         h("div", { class: "mynote" }, h("label", null, "My note on this event"),
