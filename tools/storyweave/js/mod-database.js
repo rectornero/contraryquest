@@ -94,7 +94,7 @@
       group("Extra effects", effects(x, f)));
     if (kind === "classes") body.push(classCurves(x, f), learnings(x, f), group("EXP to level up", field("Base", "expParams.0", "num"), field("Extra", "expParams.1", "num"), field("Speed-up A", "expParams.2", "num"), field("Speed-up B", "expParams.3", "num"),
       h("div", { class: "tk-f wide muted" }, "Lv 10 needs " + M.expForLevel(x, 10) + " EXP · Lv 30 " + M.expForLevel(x, 30) + " · Lv 50 " + M.expForLevel(x, 50) + " · Lv 99 " + M.expForLevel(x, 99))));
-    if (kind === "enemies") body.push(group("Stats", statEditor(x, true), field("EXP", "exp", "num"), field("Gold", "gold", "num")), drops(x, f), actions(x, f), duel(x, f), traits(x, f));
+    if (kind === "enemies") body.push(group("Stats", statEditor(x, true), field("EXP", "exp", "num"), field("Gold", "gold", "num")), drops(x, f), actions(x, f), duel(x, f), onMap(x), traits(x, f));
     if (kind === "states") body.push(group("About", field("When it starts (party)", "message1", "text"), field("When it starts (foes)", "message2", "text"), field("Each turn", "message3", "text"), field("When it ends", "message4", "text"),
       field("Stops them", "restriction", "select", ["Nothing", "Attacks foes on its own", "Attacks anyone", "Attacks friends", "Can't move"]), field("Ends by itself", "autoRemovalTiming", "select", ["Never", "After their action", "At the end of the turn"]),
       field("Fewest turns", "minTurns", "num"), field("Most turns", "maxTurns", "num"), field("Ends after battle", "removeAtBattleEnd", "bool"), field("Priority", "priority", "num")), traits(x, f));
@@ -198,6 +198,17 @@
         h("button", { class: "tk-x", onclick: () => { const n = list.slice(); n.splice(i, 1); set(n); } }, "×")))),
       h("button", { class: "btn small", onclick: () => set(list.concat([{ skillId: 1, rating: 5, conditionType: 0, conditionParam1: 0, conditionParam2: 0 }])) }, "+ Add a move"));
   }
+  // On-map habits come from the battles module (CQ_MapBattle); shown here, edited there.
+  function onMap(x) {
+    const B = SW.battle; if (!B || !B.mbSpec) return null;
+    const cfg = SW.edit.get("CQ_MapBattle", 0) || {}, sp = B.mbSpec(cfg, x.id);
+    const maps = S.project.maps.filter(m => B.foesOn(((SW.edit.get("Map", m.id) || m.raw || {}).events) || m.events).some(f => f.enemy === x.id));
+    const tags = [sp.boss && "boss", sp.magic && "magic", sp.shot && "shoots"].filter(Boolean).join(", ");
+    return h("div", { class: "panel tk-group" }, h("h3", null, "On the map"),
+      h("p", { class: "tk-note" }, "Moves " + sp.move + " · reach " + sp.range + " · size " + sp.size + (tags ? " · " + tags : "") + ". Change these in Battles."),
+      maps.length ? h("div", { class: "tk-chips" }, ...maps.map(m => h("button", { class: "btn small", onclick: () => SW.views.battles.openFoes(m.id) }, (m.name || "Map " + m.id) + " →")))
+        : h("p", { class: "tk-note" }, "Not standing on any map yet."));
+  }
   function duel(x, f) {
     const actors = (f.Actors || []).filter(Boolean); if (!actors.length) return null;
     const a = actors.find(a => a.id === duelActor) || actors[0], r = M.duel(f, a, duelLevel, x);
@@ -227,16 +238,18 @@
   /* ---------- right: where it's used, gentle notes ---------- */
   function paintRight() {
     const { used, notes } = files(), uk = kind === "actors" ? null : (kind === "classes" ? "classes" : kind) + ":" + sel;
-    const list = uk ? (used[uk] || []) : [];
-    const troopUse = kind === "enemies" ? (used["enemies:" + sel] || []).flatMap(w => used["troops:" + w.troopId] || []) : [];
+    // Same line twice (three rats in one fight) shows once with a count.
+    const once = ws => { const seen = new Map(); ws.forEach(w => { const t = M.usedText(w), o = seen.get(t); o ? o.n++ : seen.set(t, { w, n: 1 }); }); return [...seen.entries()].map(([t, o]) => Object.assign({}, o.w, { _t: t + (o.n > 1 ? " ×" + o.n : "") })); };
+    const list = once(uk ? (used[uk] || []) : []);
+    const troopUse = kind === "enemies" ? once([...new Set((used["enemies:" + sel] || []).map(w => w.troopId))].flatMap(t => used["troops:" + t] || [])) : [];
     const go = w => { if (w.how === "roams" && SW.views.battles && SW.views.battles.openMap) SW.views.battles.openMap(w.mapId); else if (w.mapId && w.eventId) SW.go({ mapId: w.mapId, eventId: w.eventId, page: w.page }); else if (w.mapId) SW.go({ mapId: w.mapId });
       else if (w.enemyId) SW.views.database.open("enemies", w.enemyId); else if (w.classId) SW.views.database.open("classes", w.classId); else if (w.actorId) SW.views.database.open("actors", w.actorId);
       else if (w.troopId && SW.views.battles && SW.views.battles.openTroop) SW.views.battles.openTroop(w.troopId); };
     const mine = notes.map(n => ({ n, items: n.items.filter(i => i.kind === kind) })).filter(x => x.items.length);
     right.replaceChildren(...[
-      h("div", { class: "panel tk-group" }, h("h3", null, "Where it's used"), list.length ? h("div", { class: "tk-uses" }, ...list.map(w => h("div", { class: "nrow", onclick: () => go(w) }, h("span", null, M.usedText(w)))))
+      h("div", { class: "panel tk-group" }, h("h3", null, "Where it's used"), list.length ? h("div", { class: "tk-uses" }, ...list.map(w => h("div", { class: "nrow", onclick: () => go(w) }, h("span", null, w._t))))
         : h("p", { class: "muted" }, kind === "actors" ? "Party members show up in events and the party settings." : "Nowhere yet."),
-        troopUse.length ? h("div", null, h("h4", null, "Where those fights happen"), ...troopUse.map(w => h("div", { class: "nrow", onclick: () => go(w) }, h("span", null, M.usedText(w))))) : null),
+        troopUse.length ? h("div", null, h("h4", null, "Where those fights happen"), ...troopUse.map(w => h("div", { class: "nrow", onclick: () => go(w) }, h("span", null, w._t)))) : null),
       mine.length ? h("div", { class: "panel tk-group" }, h("h3", null, "Gentle notes"), ...mine.map(x => h("div", { class: "tk-note" }, h("b", null, x.n.title + " (" + x.items.length + ")"), h("p", { class: "muted" }, x.n.why),
         ...x.items.slice(0, 30).map(i => h("div", { class: "nrow" + (i.id === sel ? " on" : ""), onclick: () => { sel = i.id; sheet = false; paint(); } }, h("span", null, i.label), i.detail ? h("span", { class: "w" }, i.detail) : null))))) : null,
       h("p", { class: "muted tk-foot" }, "Changes wait in “N changes” at the top until you press Write to the game; the old files are backed up to your story folder first.")].filter(Boolean));
