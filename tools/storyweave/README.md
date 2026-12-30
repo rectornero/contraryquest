@@ -30,7 +30,20 @@ choose (default plan: `Desktop\Claude\ContraryQuest\story`).
   scenes (Episodes 5–8). Sources in `samples/`; rebuild with `python3 tools/build_samples.py samples/updates
   samples/drafts-2026-12-21`. New proposals: `.txt` files in `proposals/` inside the story folder.
 - **Notes**: gentle notes on loose threads (flags turned on but never checked, checked but never set, steps nobody
-  reaches, steps nothing waits for, doors to missing maps, story events that never wake, choices nobody remembers).
+  reaches, steps nothing waits for, doors to missing maps, story events that never wake, choices nobody remembers,
+  story steps without a hint).
+- **Scenes** (`E`, Nero's picks SW-1 to SW-7): write a scene with buttons, no code. Blocks: a line (who, any mood
+  word, the words), narration, a choice (each option opens its own branch, drawn in its own colour) and actions (story
+  step, flag, give/take item, go to map, hint, note, end). Drag ⋮⋮ or use ↑ ↓ to reorder. The face follows the mood:
+  a word named for a face uses it, a word with the same feeling finds it, else the usual face; tap the face to name
+  it. The preview plays the scene like the game: the map around the scene's spot, the message window with the face
+  and name box, the choice window. ▶ plays from any block or branch. Scenes autosave in this browser; "Save to my
+  story folder" writes `scenes/<id>.qs`.
+- **Cast** (`C`): everyone with a face, their face sheets, the mood words for each face, the usual face, lines on
+  the maps and in scenes. "Save cast.json" keeps the moods in the story folder.
+- **Map, story layers**: the scene tray (drag a scene onto a spot; on an event it takes the event's name), ✎ scene
+  pins, and markers for hidden skips, glitch spots and hints (+ Marker, then click the map). Saved in this browser.
+- **Write my version**: ✎ on any proposal option opens that branch as a new scene in the editor.
 - **Find** (`Ctrl K` or `/`): maps, events, lines, choices, flags, proposal lines, or a step number.
 
 "Awake" is a best guess: a flag counts as on (and an item as held) once the page that sets it has run, judged by the

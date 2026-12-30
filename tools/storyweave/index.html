@@ -29,6 +29,8 @@
     <button class="ri i2" data-icon="weave" data-view="weave" title="Weave (W)"><i></i>Weave</button>
     <button class="ri i3" data-icon="story" data-view="story" title="Story in order (S)"><i></i>Story</button>
     <button class="ri i4" data-icon="proposals" data-view="props" title="Proposals (P)"><i></i>Proposals</button>
+    <button class="ri i8" data-icon="scenes" data-view="scenes" title="Scenes (E)"><i></i>Scenes</button>
+    <button class="ri i7" data-icon="cast" data-view="cast" title="Cast (C)"><i></i>Cast</button>
     <button class="ri i5" data-icon="notes" data-view="notes" title="Notes (N)"><i></i>Notes<span class="count hidden"></span></button>
     <div class="rail-gap"></div>
     <button class="ri i6 open" data-icon="open" title="Open a project"><i></i>Open</button>
@@ -40,6 +42,8 @@
     <section class="view" id="v-story"></section>
     <section class="view" id="v-props"></section>
     <section class="view" id="v-notes"></section>
+    <section class="view" id="v-scenes"></section>
+    <section class="view" id="v-cast"></section>
   </main>
 </div>
 
@@ -65,7 +69,7 @@
   <h2>Shortcuts</h2>
   <table>
     <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd></td><td>Find anything: maps, events, lines, flags, proposals, a step number</td></tr>
-    <tr><td><kbd>M</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>N</kbd></td><td>Map, Weave, Story in order, Proposals, Notes</td></tr>
+    <tr><td><kbd>M</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>E</kbd> <kbd>C</kbd> <kbd>N</kbd></td><td>Map, Weave, Story in order, Proposals, Scenes, Cast, Notes</td></tr>
     <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous / next story step</td></tr>
     <tr><td><kbd>Tab</kbd> <kbd>Shift</kbd> <kbd>Tab</kbd></td><td>Next / previous event on the map</td></tr>
     <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Previous / next map</td></tr>
@@ -85,12 +89,16 @@
 <script src="js/sw-rolewrite.js"></script>
 <script src="js/sw-samples.js"></script>
 <script src="js/sw-demo.js"></script>
+<script src="js/sw-scene.js"></script>
 <script src="js/sw-app.js"></script>
+<script src="js/sw-cast.js"></script>
 <script src="js/sw-render.js"></script>
 <script src="js/sw-view-map.js"></script>
 <script src="js/sw-view-weave.js"></script>
 <script src="js/sw-view-story.js"></script>
 <script src="js/sw-view-props.js"></script>
 <script src="js/sw-view-notes.js"></script>
+<script src="js/sw-view-scenes.js"></script>
+<script src="js/sw-view-cast.js"></script>
 </body>
 </html>

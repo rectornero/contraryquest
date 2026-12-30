@@ -16,7 +16,9 @@
     return box;
   }
   /* face for a speaker name (proposals): the actor with that name, if any */
-  function faceFor(who, size) {
+  function faceFor(who, size, mood) {
+    const f = SW.cast && who ? SW.cast.face(who, mood) : null;
+    if (f && f.sheet) { const box = face(f.sheet, f.index, who, size); if (mood) box.title = who + " (" + mood + ")" + (f.how === "named" ? "" : f.how === "close" ? " · like " + f.via : " · usual face"); return box; }
     const p = SW.state.project, a = p && who ? p.actorByName[String(who).toLowerCase()] : null;
     return a && a.faceName ? face(a.faceName, a.faceIndex, who, size) : face("", 0, who, size);
   }

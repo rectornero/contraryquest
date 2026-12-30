@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const dir = new URL("../js/", import.meta.url);
 const ctx = { console }; ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
-for (const f of ["sw-mv.js", "sw-tiles.js", "sw-check.js", "sw-rolewrite.js", "sw-samples.js", "sw-demo.js"]) vm.runInContext(readFileSync(new URL(f, dir), "utf8"), ctx, { filename: f });
+for (const f of ["sw-mv.js", "sw-tiles.js", "sw-check.js", "sw-rolewrite.js", "sw-samples.js", "sw-demo.js", "sw-scene.js"]) vm.runInContext(readFileSync(new URL(f, dir), "utf8"), ctx, { filename: f });
 const SW = ctx.SW;
 const plain = x => JSON.parse(JSON.stringify(x));
 const files = SW.demo.files(), db = SW.mv.makeDb(files);
@@ -112,4 +112,59 @@ test("the story exports as text, one file per episode, in step order", () => {
   assert.match(pro.text, /^# Prologue · the story in the game today/);
   const steps = [...pro.text.matchAll(/^## Step (\d+)/gm)].map(m => +m[1]);
   assert.deepEqual(steps, steps.slice().sort((a, b) => a - b)); assert.ok(/\*\*Agata\*\*: /.test(pro.text), "has Agata's lines");
+});
+const SCENE = `@scene bread-morning
+@title The bread morning
+@step 1000
+@map 2 10 7
+Agata (stern): Up. The bread won't fetch itself.
+-- Morning in Fourleaves.
+? I'll go.
+  Agata: Take the long way.
+  ! step 1000
+? Five more minutes.
+  Nero (sleepy): A flawless plan.
+  ! switch snoozed on
+?end
+? Stay
+  -- Nothing.
+? Leave
+! hint Ask Lena about the bread.
+`;
+test("scenes: text and blocks round-trip, two choices in a row stay apart", () => {
+  const sc = SW.scene.parse(SCENE);
+  assert.equal(sc.meta.title, "The bread morning"); assert.equal(sc.meta.step, "1000");
+  assert.deepEqual(plain(sc.blocks.map(b => b.t)), ["line", "narr", "choice", "choice", "act"]);
+  assert.equal(sc.blocks[0].mood, "stern"); assert.equal(sc.blocks[2].options.length, 2); assert.equal(sc.blocks[3].options.length, 2);
+  assert.equal(sc.blocks[2].options[1].blocks[1].kind, "switch");
+  const again = SW.scene.parse(SW.scene.serialize(sc));
+  const shape = s => { const o = []; SW.scene.walk(s.blocks, (b, d) => o.push(d + b.t + (b.text || b.arg || b.who || ""))); return o.join("|"); };
+  assert.equal(shape(again), shape(sc));
+});
+test("scenes: the player walks lines, waits at choices, and follows the pick", () => {
+  const sc = SW.scene.parse(SCENE), pl = SW.scene.player(sc);
+  assert.equal(pl.next().t, "line"); assert.equal(pl.next().t, "narr");
+  const ch = pl.next(); assert.equal(ch.t, "choice"); pl.pick(ch, 1);
+  assert.equal(pl.next().who, "Nero"); assert.equal(pl.next().kind, "switch");
+  assert.equal(pl.next().t, "choice");
+  const pl2 = SW.scene.player(sc); assert.ok(pl2.from(sc.blocks[2].options[0].blocks[0].id)); assert.equal(pl2.next().text, "Take the long way.");
+});
+test("moods: a named face wins, a word of the same feeling is close, else the usual face", () => {
+  const agata = { sheet: "Faces1", index: 0, moods: { stern: 3, happy: 1, "puzzled": "Faces2:4" } };
+  assert.deepEqual(plain(SW.scene.guessFace(agata, "stern")), { sheet: "Faces1", index: 3, how: "named" });
+  const g = SW.scene.guessFace(agata, "cheerful"); assert.equal(g.index, 1); assert.equal(g.how, "close");
+  assert.equal(SW.scene.guessFace(agata, "puzzled").sheet, "Faces2");
+  assert.equal(SW.scene.guessFace(agata, "hungry").how, "usual"); assert.equal(SW.scene.guessFace(agata, "hungry").index, 0);
+});
+test("hints: steps with a hint come from scenes and map markers", () => {
+  const s = SW.scene.hintedSteps([SW.scene.parse(SCENE)], [{ kind: "hint", step: 1300 }, { kind: "skip", step: 1600 }]);
+  assert.deepEqual([...s].sort(), [1000, 1300]);
+});
+test("a proposal moment becomes the start of a scene, with the chosen branch opened", () => {
+  const st = SW.rw.parse(SW.samples[0].text); st.file = SW.samples[0].file; const code = st.start, n = st.nodes[code];
+  const r = SW.rw.run(st, code, { vars: {}, mood: {}, used: {} }); const o = n.options[1];
+  const sc = SW.scene.fromProposal(st, code, o, r.lines);
+  assert.ok(sc.blocks.length > r.lines.length, "has the next moment's lines too");
+  assert.ok(sc.blocks.some(b => b.t === "act" && b.kind === "note" && b.arg.includes(o.text)));
+  assert.match(sc.meta.from, /u0-prologue/);
 });

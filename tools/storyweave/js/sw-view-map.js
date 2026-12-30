@@ -4,8 +4,8 @@
 (function () {
   const SW = window.SW, { $, $$, h } = SW.dom, S = SW.state;
   const V = SW.views.map = {};
-  let map = null, sel = null, selPage = 0, cam = { z: 1, x: 0, y: 0 }, ts = 48, filt = SW.store.get("mapfilter", { story: true, gab: true, door: true, other: true, labels: false, regions: false, live: false });
-  let root, list, stage, world, base, spr, card, hover, coord, title;
+  let map = null, sel = null, selPage = 0, cam = { z: 1, x: 0, y: 0 }, ts = 48, filt = SW.store.get("mapfilter", { story: true, gab: true, door: true, other: true, labels: false, regions: false, live: false, scenes: true });
+  let root, list, stage, world, base, spr, card, hover, coord, title, tray, banner, placing = null, marking = null;
 
   V.init = function () {
     root = $("#v-map");
@@ -15,28 +15,35 @@
         h("div", { class: "tools" },
           h("div", { class: "grp" }, ...[["story", "Story", "madder"], ["gab", "Talk", "woad"], ["door", "Doors", "weld"], ["other", "Other", "none"]].map(([k, l, c]) => h("button", { "data-f": k, onclick: () => toggle(k) }, h("span", { class: "dot c-" + c }), l))),
           h("div", { class: "grp" }, h("button", { "data-f": "live", onclick: () => toggle("live"), title: "Hide events asleep at this step" }, "Only awake"), h("button", { "data-f": "labels", onclick: () => toggle("labels") }, "Names"), h("button", { "data-f": "regions", onclick: () => toggle("regions") }, "Regions")),
+          h("div", { class: "grp layersgrp" }, h("button", { "data-f": "scenes", onclick: () => toggle("scenes"), title: "Your scenes placed on this map" }, "✎ Scenes"),
+            ...Object.keys(SW.layers.KINDS).map(k => h("button", { "data-l": k, onclick: () => SW.layers.toggle(k), title: "Show " + SW.layers.KINDS[k].label.toLowerCase() + "s" }, h("span", { class: "lk", style: { background: SW.layers.KINDS[k].color } }, SW.layers.KINDS[k].icon), SW.layers.KINDS[k].label.replace(" spot", "")))),
+          h("div", { class: "grp" }, h("button", { class: "markbtn", onclick: () => setMarking(marking ? null : "hint"), title: "Click the map to add a skip, glitch spot or hint" }, "+ Marker")),
           h("div", { class: "grp" }, h("button", { onclick: () => zoomBy(1 / 1.25), title: "Zoom out (−)" }, "−"), h("button", { onclick: fit, title: "Fit (F)" }, "Fit"), h("button", { onclick: () => zoomBy(1.25), title: "Zoom in (+)" }, "+"))),
         world = h("div", { class: "world" }, base = h("canvas"), spr = h("canvas", { style: { position: "absolute", left: 0, top: 0, boxShadow: "none", pointerEvents: "none" } })),
-        title = h("div", { class: "maptitle panel" }), coord = h("div", { class: "coord hidden" }), hover = h("div", { class: "hovercard panel hidden" })),
+        title = h("div", { class: "maptitle panel" }), banner = h("div", { class: "placebanner hidden" }), tray = h("div", { class: "scenetray hidden" }), coord = h("div", { class: "coord hidden" }), hover = h("div", { class: "hovercard panel hidden" })),
       card = h("aside", { class: "card" }));
     paintCard();
     let drag = null;
-    stage.addEventListener("pointerdown", e => { if (e.target.closest(".pin,.tools,.maptitle")) return; drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; stage.setPointerCapture(e.pointerId); stage.classList.add("drag"); });
+    stage.addEventListener("pointerdown", e => { if (e.target.closest(".pin,.tools,.maptitle,.scenetray,.mkpop,.placebanner")) return; drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; stage.setPointerCapture(e.pointerId); stage.classList.add("drag"); });
     stage.addEventListener("pointermove", e => {
       if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; cam.x = drag.cx + dx; cam.y = drag.cy + dy; apply(); }
       if (map) { const r = stage.getBoundingClientRect(), mx = Math.floor((e.clientX - r.left - cam.x) / cam.z / ts), my = Math.floor((e.clientY - r.top - cam.y) / cam.z / ts);
         coord.classList.toggle("hidden", !(mx >= 0 && my >= 0 && mx < map.width && my < map.height)); coord.textContent = "x " + mx + " · y " + my; } });
-    stage.addEventListener("pointerup", () => { if (drag && !drag.moved && sel) { /* click on empty map keeps the card */ } drag = null; stage.classList.remove("drag"); });
+    stage.addEventListener("pointerup", e => { if (drag && !drag.moved && (placing || marking) && !e.target.closest(".tools,.maptitle,.scenetray,.mkpop")) { const t = tileAt(e); if (t) { if (placing) placeAt(placing, t); else addMarker(t); } } drag = null; stage.classList.remove("drag"); });
+    stage.addEventListener("dragover", e => { if (e.dataTransfer.types.includes("text/x-scene")) { e.preventDefault(); const t = tileAt(e); coord.classList.toggle("hidden", !t); if (t) coord.textContent = "drop at x " + t.x + " · y " + t.y + (eventAt(t) ? " · " + eventAt(t).name : ""); } });
+    stage.addEventListener("drop", e => { const slug = e.dataTransfer.getData("text/x-scene"); if (!slug) return; e.preventDefault(); const t = tileAt(e); if (t) placeAt(slug, t); });
     stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * .0015)); }, { passive: false });
     window.addEventListener("resize", () => { if (map && S.view === "map") apply(); });
     SW.on((what, d) => {
       if (what === "project") { map = null; sel = null; paintList(); }
       if (what === "step" && map) { paintPins(); paintSprites(); if (sel) { selPage = 0; paintCard(); } }
+      if (what === "escape" && S.view === "map" && (placing || marking)) { setPlacing(null); setMarking(null); $$(".mkpop").forEach(x => x.remove()); return; }
       if (what === "escape" && S.view === "map" && sel) { sel = null; paintPins(); paintCard(); }
       if (what === "key" && S.view === "map") { const k = d.key; if (k === "f" || k === "F") fit(); else if (k === "+" || k === "=") zoomBy(1.25); else if (k === "-") zoomBy(1 / 1.25);
         else if (k === "ArrowDown" || k === "ArrowUp") { moveMap(k === "ArrowDown" ? 1 : -1); d.preventDefault(); }
         else if (k === "Tab") { cycleEvent(d.shiftKey ? -1 : 1); d.preventDefault(); } }
       if (what === "notes" && sel) paintPins();
+      if ((what === "scenes" || what === "layers") && map) { paintPins(); paintTray(); paintFilters(); }
     });
     paintFilters();
   };
@@ -93,12 +100,13 @@
       const door = page && page.acc.exits[0] ? p.byId[page.acc.exits[0]] : null;
       const label = ev.name + (door ? " → " + door.name : "") + (notes[map.id + ":" + ev.id] ? " ✎" : "");
       const pin = h("div", { class: "pin k-" + ev.kind + (lp ? "" : " off") + (sel === ev ? " sel" : ""), style: { left: ev.x * ts + "px", top: ev.y * ts + "px", width: ts + "px", height: ts + "px", "--th": ev.kind === "door" ? "#7C8C22" : ev.kind === "gab" ? "#3D6FA8" : ev.kind === "story" ? SW.epColor(ev.episode) : "#6E7590" },
-        onclick: e => { e.stopPropagation(); sel = ev; selPage = 0; paintPins(); paintCard(); SW.go({ mapId: map.id, eventId: ev.id, quiet: true, stay: true }); },
+        onclick: e => { e.stopPropagation(); if (placing) return placeAt(placing, { x: ev.x, y: ev.y }); if (marking) return addMarker({ x: ev.x, y: ev.y }); sel = ev; selPage = 0; paintPins(); paintCard(); SW.go({ mapId: map.id, eventId: ev.id, quiet: true, stay: true }); },
         ondblclick: () => { if (door) V.focus({ mapId: door.id }); },
         onmouseenter: e => showHover(ev, lp, pin), onmouseleave: () => hover.classList.add("hidden") },
         h("div", { class: "ring" }), h("div", { class: "tag" }, label), isNew ? h("div", { class: "live", title: "Changes at this step" }) : null);
       world.appendChild(pin);
     });
+    paintStoryPins(); paintTray();
     stage.classList.toggle("labels", !!filt.labels); apply();
   }
   function paintSprites() {
@@ -126,7 +134,50 @@
   function zoomBy(f) { const r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, f); }
   function centerOn(ev, soft) { const r = stage.getBoundingClientRect(); if (cam.z < .6 && !soft) cam.z = .9; cam.x = r.width / 2 - (ev.x + .5) * ts * cam.z; cam.y = r.height / 2 - (ev.y + .5) * ts * cam.z; apply(); }
   function toggle(k) { filt[k] = !filt[k]; SW.store.set("mapfilter", filt); paintFilters(); if (k === "regions") drawBase(); paintPins(); }
-  function paintFilters() { $$(".tools [data-f]", root).forEach(b => b.classList.toggle("on", !!filt[b.dataset.f])); }
+  function paintFilters() { $$(".tools [data-f]", root).forEach(b => b.classList.toggle("on", !!filt[b.dataset.f])); const sh = SW.layers.shown(); $$(".tools [data-l]", root).forEach(b => b.classList.toggle("on", !!sh[b.dataset.l]));
+    const mb = $(".markbtn", root); if (mb) mb.classList.toggle("on", !!marking); }
+  /* ---------- scenes and markers on the map ---------- */
+  function tileAt(e) { if (!map) return null; const r = stage.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - cam.x) / cam.z / ts), y = Math.floor((e.clientY - r.top - cam.y) / cam.z / ts);
+    return x >= 0 && y >= 0 && x < map.width && y < map.height ? { x, y } : null; }
+  function eventAt(t) { return map.events.find(ev => ev.x === t.x && ev.y === t.y) || null; }
+  function placeAt(slug, t) { const ev = eventAt(t); SW.scenes.place(slug, map.id, t.x, t.y, ev ? ev.name : ""); const sc = SW.scenes.get(slug);
+    SW.toast("“" + (sc ? sc.meta.title : slug) + "” placed at x " + t.x + " y " + t.y + (ev ? ", on " + ev.name : "")); setPlacing(null); }
+  function setPlacing(slug) { placing = slug; marking = null; const sc = slug ? SW.scenes.get(slug) : null;
+    banner.classList.toggle("hidden", !slug); stage.classList.toggle("picking", !!slug);
+    if (slug) banner.replaceChildren(h("span", null, "Click a spot on the map for “" + (sc ? sc.meta.title : slug) + "”. On an event, the scene takes its name."), h("button", { class: "btn small", onclick: () => setPlacing(null) }, "Cancel")); paintFilters(); }
+  function setMarking(kind) { marking = kind; placing = null; stage.classList.toggle("picking", !!kind); banner.classList.toggle("hidden", !kind);
+    if (kind) banner.replaceChildren(h("span", null, "Click the map to add a marker. Then pick if it is a hidden skip, a glitch spot or a hint."), h("button", { class: "btn small", onclick: () => setMarking(null) }, "Done")); paintFilters(); }
+  V.place = function (slug) { SW.setView("map"); const sc = SW.scenes.get(slug); const at = sc && sc.meta.map ? String(sc.meta.map).split(/\s+/).map(Number) : null;
+    if (at && S.project.byId[at[0]] && (!map || map.id !== at[0])) V.focus({ mapId: at[0] }); setPlacing(slug); paintTray(); };
+  function addMarker(t) { const m = { kind: marking || "hint", mapId: map.id, x: t.x, y: t.y, step: S.step || 0, text: "" }; SW.layers.put(m); const all = SW.layers.on(map.id); editMarker(all[all.length - 1]); }
+  function editMarker(m) {
+    $$(".mkpop").forEach(x => x.remove()); if (!m) return;
+    const K = SW.layers.KINDS, pop = h("div", { class: "mkpop panel", style: { left: (m.x + 1) * ts + "px", top: m.y * ts + "px" } },
+      h("div", { class: "fphead" }, h("b", null, "Marker at x " + m.x + " y " + m.y), h("button", { class: "x", onclick: () => pop.remove() }, "×")),
+      h("div", { class: "mkkinds" }, ...Object.keys(K).map(k => h("button", { class: "btn small" + (m.kind === k ? " solid" : ""), onclick: () => { m.kind = k; SW.layers.put(m); editMarker(m); } }, K[k].icon + " " + K[k].label))),
+      h("label", { class: "muted" }, "For story step ", h("input", { class: "field", type: "number", value: m.step, style: { width: "90px" }, onchange: e => { m.step = +e.target.value || 0; SW.layers.put(m); } })),
+      h("textarea", { class: "field", rows: 3, placeholder: m.kind === "skip" ? "What it skips and how the player finds it" : m.kind === "glitch" ? "What breaks here, and the lore reason" : "What the hint says", oninput: e => { m.text = e.target.value; clearTimeout(m._t); m._t = setTimeout(() => SW.layers.put(m), 300); } }, m.text || ""),
+      h("div", { style: { display: "flex", justifyContent: "space-between" } }, h("button", { class: "btn small ghost", onclick: () => { SW.layers.remove(m.id); pop.remove(); } }, "Remove"), h("button", { class: "btn small solid", onclick: () => { SW.layers.put(m); pop.remove(); } }, "Done")));
+    pop.addEventListener("pointerdown", e => e.stopPropagation()); pop.addEventListener("wheel", e => e.stopPropagation());
+    world.appendChild(pop);
+  }
+  function paintTray() {
+    if (!S.project) return; const all = SW.scenes.all(); tray.classList.toggle("hidden", !all.length || !filt.scenes);
+    tray.replaceChildren(h("b", null, "Scenes · drag one onto a spot"), ...all.map(sc => {
+      const on = sc.meta.map ? +String(sc.meta.map).split(/\s+/)[0] : 0, here = map && on === map.id;
+      return h("div", { class: "trayitem" + (here ? " here" : "") + (placing === sc.meta.scene ? " on" : ""), draggable: "true", title: on ? "Placed on " + ((S.project.byId[on] || {}).name || "map " + on) : "Not placed yet",
+        ondragstart: e => { e.dataTransfer.setData("text/x-scene", sc.meta.scene); e.dataTransfer.effectAllowed = "move"; }, onclick: () => setPlacing(placing === sc.meta.scene ? null : sc.meta.scene) },
+        h("span", null, on ? (here ? "📍" : "↗") : "○"), sc.meta.title); }));
+  }
+  function paintStoryPins() {
+    if (filt.scenes) SW.scenes.on(map.id).forEach(sc => { const [, x, y] = String(sc.meta.map).split(/\s+/).map(Number);
+      world.appendChild(h("div", { class: "pin scenepin", title: sc.meta.title + (sc.meta.step ? " · step " + sc.meta.step : ""), style: { left: x * ts + "px", top: y * ts + "px", width: ts + "px", height: ts + "px" },
+        onclick: e => { e.stopPropagation(); SW.views.scenes.open(sc.meta.scene); } }, h("div", { class: "sring" }, "✎"), h("div", { class: "tag" }, sc.meta.title))); });
+    const sh = SW.layers.shown(), K = SW.layers.KINDS;
+    SW.layers.on(map.id).forEach(m => { if (!sh[m.kind]) return; const k = K[m.kind] || K.hint;
+      world.appendChild(h("div", { class: "pin markpin", title: k.label + (m.step ? " · step " + m.step : "") + (m.text ? ": " + m.text : ""), style: { left: m.x * ts + "px", top: m.y * ts + "px", width: ts + "px", height: ts + "px", "--mk": k.color },
+        onclick: e => { e.stopPropagation(); editMarker(m); } }, h("div", { class: "mring" }, k.icon), h("div", { class: "tag" }, k.label + (m.text ? ": " + m.text.slice(0, 40) : "")))); });
+  }
 
   /* ---------- event card ---------- */
   function paintCard() {

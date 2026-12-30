@@ -56,7 +56,14 @@
         return h("div", { class: "pcard" + (run && run.code === c ? " on" : ""), onclick: () => { run.code = c; run.seen.add(c); paintMap(); paintPlayer(); } },
           h("div", { class: "pct" }, h("span", { class: "chip" }, c), h("b", null, n.title)),
           n.note ? h("p", { class: "today" }, /^TODAY:/i.test(n.note) ? h("b", null, "Today: ") : null, n.note.replace(/^TODAY:\s*/i, "").slice(0, 170)) : null,
-          ...n.options.map(o => h("div", { class: "pco" + (picked && picked.text === o.text ? " picked" : "") }, offDots(o.off || 0), h("span", null, o.text.length > 96 ? o.text.slice(0, 95) + "…" : o.text)))); })));
+          ...n.options.map(o => h("div", { class: "pco" + (picked && picked.text === o.text ? " picked" : "") }, offDots(o.off || 0), h("span", null, o.text.length > 96 ? o.text.slice(0, 95) + "…" : o.text),
+            h("button", { class: "mine", title: "Write my version: open this branch as a scene", onclick: e => { e.stopPropagation(); writeMine(pr, c, o); } }, "✎")))); })));
+  }
+  /* "Write my version": picking an option opens that branch as a scene in the editor */
+  function writeMine(pr, code, o) {
+    let lines = []; try { lines = SW.rw.run(pr.story, code, { vars: {}, mood: {}, used: {} }).lines || []; } catch (e) { }
+    const story = Object.assign({}, pr.story, { file: pr.file }); const sc = SW.scene.fromProposal(story, code, o, lines);
+    sc.meta.scene = SW.scenes.unique(sc.meta.title); const slug = SW.scenes.put(sc); SW.toast("Scene started from " + code + ": write your version"); SW.views.scenes.open(slug);
   }
   function paintMap() {
     const pr = props()[cur]; if (!pr) { mapEl.replaceChildren(h("div", { class: "empty" }, "No proposals yet.")); return; }
@@ -95,13 +102,14 @@
     const body = h("div", { class: "body" });
     if (node.note) { const today = /^TODAY:\s*/i.test(node.note);
       body.appendChild(h("div", { class: "note" + (today ? " today" : ""), style: { marginBottom: "10px" } }, h("b", null, today ? "In the game today: " : "Director's note: "), node.note.replace(/^TODAY:\s*/i, ""))); }
-    r.lines.forEach(l => { if (l.t === "say") body.appendChild(h("div", { class: "ln", style: { marginBottom: "8px" } }, SW.render.faceFor(l.who, 44), h("div", { class: "bubble" }, h("div", { class: "who" }, l.who, l.mood ? h("i", null, "(" + l.mood + ")") : null), h("p", null, l.text))));
+    r.lines.forEach(l => { if (l.t === "say") body.appendChild(h("div", { class: "ln", style: { marginBottom: "8px" } }, SW.render.faceFor(l.who, 44, l.mood), h("div", { class: "bubble" }, h("div", { class: "who" }, l.who, l.mood ? h("i", null, "(" + l.mood + ")") : null), h("p", null, l.text))));
       else if (l.t === "sys") body.appendChild(h("div", { class: "note", style: { margin: "6px 0" } }, l.who + " · " + l.text));
       else body.appendChild(h("div", { class: "narr", style: { margin: "6px 0" } }, l.text)); });
     if (r.end) body.appendChild(h("div", { class: "ending" }, "Ending: " + r.end));
     const opts = h("div", { class: "opts" });
     if (r.options && r.options.length) r.options.forEach(o => { const ok = o.open && !o.used;
-      opts.appendChild(h("button", { class: "opt", disabled: !ok, onclick: () => choose(pr, o) }, h("div", { class: "row" }, offDots(o.off || 0), h("span", { class: "offlab", style: { color: OFFC[o.off || 0] } }, OFF[o.off || 0]), h("b", { style: { marginLeft: "4px" } }, o.text)), o.why ? h("div", { class: "why" }, o.why) : null)); });
+      opts.appendChild(h("div", { class: "optwrap" }, h("button", { class: "opt", disabled: !ok, onclick: () => choose(pr, o) }, h("div", { class: "row" }, offDots(o.off || 0), h("span", { class: "offlab", style: { color: OFFC[o.off || 0] } }, OFF[o.off || 0]), h("b", { style: { marginLeft: "4px" } }, o.text)), o.why ? h("div", { class: "why" }, o.why) : null),
+        h("button", { class: "btn small mineb", title: "Open this branch as a scene in the editor", onclick: () => writeMine(pr, run.code, o) }, "✎ Write my version"))); });
     else if (r.jump) opts.appendChild(h("button", { class: "btn solid", onclick: () => go(r.jump, null) }, "Continue ➜"));
     else if (r.game) opts.appendChild(h("div", { class: "row", style: { display: "flex", gap: "8px" } }, h("span", { class: "muted" }, "Minigame: " + r.game.prompt), h("button", { class: "btn small", onclick: () => go(r.game.win, null) }, "Win"), h("button", { class: "btn small", onclick: () => go(r.game.lose, null) }, "Lose")));
     if (r.end || !(r.options && r.options.length) && !r.jump && !r.game) opts.appendChild(h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("button", { class: "btn solid", onclick: () => adopt(pr) }, "Adopt this path as a draft"), h("button", { class: "btn", onclick: () => { start(cur); paintMap(); paintPlayer(); } }, "Play again")));

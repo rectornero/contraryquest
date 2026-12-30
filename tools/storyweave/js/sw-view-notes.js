@@ -4,9 +4,10 @@
   const SW = window.SW, { $, h } = SW.dom, S = SW.state;
   const V = SW.views.notes = {};
   let root, body;
-  V.init = function () { root = $("#v-notes"); root.append(body = h("div", { class: "notes" })); SW.on(w => { if ((w === "notes" || w === "project") && S.view === "notes") V.show(); }); };
+  V.init = function () { root = $("#v-notes"); root.append(body = h("div", { class: "notes" })); SW.on(w => { if ((w === "notes" || w === "project" || w === "scenes" || w === "layers") && S.view === "notes") V.show(); }); };
   V.show = function () {
     const p = S.project; if (!p) return; const out = [];
+    hintCheck(p);
     out.push(glance(p), health(p));
     const mine = SW.notes.all(), keys = Object.keys(mine);
     out.push(h("div", { class: "panel nbox", style: { background: "#FFF8E1", borderColor: "#EAD9A6" } }, h("h3", null, "✎ My notes", h("span", { class: "ncount" }, keys.length)),
@@ -22,6 +23,15 @@
     body.replaceChildren(...out);
   };
   /* the whole project in numbers, by episode */
+  /* Nero's SW-7 pick: every story step should have a hint somewhere (a hint action in a scene, or a hint marker on a map) */
+  function hintCheck(p) {
+    const hinted = SW.scene.hintedSteps(SW.scenes.all(), SW.layers.all());
+    const items = p.ix.steps.filter(v => v > 0 && !hinted.has(v)).map(v => { const need = p.ix.stepNeeds.find(n => n.need === v), set = p.ix.stepSets.find(s => s.to === v), ref = need || set;
+      return { label: "step " + v, ref, detail: ref ? ref.eventName : "" }; });
+    const n = { key: "no-hint", title: "Story steps without a hint", why: "Hard is fine, lost is not: give each step a hint, with a Hint action in a scene for that step or a Hint marker on the map.", items };
+    p.notes = p.notes.filter(x => x.key !== "no-hint"); const kinds = (p.notes.kinds || []).filter(x => x.key !== "no-hint");
+    if (items.length) p.notes.push(n); kinds.push({ key: "no-hint", title: n.title, n: items.length }); p.notes.kinds = kinds;
+  }
   function glance(p) {
     const eps = SW.CQ.episodes.map(e => ({ e, maps: 0, story: 0, lines: 0, choices: 0 })), other = { maps: 0, story: 0, lines: 0, choices: 0 };
     let events = 0, pages = 0;

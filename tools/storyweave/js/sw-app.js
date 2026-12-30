@@ -260,7 +260,7 @@
       if (typing || !S.project || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === "/") { e.preventDefault(); palette(true); }
-      else if (k === "m") setView("map"); else if (k === "w") setView("weave"); else if (k === "s") setView("story"); else if (k === "p") setView("props"); else if (k === "n") setView("notes");
+      else if (k === "m") setView("map"); else if (k === "w") setView("weave"); else if (k === "s") setView("story"); else if (k === "p") setView("props"); else if (k === "n") setView("notes"); else if (k === "e") setView("scenes"); else if (k === "c") setView("cast");
       else if (e.key === "[" || e.key === ",") nudge(-1); else if (e.key === "]" || e.key === ".") nudge(1);
       else if (e.key === "?") help(true);
       else SW.emit("key", e);
