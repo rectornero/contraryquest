@@ -1,0 +1,142 @@
+{
+  "_about": "Sample config for CQ_Homestead (used by the cloud bench). Items are added to the database at load unless an item of that name exists. Icons are IconSet indexes; looks name character sheets (or {\"tile\": id}).",
+  "nightVariable": 0,
+  "noSeedsLine": "Empty soil. You have no seeds. Typical.",
+  "care": { "weedChance": 25 },
+  "soilLook": { "image": "!Bench_Homestead", "index": 0, "direction": 2, "pattern": 0 },
+
+  "items": [
+    { "name": "Turnip Seeds", "icon": 1, "price": 4, "desc": "Small, round, full of plans.", "occasion": 3 },
+    { "name": "Moonbean Seeds", "icon": 2, "price": 10, "desc": "They glow a little. Or you need sleep." },
+    { "name": "Turnip", "icon": 3, "price": 8, "desc": "A turnip. You grew this. Somehow." },
+    { "name": "Moonbean", "icon": 4, "price": 18, "desc": "Faintly warm. Keeps growing back." },
+    { "name": "Wild Berry", "icon": 5, "price": 3, "desc": "Probably not poisonous." },
+    { "name": "Honey Drop", "icon": 6, "price": 6, "desc": "Sticky. Very sticky." },
+    { "name": "Grass Fiber", "icon": 7, "price": 2, "desc": "Long grass. Good for tying things." },
+    { "name": "Rock Bit", "icon": 8, "price": 2, "desc": "A bit of rock. Riveting." },
+    { "name": "Shiny Stone (probably valuable)", "icon": 9, "price": 40, "desc": "It glints. That has to mean something." },
+    { "name": "Old Plank", "icon": 10, "price": 5, "desc": "Smells like the guild." },
+    { "name": "Bent Pick", "kind": "key", "icon": 11, "desc": "Bent, but it still hits rocks." },
+    { "name": "Berry Jam", "icon": 12, "price": 30, "heal": 120, "desc": "Sweet. People like getting this.", "note": "<HS gift>" },
+    { "name": "Turnip Soup", "icon": 13, "price": 40, "heal": 400, "desc": "Hot soup for hard fights." },
+    { "name": "Charcoal Toast (technically food)", "icon": 14, "price": 1, "heal": 5, "desc": "Crunchy. Very crunchy." },
+    { "name": "Rope (homemade)", "kind": "key", "icon": 15, "desc": "Holds. Mostly. Good for places you shouldn't climb." },
+    { "name": "Rock Knuckles", "kind": "weapon", "icon": 16, "price": 120, "params": { "atk": 14 }, "desc": "Rocks, tied to hands. Effective." },
+    { "name": "Lucky Moon Charm", "kind": "armor", "etype": 5, "icon": 17, "price": 150, "params": { "luk": 12, "mdf": 4 }, "desc": "Feels lucky. Proof: none." },
+    { "name": "Burnt Something", "icon": 18, "price": 0, "desc": "It used to be food. Hard to say which." },
+    { "name": "Bent Something", "icon": 19, "price": 0, "desc": "It used to be useful." },
+    { "name": "Recipe card: Rope", "kind": "key", "icon": 20, "desc": "Three grass fibers, twisted. Easy, it says.", "note": "<HS card: rope>" }
+  ],
+
+  "crops": {
+    "turnip": {
+      "name": "Turnip", "seed": "Turnip Seeds", "harvest": "Turnip",
+      "stages": 3, "nightsPerStage": 1, "yield": [1, 2], "bonus": 1,
+      "stageNames": ["Seeds in the ground", "Sprouting", "Leafy"],
+      "looks": [
+        { "image": "!Bench_Homestead", "index": 0, "direction": 2, "pattern": 1 },
+        { "image": "!Bench_Homestead", "index": 0, "direction": 2, "pattern": 2 },
+        { "image": "!Bench_Homestead", "index": 0, "direction": 4, "pattern": 0 },
+        { "image": "!Bench_Homestead", "index": 0, "direction": 4, "pattern": 1 }
+      ],
+      "weedLook": { "image": "!Bench_Homestead", "index": 0, "direction": 4, "pattern": 2 }
+    },
+    "moonbean": {
+      "name": "Moonbean", "seed": "Moonbean Seeds", "harvest": "Moonbean",
+      "stages": 3, "nightsPerStage": 2, "yield": [2, 3], "bonus": 1, "regrow": 2,
+      "stageNames": ["Seeds in the ground", "A pale sprout", "Climbing"],
+      "looks": [
+        { "image": "!Bench_Homestead", "index": 0, "direction": 2, "pattern": 1 },
+        { "image": "!Bench_Homestead", "index": 0, "direction": 6, "pattern": 0 },
+        { "image": "!Bench_Homestead", "index": 0, "direction": 6, "pattern": 1 },
+        { "image": "!Bench_Homestead", "index": 0, "direction": 6, "pattern": 2 }
+      ],
+      "weedLook": { "image": "!Bench_Homestead", "index": 0, "direction": 4, "pattern": 2 }
+    }
+  },
+
+  "spots": {
+    "berry_bush": {
+      "name": "Berry bush", "kind": "common", "refill": 1,
+      "drops": [ { "item": "Wild Berry", "count": [1, 3] }, { "item": "Honey Drop", "count": 1, "chance": 30 } ],
+      "look": { "image": "!Bench_Homestead", "index": 1, "direction": 2, "pattern": 0 },
+      "emptyLook": { "image": "!Bench_Homestead", "index": 1, "direction": 2, "pattern": 1 }
+    },
+    "tall_grass": {
+      "name": "Tall grass", "kind": "common", "refill": 1,
+      "drops": [ { "item": "Grass Fiber", "count": [2, 3] } ],
+      "look": { "image": "!Bench_Homestead", "index": 1, "direction": 4, "pattern": 0 },
+      "emptyLook": { "image": "!Bench_Homestead", "index": 1, "direction": 4, "pattern": 1 }
+    },
+    "glint_rock": {
+      "name": "Glinting rock", "kind": "rare", "refill": 4, "tool": "Bent Pick", "read": "odd",
+      "needLine": "It glints. Your fingernails are not up to this.",
+      "readLine": "Where do you strike? One crack runs the other way.",
+      "waitLine": "Just a rock now. Rocks take their time.",
+      "note": "Rare. Comes back slowly. Strike the crack that runs the other way.",
+      "tiers": {
+        "best": [ { "item": "Shiny Stone (probably valuable)", "count": 1 }, { "item": "Rock Bit", "count": [2, 3] } ],
+        "good": [ { "item": "Rock Bit", "count": [2, 3] }, { "item": "Shiny Stone (probably valuable)", "count": 1, "chance": 35 } ],
+        "poor": [ { "item": "Rock Bit", "count": 1 } ]
+      },
+      "look": { "image": "!Bench_Homestead", "index": 1, "direction": 6, "pattern": 0 },
+      "emptyLook": { "image": "!Bench_Homestead", "index": 1, "direction": 6, "pattern": 1 }
+    },
+    "old_stump": {
+      "name": "Old stump", "kind": "rare", "refill": 3, "read": "darkest",
+      "readLine": "Where do you pull? The wood is softest where it's darkest.",
+      "waitLine": "The stump has nothing more to give. For now.",
+      "tiers": {
+        "best": [ { "item": "Old Plank", "count": 2 }, { "item": "Moonbean Seeds", "count": 1 } ],
+        "good": [ { "item": "Old Plank", "count": 1 } ],
+        "poor": [ { "item": "Grass Fiber", "count": 1 } ]
+      },
+      "look": { "image": "!Bench_Homestead", "index": 1, "direction": 8, "pattern": 0 },
+      "emptyLook": { "image": "!Bench_Homestead", "index": 1, "direction": 8, "pattern": 1 }
+    }
+  },
+
+  "benches": {
+    "kitchen": {
+      "name": "Guild kitchen", "slots": 4, "junk": "Burnt Something", "potName": "The pot",
+      "intro": "Guild kitchen: put things in the pot and see what happens.",
+      "closeLine": "It almost worked. One thing is off.",
+      "missLine": "Smoke. So much smoke.",
+      "look": { "image": "!Bench_Homestead", "index": 2, "direction": 2, "pattern": 0 }
+    },
+    "workshop": {
+      "name": "Back-room workshop", "slots": 4, "junk": "Bent Something", "potName": "The workbench",
+      "intro": "Workshop: lay things on the bench and try to make something.",
+      "closeLine": "Nearly. Something doesn't fit.",
+      "missLine": "That broke. Loudly.",
+      "look": { "image": "!Bench_Homestead", "index": 2, "direction": 2, "pattern": 1 }
+    }
+  },
+
+  "recipes": [
+    { "id": "berry_jam", "bench": "kitchen", "kind": "gift", "inputs": { "Wild Berry": 2, "Honey Drop": 1 },
+      "output": { "item": "Berry Jam", "count": 1 },
+      "hints": ["Something sweet with berries...", "Two berries and something sticky."] },
+    { "id": "turnip_soup", "bench": "kitchen", "kind": "fight", "inputs": { "Turnip": 2, "Wild Berry": 1 },
+      "output": { "item": "Turnip Soup", "count": 2 },
+      "hints": ["Soup. It starts with what you grow."] },
+    { "id": "charcoal_toast", "bench": "kitchen", "kind": "food", "inputs": { "Burnt Something": 2 },
+      "output": { "item": "Charcoal Toast (technically food)", "count": 1 },
+      "line": "Two wrongs make a breakfast.",
+      "hints": ["Mistakes can be cooked again. Twice."] },
+    { "id": "rope", "bench": "workshop", "kind": "skip", "inputs": { "Grass Fiber": 3 },
+      "output": { "item": "Rope (homemade)", "count": 1 }, "once": true,
+      "hints": ["Long grass, twisted together."] },
+    { "id": "rock_knuckles", "bench": "workshop", "kind": "gear", "inputs": { "Rock Bit": 2, "Grass Fiber": 1 },
+      "output": { "item": "Rock Knuckles", "count": 1 },
+      "hints": ["Rocks. Tied to something. Hands?"] },
+    { "id": "lucky_charm", "bench": "workshop", "kind": "gear", "inputs": { "Moonbean": 1, "Shiny Stone (probably valuable)": 1, "Grass Fiber": 1 },
+      "output": { "item": "Lucky Moon Charm", "count": 1 },
+      "hints": ["Something that glows, something that glints, on a string."] },
+    { "id": "guild_sign", "bench": "workshop", "kind": "repair", "name": "Fixed guild sign", "once": true,
+      "inputs": { "Old Plank": 2, "Shiny Stone (probably valuable)": 1 },
+      "effects": [ { "switch": 5, "on": true } ],
+      "line": "The guild sign hangs straight again. People might even find the place now.",
+      "hints": ["The guild sign needs wood. And something to make it shine."] }
+  ]
+}
