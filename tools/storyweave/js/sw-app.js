@@ -81,7 +81,7 @@
         if (!rawMap || !rawMap.data) { if (old && !old.raw) { p.maps.splice(p.maps.indexOf(old), 1); delete p.byId[id]; any = true; } return; }
         const m = SW.mv.readMap(id, rawMap, p.db); Object.defineProperty(m, "raw", { value: old ? old.raw : null, enumerable: false });
         const i = p.maps.indexOf(old); if (i >= 0) p.maps[i] = m; else p.maps.push(m); p.byId[id] = m; any = true; });
-      if (any) { p.ix = SW.mv.buildIndex(p.maps, p.db); SW.emit("maps", { ids }); } });
+      if (any) { p.ix = SW.mv.buildIndex(p.maps, p.db); paintProject(); SW.emit("maps", { ids }); } });
     const p = { src, db, files, maps, byId: Object.fromEntries(maps.map(m => [m.id, m])), ix, notes, tree, proposals,
       title: (files.System.gameTitle || src.name), images: {} };
     p.image = path => (p.images[path] = p.images[path] || src.image(path));
