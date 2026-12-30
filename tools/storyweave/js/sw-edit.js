@@ -21,7 +21,8 @@
   const SW = window.SW, S = SW.state, store = SW.store;
   const key = () => "edits:" + (S.project ? S.project.title : "");
   const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
-  const FILES = ["Actors", "Classes", "Skills", "Items", "Weapons", "Armors", "Enemies", "Troops", "States", "CommonEvents", "System", "Map"];
+  const FILES = ["Actors", "Classes", "Skills", "Items", "Weapons", "Armors", "Enemies", "Troops", "States", "CommonEvents", "System", "Map", "CQ_MapBattle"];
+  const WHOLE = ["System", "CQ_MapBattle"]; // one object per file, id 0 (CQ_MapBattle = the on-map battle plugin's data/CQ_MapBattle.json)
 
   function raw() { return store.get(key(), {}); }
   function save(r) { store.set(key(), r); }
@@ -35,7 +36,7 @@
   function original(file, id) {
     const p = S.project; if (!p) return null;
     if (file === "Map") { const m = p.byId[id]; return m && m.raw ? m.raw : null; }
-    if (file === "System") return p.files.System || null;
+    if (WHOLE.includes(file)) return p.files[file] || null;
     const arr = p.files[file]; return arr ? arr[id] || null : null;
   }
 
@@ -88,15 +89,16 @@
       const walk = async path => { const parts = path.split("/"); let d = dir; for (let i = 0; i < parts.length - 1; i++) d = await d.getDirectoryHandle(parts[i]); return d.getFileHandle(parts[parts.length - 1]); };
       const read = async path => JSON.parse(await (await (await walk(path)).getFile()).text());
       // 1. backup every file we will touch, as it is on disk now
-      for (const f of files) { const text = await (await (await walk(f)).getFile()).text(); const w = await (await bdir.getFileHandle(f.split("/").pop(), { create: true })).createWritable(); await w.write(text); await w.close(); }
+      for (const f of files) { let text; try { text = await (await (await walk(f)).getFile()).text(); } catch (e) { continue; } const w = await (await bdir.getFileHandle(f.split("/").pop(), { create: true })).createWritable(); await w.write(text); await w.close(); }
       // 2. write: read the file fresh from disk, lay the changes over it, write it back
       const r = raw();
       for (const f of files) {
-        let data = await read(f); const m = f.match(/Map(\d+)\.json$/);
+        let data; try { data = await read(f); } catch (e) { data = f.includes("CQ_MapBattle") ? {} : null; } if (data == null) throw new Error(f + " is missing in the copy");
+        const m = f.match(/Map(\d+)\.json$/);
         if (m) Object.assign(data, r.Map[+m[1]].value);
         else { const name = f.match(/data\/(\w+)\.json/)[1], ch = r[name] || {};
-          if (name === "System") data = Object.assign(data, ch[0].value); else Object.keys(ch).forEach(id => { while (data.length <= +id) data.push(null); data[+id] = ch[id].value; }); }
-        const w = await (await walk(f)).createWritable(); await w.write(JSON.stringify(data)); await w.close();
+          if (WHOLE.includes(name)) data = Object.assign(data, ch[0].value); else Object.keys(ch).forEach(id => { while (data.length <= +id) data.push(null); data[+id] = ch[id].value; }); }
+        const fh = f.includes("CQ_MapBattle") ? await (await dir.getDirectoryHandle("data")).getFileHandle("CQ_MapBattle.json", { create: true }) : await walk(f); const w = await fh.createWritable(); await w.write(JSON.stringify(data)); await w.close();
       }
       const log = new Date().toISOString() + "  wrote " + files.join(", ") + "  backup backup-" + stamp + "\n";
       try { const lf = await dir.getFileHandle("storyweave-writes.log", { create: true }), old = await (await lf.getFile()).text(), w = await lf.createWritable(); await w.write(old + log); await w.close(); } catch (e) { }

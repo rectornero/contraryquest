@@ -6,7 +6,7 @@
   const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
   const h = (tag, attrs, ...kids) => { const el = document.createElement(tag);
     if (attrs) for (const k in attrs) { const v = attrs[k]; if (v == null || v === false) continue;
-      if (k === "class") el.className = v; else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
+      if (k === "class") el.className = v; else if (k === "style" && typeof v === "object") { for (const s in v) { if (v[s] == null) continue; if (s.startsWith("--")) el.style.setProperty(s, v[s]); else el.style[s] = v[s]; } }
       else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "html") el.innerHTML = v; else el.setAttribute(k, v === true ? "" : v); }
     kids.flat(9).forEach(c => { if (c == null || c === false) return; el.appendChild(typeof c === "object" ? c : document.createTextNode(String(c))); });
     return el; };
@@ -58,6 +58,7 @@
     const names = ["System", "MapInfos", "Actors", "Classes", "Skills", "Items", "Weapons", "Armors", "Enemies", "Troops", "States", "CommonEvents", "Tilesets"];
     const files = {};
     for (const n of names) files[n] = await src.json("data/" + n + ".json");
+    files.CQ_MapBattle = await src.json("data/CQ_MapBattle.json"); // the on-map battle plugin's settings, when the game has it
     if (!files.System || !files.MapInfos) throw new Error("This folder has no data/System.json or data/MapInfos.json. Pick the folder that holds Game.rpgproject.");
     const db = SW.mv.makeDb(files);
     const ids = files.MapInfos.filter(Boolean).map(m => m.id);

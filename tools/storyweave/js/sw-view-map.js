@@ -195,12 +195,14 @@
     }
     function mapFights(m) {
       if (!SW.views.battles) return [];
-      const raw = SW.edit.get("Map", m.id) || {}, list = raw.encounterList || [], T = SW.edit.list("Troops"), touch = m.events.filter(e => e.kind === "fight").length;
+      const raw = SW.edit.get("Map", m.id) || {}, list = raw.encounterList || [], T = SW.edit.list("Troops"), foes = SW.battle ? SW.battle.foesOn(raw.events).length : 0, touch = m.events.filter(e => e.kind === "fight" && !e.mbFoe).length;
       const evb = m.events.filter(e => e.kind !== "fight" && e.pages.some(pg => pg.acc.battles.length)).length;
       return [h("h3", { class: "sideh" }, "Fights here"),
+        h("div", { class: "mrow", style: { cursor: "pointer" }, onclick: () => SW.views.battles.openFoes(m.id) },
+          h("span", { class: "w" }, foes ? foes + " foe" + (foes === 1 ? "" : "s") + " on the map" : "No foes on the map"), h("button", { class: "btn small" }, "Place foes")),
         h("div", { class: "mrow", style: { cursor: "pointer" }, onclick: () => SW.views.battles.openMap(m.id) },
-          h("span", { class: "w" }, list.length ? list.map(e => (T[e.troopId] || {}).name || "troop " + e.troopId).join(", ") + " · about every " + (raw.encounterStep || 30) + " steps" : "No random fights"),
-          h("span", { class: "muted" }, (touch ? touch + " visible" : "") + (touch && evb ? " · " : "") + (evb ? evb + " in events" : "")), h("button", { class: "btn small" }, "Tune in Battles"))];
+          h("span", { class: "w" }, list.length ? "Battle screen: " + list.map(e => (T[e.troopId] || {}).name || "troop " + e.troopId).join(", ") + " · about every " + (raw.encounterStep || 30) + " steps" : "No random battle-screen fights"),
+          h("span", { class: "muted" }, (touch ? touch + " visible" : "") + (touch && evb ? " · " : "") + (evb ? evb + " in events" : "")), h("button", { class: "btn small ghost" }, "Random fights"))];
     }
     function mapStory(m) {
       const rows = [];

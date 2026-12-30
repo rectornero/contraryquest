@@ -64,6 +64,11 @@
   const page = (c, image, list, trigger) => ({ conditions: cond(c), image, list: list.concat([end]), trigger: trigger || 0, moveType: 0, priorityType: 1, directionFix: false, stepAnime: false, through: false, walkAnime: true, moveFrequency: 3, moveRoute: { list: [end], repeat: true, skippable: false, wait: false }, moveSpeed: 3 });
   const ev = (id, name, x, y, pages, note) => ({ id, name, note: note || "", x, y, pages });
   const F = "DemoFaces";
+  /* MV keeps each event at the index of its id */
+  function idx(map) { const out = [null]; map.events.forEach(e => { if (e) out[e.id] = e; }); for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = null; map.events = out; return map; }
+  /* a foe standing on the map for the on-map battle plugin (CQ_MapBattle, PR 5): the same shape as its MB.foeEventData */
+  function mbFoe(id, enemy, x, y, group, still) { return { id, name: "MB foe " + id, note: "<MB foe:" + enemy + ">" + (group ? "<MB group:" + group + ">" : ""), x, y,
+    pages: [Object.assign(page({}, { tileId: 0, characterName: "", direction: 2, pattern: 1, characterIndex: 0 }, [{ code: 356, indent: 0, parameters: ["MapBattle start"] }], 2), { moveType: still ? 0 : 1 })] }; }
   function curveClass(id, name, base, grow, learnings) { return { id, name, learnings, params: base.map((b, i) => Array.from({ length: 100 }, (_, lv) => Math.round(b + grow[i] * Math.max(0, lv - 1)))), traits: [], expParams: [30, 20, 30, 30] }; }
   function skill(id, name, scope, type, f, mp, hitType) { return { id, name, scope, mpCost: mp, hitType, damage: { type, formula: f, variance: 20, critical: type === 1, elementId: 0 }, effects: id === 2 ? [{ code: 21, dataId: 2, value1: 1, value2: 0 }] : [], iconIndex: 0, description: "" }; }
   function enemy(id, name, battler, params, exp, gold, acts) { return { id, name, battlerName: battler, battlerHue: 0, params, exp, gold, dropItems: [{ kind: 1, dataId: 1, denominator: 4 }, { kind: 0, dataId: 1, denominator: 1 }, { kind: 0, dataId: 1, denominator: 1 }], actions: acts.map(a => ({ skillId: a[0], rating: a[1], conditionType: 0, conditionParam1: 0, conditionParam2: 0 })), traits: [], note: "" }; }
@@ -151,6 +156,7 @@
         ev(2, "Bridge spot", 9, 8, [
           page({ variableValid: true, variableValue: 1600, itemValid: true, itemId: 2 }, img(null), say(F, 5, "Bridge. Planks. How hard can it be?").concat([item(2, false, 3), sw(5, true), step(2000)])),
         ]),
+        mbFoe(7, 1, 4, 3, "reeds"), mbFoe(8, 3, 6, 4, "reeds"), mbFoe(9, 2, 19, 12, "rats"), mbFoe(10, 2, 21, 13, "rats", true),
         ev(5, "Moss rat", 19, 8, [page({}, img(7, 4), [{ code: 301, indent: 0, parameters: [0, 2, true, false] }, { code: 214, indent: 0, parameters: [] }], 2)]),
         ev(6, "River wisp", 16, 2, [page({ variableValid: true, variableValue: 1600 }, img(6, 2), [{ code: 101, indent: 0, parameters: ["", 0, 0, 2] }, { code: 401, indent: 0, parameters: ["The water hums. Something bright rises out of it."] }, { code: 301, indent: 0, parameters: [0, 4, false, false] }])]),
         ev(3, "Festival sign", 3, 6, [
@@ -176,8 +182,11 @@
         enemy(4, "River wisp", "DemoWisp", [1800, 300, 34, 34, 62, 44, 40, 20], 160, 90, [[1, 4], [6, 6]])],
       Troops: [null, troop(1, "Puddle blob ×2", [[1, 300, 440], [1, 516, 440]]), troop(2, "Moss rats", [[2, 260, 440], [2, 408, 460], [2, 556, 440]]),
         troop(3, "Reed crab and blob", [[3, 320, 450], [1, 520, 440]]), troop(4, "River wisp (boss)", [[4, 408, 430]])],
+      CQ_MapBattle: { version: 1, crewBanner: "The crew moves", sides: { monsters: "The monsters move" }, guardState: 2, fightRadius: 6,
+        enemies: { 1: { move: 3, range: 1, size: 1.3, fx: "impact" }, 2: { move: 4, range: 1, size: 1.2, fx: "impact" }, 3: { move: 2, range: 1, size: 1.5, fx: "impact" }, 4: { move: 2, range: 3, size: 2.2, fx: "zap", magic: true, shot: true, boss: true } },
+        defaults: { foeMove: 3, foeRange: 1, foeSize: 1.5, foeFx: "impact" } },
       Tilesets: [null, { id: 1, name: "Demo", tilesetNames: ["DemoA1", "DemoA2", "", "", "", "DemoB", "", "", ""], flags: [] }],
-      maps: { 1: { displayName: "", tilesetId: 1, width: 1, height: 1, data: new Array(6).fill(0), events: [null] }, 2: fourleaves, 3: bakery, 4: river }
+      maps: { 1: { displayName: "", tilesetId: 1, width: 1, height: 1, data: new Array(6).fill(0), events: [null] }, 2: idx(fourleaves), 3: idx(bakery), 4: idx(river) }
     };
   }
 

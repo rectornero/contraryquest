@@ -77,3 +77,13 @@ Node: `node --test tools/storyweave/tests/storyweave.test.mjs`.
 - `js/sw-check.js` gentle notes · `js/sw-rolewrite.js` Rolewrite parser and runner (from `tools/rolewrite/play.js`)
 - `js/sw-samples.js` test proposals, made by `tools/build_samples.py` · `js/sw-demo.js` demo project
 - `js/sw-app.js` shell, loading, slider, find · `js/sw-render.js` shared drawing · `js/sw-view-*.js` the five views
+
+### Battles on the map (key F, default tab)
+
+Nero, 30 Dec: fights happen on the RPG Maker tiled map; the battle screen is for focused duels and old-style fights.
+"On the map" draws each map with its foes in the CQ_MapBattle format (`mv/docs/MAPBATTLE-DATA.md`): an event with
+`<MB foe:ID>` / `<MB group:NAME>`, Event Touch, plugin command `MapBattle start`. Drag a monster from the shelf onto a
+tile, drag foes to move them, pick a group chip so new foes join it (no group = joins every foe within `fightRadius`).
+"Gone for good once beaten" adds the empty self-switch-A page; "stands still" sets moveType 0. Moves, reach, size,
+magic, shots and boss go to `data/CQ_MapBattle.json` (created in the game copy if missing). "Test fight" runs the
+whole group against the party. "Battle screen" and "Random" keep troops and encounter lists for the other fights.

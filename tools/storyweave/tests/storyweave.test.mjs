@@ -14,7 +14,9 @@ const ix = SW.mv.buildIndex(maps, db);
 const ev = (mapId, name) => maps.find(m => m.id === mapId).events.find(e => e.name === name);
 
 test("reads maps, events and kinds", () => {
-  assert.equal(maps.reduce((n, m) => n + m.events.length, 0), 15);
+  assert.equal(maps.reduce((n, m) => n + m.events.length, 0), 19);
+  files.maps[4].events.forEach((e, i) => { if (e) assert.equal(e.id, i, "MV keeps each event at the index of its id"); });
+  assert.equal(ev(4, "MB foe 8").mbFoe, 3); assert.equal(ev(4, "MB foe 8").mbGroup, "reeds"); assert.equal(ev(4, "MB foe 8").kind, "fight");
   assert.equal(ev(4, "Moss rat").kind, "fight", "a touch event that starts a battle is a visible encounter");
   assert.deepEqual(plain(ev(4, "Moss rat").pages[0].acc.battles), [{ troopId: 2, escape: true, lose: false }]);
   assert.equal(maps.find(m => m.id === 4).encounterList.length, 3);
