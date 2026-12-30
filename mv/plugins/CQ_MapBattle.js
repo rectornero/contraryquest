@@ -345,15 +345,25 @@ DataManager.loadMapData = function(mapId) { MB._loadingMapId = mapId; _DM_loadMa
 var _DM_onLoad = DataManager.onLoad;
 DataManager.onLoad = function(object) {
     _DM_onLoad.call(this, object);
+    if (object !== $dataMap) return;
+    var list = [];
     var t = cfg().testMap;
-    if (object === $dataMap && t && t.mapId === MB._loadingMapId && t.foes) {
-        t.foes.forEach(function(f) { object.events.push(MB.foeEventData(object.events.length, f)); });
-    }
+    if (t && t.mapId === MB._loadingMapId && t.foes) list = list.concat(t.foes);
+    var m = (cfg().maps || {})[String(MB._loadingMapId)];
+    if (m) list = list.concat(m);
+    list.forEach(function(f) {
+        if (f.once && f.key && MB.isDefeated(f.key)) return;
+        object.events.push(MB.foeEventData(object.events.length, f));
+    });
 };
+// Foes placed with "once": true and a "key" stay gone after they are beaten (saved with the game).
+MB.isDefeated = function(k) { return !!($gameSystem && $gameSystem._mbDefeated && $gameSystem._mbDefeated[k]); };
+MB.markDefeated = function(k) { if (!$gameSystem._mbDefeated) $gameSystem._mbDefeated = {}; $gameSystem._mbDefeated[k] = true; };
 MB.foeEventData = function(id, f) {
     var noteText = '<MB foe:' + f.enemy + '>' + (f.group ? '<MB group:' + f.group + '>' : '');
     var meta = { 'MB foe': String(f.enemy) };
     if (f.group) meta['MB group'] = String(f.group);
+    if (f.key) meta['MB key'] = String(f.key);
     return {
         id: id, name: 'MB foe ' + id, note: noteText, meta: meta, x: f.x, y: f.y,
         pages: [{
@@ -598,7 +608,11 @@ MB.restoreSnapshot = function() {
 
 MB.finish = function() {
     var scene = F.scene, leader = F.crew[0];
-    F.foeEvents.forEach(function(ev) { ev.erase(); });
+    F.foeEvents.forEach(function(ev) {
+        var k = ev.event().meta['MB key'];
+        if (k) MB.markDefeated(String(k));
+        ev.erase();
+    });
     $gamePlayer.locate(leader.x, leader.y);
     $gamePlayer.setDirection(leader.direction());
     $gamePlayer.setTransparent(F.savedTransparent);
