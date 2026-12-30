@@ -7,7 +7,8 @@
 
   /* The 16 moods. Moods 1-8 are the core set most face packs ship (neutral, smile, sad, angry, surprised, worried,
      thinking, shy); 9-16 are the next most common in larger sets. Order = index across two MV face sheets:
-     sheet 1 holds 1-8, sheet 2 holds 9-16, each 4 x 2.
+     sheet 1 holds 1-8, sheet 2 holds 9-16, each 4 x 2. StoryWeave keeps a copy of this order and these words
+     (SW.scene.STD in tools/storyweave): if you change the order, ids or words here, update that table too.
      Expression fields: open (lid opening), tilt (+ lowers the outer lid corner), brow [inner, outer] lift in px,
      browR (right brow, if different), look [x, y] iris shift, mouth, closed ("happy" arch | "rest" U, both eyes),
      wink ("happy" on the right eye only), iris (size), blush, tear, tears, sweat, sparkle, puff. how: drawing notes. */
