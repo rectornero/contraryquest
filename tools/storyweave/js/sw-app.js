@@ -55,7 +55,7 @@
 
   /* ---------- loading ---------- */
   async function load(src, onProgress) {
-    const names = ["System", "MapInfos", "Actors", "Items", "Weapons", "Armors", "Troops", "CommonEvents", "Tilesets"];
+    const names = ["System", "MapInfos", "Actors", "Classes", "Skills", "Items", "Weapons", "Armors", "Enemies", "Troops", "States", "CommonEvents", "Tilesets"];
     const files = {};
     for (const n of names) files[n] = await src.json("data/" + n + ".json");
     if (!files.System || !files.MapInfos) throw new Error("This folder has no data/System.json or data/MapInfos.json. Pick the folder that holds Game.rpgproject.");
@@ -64,7 +64,7 @@
     const maps = [];
     for (let i = 0; i < ids.length; i++) {
       const raw = await src.json("data/Map" + String(ids[i]).padStart(3, "0") + ".json");
-      if (raw) maps.push(SW.mv.readMap(ids[i], raw, db));
+      if (raw) { const m = SW.mv.readMap(ids[i], raw, db); Object.defineProperty(m, "raw", { value: raw, enumerable: false }); maps.push(m); }
       if (onProgress) onProgress((i + 1) / ids.length, files.MapInfos[ids[i]].name);
     }
     const ix = SW.mv.buildIndex(maps, db);
@@ -184,6 +184,24 @@
     if (S.project) SW.views[v].show && SW.views[v].show();
   }
   SW.setView = setView;
+  /* ---------- modules: a tool registers itself with one call, no edits to index.html or this file needed ----------
+     SW.module({ name: "battles", label: "Battles", key: "b", title: "Battle editor", shape: "50% 8px", init(root) {}, show() {} })
+     makes the rail button, the <section id="v-battles"> passed to init, the shortcut and a Find entry. See MODULES.md. */
+  const modules = [];
+  SW.modules = modules;
+  SW.module = function (m) {
+    if (!m || !m.name || SW.views[m.name]) throw new Error("SW.module needs a new name");
+    modules.push(m); SW.views[m.name] = m;
+    if (document.readyState !== "loading" && SW.state.booted) mount(m);
+  };
+  function mount(m) {
+    if (m._mounted) return; m._mounted = true;
+    const gap = $("#rail .rail-gap"), btn = h("button", { class: "ri mod", "data-view": m.name, "data-icon": m.icon || m.name, title: (m.title || m.label) + (m.key ? " (" + m.key.toUpperCase() + ")" : "") },
+      h("i", { style: m.shape ? { borderRadius: m.shape } : null }), m.label || m.name);
+    btn.addEventListener("click", () => setView(m.name)); gap.parentNode.insertBefore(btn, gap);
+    const sec = h("section", { class: "view", id: "v-" + m.name }); $("main").appendChild(sec);
+    if (m.init) m.init(sec);
+  }
   /* go anywhere: a map, an event, a page. Opens the map view unless told to stay. */
   SW.go = function (ref) {
     if (!ref || !S.project) return;
@@ -263,9 +281,11 @@
       else if (k === "m") setView("map"); else if (k === "w") setView("weave"); else if (k === "s") setView("story"); else if (k === "p") setView("props"); else if (k === "n") setView("notes"); else if (k === "e") setView("scenes"); else if (k === "c") setView("cast");
       else if (e.key === "[" || e.key === ",") nudge(-1); else if (e.key === "]" || e.key === ".") nudge(1);
       else if (e.key === "?") help(true);
+      else if (modules.some(m => m.key === k)) setView(modules.find(m => m.key === k).name);
       else SW.emit("key", e);
     });
-    Object.values(SW.views).forEach(v => v.init && v.init());
+    Object.values(SW.views).forEach(v => { if (!modules.includes(v) && v.init) v.init(); });
+    modules.forEach(mount); S.booted = true; railIcons();
     const q = new URLSearchParams(location.search);
     if (q.has("demo")) { open(demoSource()).then(() => { if (q.get("view")) setView(q.get("view"), true); }); }
   }

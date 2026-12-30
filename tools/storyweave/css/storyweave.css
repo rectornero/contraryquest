@@ -430,3 +430,13 @@ input.field:focus,textarea.field:focus{border-color:var(--woad)}
 .pco{position:relative}
 .pco .mine{margin-left:auto;border:1px solid var(--plum);color:var(--plum);background:#fff;border-radius:10px;font-size:12px;padding:0 7px;flex:none}
 .pco .mine:hover{background:var(--plum);color:#fff}
+/* rail with module tools: scrolls, and gets compact when it is full */
+#rail{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#rail .ri{flex:none}
+@media (max-height:1100px){#rail .ri{padding:6px 0 5px;font-size:12px}#rail .ri i{width:24px;height:24px;margin-bottom:3px}#rail{gap:3px}}
+.ri.mod i{border-style:solid;border-width:2.5px 2.5px 5px}
+/* changes kept aside (SW.edit) */
+.changes{font:700 13px "Alegreya Sans";background:var(--saffron);color:var(--loom);border:0;border-radius:14px;padding:4px 12px;margin-left:8px;white-space:nowrap}
+#changespanel{position:fixed;top:64px;right:16px;width:460px;max-height:70vh;overflow:auto;z-index:70;padding:12px 14px}
+.chrow{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule2);font-size:14px}
+.chrow .muted{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

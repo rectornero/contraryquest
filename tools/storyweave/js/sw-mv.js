@@ -112,7 +112,9 @@
         case 213: out.push({ t: "act", depth, kind: "fx", text: "balloon" }); break;
         case 230: break;
         case 241: case 245: case 249: case 250: break;
-        case 301: out.push({ t: "act", depth, kind: "battle", text: "battle: " + (p[0] === 0 ? nameOf(db.troops, p[1], "troop") : "troop from variable") }); break;
+        case 301: { const troopId = p[0] === 0 ? p[1] : p[0] === 2 ? -1 : null;
+          out.push({ t: "act", depth, kind: "battle", troopId, text: "battle: " + (p[0] === 0 ? nameOf(db.troops, p[1], "troop") : p[0] === 2 ? "a troop from this map's encounters" : "troop from variable") + (p[2] ? " · can run" : "") + (p[3] ? " · can lose" : "") });
+          (acc.battles = acc.battles || []).push({ troopId, escape: !!p[2], lose: !!p[3] }); break; }
         case 302: out.push({ t: "act", depth, kind: "shop", text: "opens a shop" }); break;
         case 352: out.push({ t: "act", depth, kind: "save", text: "save screen" }); break;
         case 353: out.push({ t: "act", depth, kind: "end", text: "game over" }); break;
@@ -156,7 +158,7 @@
     (map.events || []).forEach(ev => {
       if (!ev) return;
       const pages = (ev.pages || []).map((pg, i) => {
-        const acc = { sets: [], reads: [], items: [], exits: [], commons: [], plugins: [] };
+        const acc = { sets: [], reads: [], items: [], exits: [], commons: [], plugins: [], battles: [] };
         const conds = pageConditions(pg.conditions, db, cfg);
         conds.forEach(c => { if (c.kind === "switch") acc.reads.push({ kind: "switch", id: c.id }); if (c.kind === "step" || c.kind === "variable") acc.reads.push({ kind: c.kind, id: c.id, value: c.value }); if (c.kind === "item") acc.reads.push({ kind: "item", id: c.id }); });
         const steps = readList(pg.list, db, cfg, acc);
@@ -170,7 +172,10 @@
         episode: episodeOf(cfg, mapId, pages) });
     });
     return { id: mapId, name: (db.mapInfos[mapId] && db.mapInfos[mapId].name) || ("Map " + mapId), displayName: map.displayName || "",
-      width: map.width, height: map.height, tilesetId: map.tilesetId, data: map.data, events, note: map.note || "", parallaxName: map.parallaxName || "" };
+      width: map.width, height: map.height, tilesetId: map.tilesetId, data: map.data, events, note: map.note || "", parallaxName: map.parallaxName || "",
+      encounterList: (map.encounterList || []).map(e => ({ troopId: e.troopId, weight: e.weight, regionSet: (e.regionSet || []).slice() })), encounterStep: map.encounterStep || 30,
+      battleback1Name: map.battleback1Name || "", battleback2Name: map.battleback2Name || "", specifyBattleback: !!map.specifyBattleback,
+      bgm: map.bgm || null, bgs: map.bgs || null, autoplayBgm: !!map.autoplayBgm, autoplayBgs: !!map.autoplayBgs, disableDashing: !!map.disableDashing };
   }
 
   /* story: changes the story step or switches and speaks; gab: only talks; door: only moves you; system: the rest. */
@@ -180,6 +185,7 @@
       if (p.acc.sets.some(s => s.kind === "step" || s.kind === "switch") || p.conds.some(c => c.kind === "step" || c.kind === "switch")) story = true;
       if (p.acc.exits.length) door = true;
       if (p.steps.some(s => s.t === "act" && ["shop", "save", "battle", "plugin", "common"].includes(s.kind))) other = true; });
+    if (pages.some(p => p.acc.battles.length && p.trigger === "touch") && !story) return "fight";
     if (talks && story) return "story";
     if (talks) return "gab";
     if (door) return "door";
