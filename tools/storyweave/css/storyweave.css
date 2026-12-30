@@ -441,3 +441,5 @@ input.field:focus,textarea.field:focus{border-color:var(--woad)}
 .chrow{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule2);font-size:14px}
 .chrow .muted{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c-fight{background:#8C2F39}
+.bbody.line.compact{align-items:center}
+.fpwho{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--ink2)}.fpwho .field{padding:3px 8px}
