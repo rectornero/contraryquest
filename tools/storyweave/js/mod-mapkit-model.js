@@ -399,7 +399,28 @@
   function newDoor(id, x, y, to, tx, ty, name) { const e = newEvent(id, x, y, name || "Door"); const pg = e.pages[0]; pg.trigger = 1; pg.priorityType = 0;
     pg.list = [{ code: 250, indent: 0, parameters: [{ name: "Move1", volume: 90, pitch: 100, pan: 0 }] }, { code: 201, indent: 0, parameters: [0, to, tx, ty, 0, 0] }, { code: 0, indent: 0, parameters: [] }]; return e; }
 
-  SW.mapkit = { ID, isAuto, kindOf, autoBase, sheetOf, tableOf, shapeFor, quarters, refresh, refreshAround, autoLayer, paint, erase, fill, rect, setRegion, toggleShadow, resize,
+  /* ================= new maps ================= */
+  /* a blank MV map (MV's own defaults), optionally covered with one ground tile on layer 1 */
+  function newMap(w, h, tilesetId, ground) {
+    const data = new Array(w * h * 6).fill(0);
+    if (ground) { const g = isAuto(ground) ? autoBase(ground) : ground; for (let i = 0; i < w * h; i++) data[i] = g; if (isAuto(g)) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) refresh(data, w, h, 0, x, y); }
+    const snd = () => ({ name: "", pan: 0, pitch: 100, volume: 90 });
+    return { autoplayBgm: false, autoplayBgs: false, battleback1Name: "", battleback2Name: "", bgm: snd(), bgs: snd(), disableDashing: false, displayName: "",
+      encounterList: [], encounterStep: 30, height: h, note: "", parallaxLoopX: false, parallaxLoopY: false, parallaxName: "", parallaxShow: true, parallaxSx: 0, parallaxSy: 0,
+      scrollType: 0, specifyBattleback: false, tilesetId: tilesetId || 1, width: w, data, events: [null] };
+  }
+  /* the MapInfos entry for a new map: placed under parentId, after its last child (MV orders the whole tree by "order") */
+  function newMapInfo(infos, id, name, parentId) {
+    const list = (infos || []).filter(Boolean), kids = id => list.filter(i => i.parentId === id);
+    let last = parentId ? list.find(i => i.id === parentId) : null, k;
+    while (last && (k = kids(last.id)).length) last = k.sort((a, b) => b.order - a.order)[0];
+    if (!parentId && list.length) last = list.slice().sort((a, b) => b.order - a.order)[0];
+    const order = last ? last.order + 1 : 1;
+    const moved = list.filter(i => i.order >= order).map(i => Object.assign({}, i, { order: i.order + 1 }));
+    return { info: { id, expanded: false, name: name || "MAP" + String(id).padStart(3, "0"), order, parentId: parentId || 0, scrollX: 0, scrollY: 0 }, moved };
+  }
+
+  SW.mapkit = { ID, newMap, newMapInfo, isAuto, kindOf, autoBase, sheetOf, tableOf, shapeFor, quarters, refresh, refreshAround, autoLayer, paint, erase, fill, rect, setRegion, toggleShadow, resize,
     paletteOf, swatchId, blocked, FALL,
     parse, serialize, walk, kids, NEW, CMD, IF_KINDS, LINES,
     teleports, worldGraph, layout,

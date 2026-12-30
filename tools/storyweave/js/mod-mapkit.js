@@ -10,7 +10,7 @@
   /* the map as it is now: raw MV map with Nero's changes, and a readable copy (events as scripts) */
   UI.raw = id => SW.edit.get("Map", id);
   UI.read = id => { const p = S.project, r = UI.raw(id); if (!r) return null; const m = SW.mv.readMap(id, r, p.db); Object.defineProperty(m, "raw", { value: r, enumerable: false }); return m; };
-  UI.mapName = id => { const p = S.project, i = p && p.files.MapInfos[id]; return i ? i.name : "Map " + id; };
+  UI.mapName = id => { const i = S.project && SW.edit.get("MapInfos", id); return i ? i.name : "Map " + id; };
   UI.mapIds = () => { const p = S.project; return p ? p.tree.map(t => t.id).filter(id => UI.raw(id)) : []; };
   UI.who = (code, mapRaw) => code === -1 ? "the player" : code === 0 ? "this event" : ((mapRaw && mapRaw.events[code]) ? mapRaw.events[code].name : "event " + code);
   UI.listName = (file, id) => { const l = SW.edit.list(file), x = l[id]; return x && x.name ? x.name : (file.replace(/s$/, "") + " " + id); };

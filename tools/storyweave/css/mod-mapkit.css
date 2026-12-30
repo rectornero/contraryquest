@@ -156,3 +156,5 @@
 .mk-anchor button{width:18px;height:18px;border:1.5px solid var(--rule);background:var(--panel2);border-radius:4px;padding:0}
 .mk-anchor button.on{background:var(--saffron);border-color:var(--saffron)}
 .mk-maplist .field{font-size:14px}
+.mk-newmap{width:min(460px,92vw);padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.mk-newmap .row{justify-content:flex-end;gap:8px;margin-top:6px}

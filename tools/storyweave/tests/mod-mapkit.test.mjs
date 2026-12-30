@@ -119,3 +119,16 @@ test("new events, doors and the MV events array", () => {
   assert.equal(evs[2].pages[0].trigger, 1); assert.equal(evs[2].pages[0].list[1].code, 201);
   evs = K.removeEvent(evs, 2); assert.equal(evs.length, 2);
 });
+test("a new map has MV's fields, a covered ground joins up, and the map list makes room for it", () => {
+  const m = K.newMap(5, 4, 2, 2816 + 7);
+  assert.equal(m.data.length, 5 * 4 * 6); assert.equal(m.tilesetId, 2); assert.deepEqual(plain(m.events), [null]);
+  assert.ok(m.data.slice(0, 20).every(t => t === 2816), "a fully covered floor autotile is the plain middle shape");
+  assert.ok(m.data.slice(20).every(t => t === 0));
+  assert.equal(K.newMap(3, 3, 1).data.filter(Boolean).length, 0);
+  const infos = [null, { id: 1, name: "A", parentId: 0, order: 1 }, { id: 2, name: "B", parentId: 1, order: 2 }, { id: 3, name: "C", parentId: 2, order: 3 }, { id: 4, name: "D", parentId: 0, order: 4 }];
+  const a = K.newMapInfo(infos, 5, "E", 1);
+  assert.equal(a.info.order, 4); assert.equal(a.info.parentId, 1);
+  assert.deepEqual(plain(a.moved.map(i => [i.id, i.order])), [[4, 5]]);
+  const b = K.newMapInfo(infos, 5, "", 0);
+  assert.equal(b.info.order, 5); assert.equal(b.info.name, "MAP005"); assert.equal(b.moved.length, 0);
+});

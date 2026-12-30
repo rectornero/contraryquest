@@ -27,7 +27,9 @@
       toolsBar = h("div", { class: "tools mk-ui" }); stageHost.appendChild(toolsBar);
       SW.on((what, d) => {
         if (what === "project") { mapId = null; }
-        if (what === "edit" && mapId && (!d.file || (d.file === "Map" && d.id === mapId)) && !stroke) { st.reload(); paintProps(); }
+        if (what === "edit" && mapId && (!d.file || (d.file === "Map" && d.id === mapId)) && !stroke) { if (!UI.raw(mapId)) { mapId = null; if (S.view === "mapedit") M.show(); return; } st.reload(); paintProps(); }
+        if (what === "edit" && d.file === "MapInfos" && S.view === "mapedit") { paintList(); if (mapId) paintProps(); }
+        if (what === "maps" && S.view === "mapedit") paintList();
         if (what === "key" && S.view === "mapedit") { if (d.key === "Alt") d.preventDefault(); }
       });
     },
@@ -42,7 +44,47 @@
   function paintList() {
     const ids = UI.mapIds(), sel = h("select", { class: "field", style: { width: "100%", marginTop: "8px" }, onchange: e => open(+e.target.value) },
       ...ids.map(id => h("option", { value: id, selected: id === mapId }, UI.mapName(id) + (SW.edit.has("Map", id) ? " ✎" : ""))));
-    list.replaceChildren(sel, h("div", { class: "mk-hint" }, "✎ = changed here, not in the game yet."));
+    list.replaceChildren(sel, h("div", { class: "row", style: { gap: "6px", marginTop: "6px" } },
+      h("button", { class: "btn small", title: "Make a new map (kept aside like every change until “Write to a game copy”)", onclick: () => newMapDialog(false) }, "+ New map"),
+      mapId ? h("button", { class: "btn small ghost", title: "Make a new map that starts as a copy of this one", onclick: () => newMapDialog(true) }, "Copy this map") : null),
+      h("div", { class: "mk-hint" }, "✎ = changed here, not in the game yet."));
+  }
+
+  /* ---------- new maps: one Map put + one MapInfos put (plus the entries whose order moves), all one undo ---------- */
+  function parentOptions(selected, skip) {
+    const infos = SW.edit.list("MapInfos"), depth = id => { let d = 0, x = infos[id]; while (x && x.parentId && infos[x.parentId] && d < 8) { d++; x = infos[x.parentId]; } return d; };
+    const under = id => { let x = infos[id]; while (x) { if (x.id === skip) return true; x = infos[x.parentId]; } return false; };
+    return [h("option", { value: 0, selected: !selected }, "(top of the list)"), ...S.project.tree.filter(t => !skip || !under(t.id)).map(t => h("option", { value: t.id, selected: t.id === selected }, "\u00a0\u00a0".repeat(depth(t.id)) + UI.mapName(t.id)))];
+  }
+  function newMapDialog(copy) {
+    const r = copy && st.raw, ts = SW.edit.list("Tilesets"), id = SW.edit.nextId("MapInfos");
+    const one = brush.w === 1 && brush.h === 1 ? brush.ids[0][0] : 0, ground = one && one >= K.ID.A5 && one < K.ID.MAX ? one : 0;
+    const name = h("input", { class: "field", value: copy ? UI.mapName(mapId) + " (copy)" : "MAP" + String(id).padStart(3, "0") });
+    const w = h("input", { type: "number", class: "field", min: 1, max: 256, value: r ? r.width : 17 }), hh = h("input", { type: "number", class: "field", min: 1, max: 256, value: r ? r.height : 13 });
+    const tsSel = h("select", { class: "field" }, ...ts.map((t, i) => t ? h("option", { value: i, selected: i === (r ? r.tilesetId : st.raw ? st.raw.tilesetId : 1) }, i + " · " + (t.name || "Tileset " + i)) : null).filter(Boolean));
+    const parent = h("select", { class: "field" }, ...parentOptions(mapId ? (SW.edit.get("MapInfos", mapId) || {}).parentId || 0 : 0));
+    const fill = h("input", { type: "checkbox", checked: !!ground && !copy });
+    const ov = h("div", { class: "overlay mk-pick" });
+    const make = () => {
+      const nw = Math.max(1, Math.min(256, +w.value || 17)), nh = Math.max(1, Math.min(256, +hh.value || 13)), tid = +tsSel.value || 1;
+      let map;
+      if (copy) { map = K.clone(SW.edit.get("Map", mapId)); if (nw !== map.width || nh !== map.height) { const res = K.resize(map, nw, nh, 0, 0); Object.assign(map, { width: res.width, height: res.height, data: res.data, events: res.events }); } map.tilesetId = tid; }
+      else map = K.newMap(nw, nh, tid, fill.checked ? ground : 0);
+      const { info, moved } = K.newMapInfo(SW.edit.list("MapInfos"), id, name.value.trim(), +parent.value);
+      SW.edit.batch(() => { SW.edit.put("Map", id, map, (copy ? "Copy of " + UI.mapName(mapId) : "New map") + " · " + info.name);
+        moved.forEach(m => SW.edit.put("MapInfos", m.id, m, "Map list order")); SW.edit.put("MapInfos", id, info, "New map " + info.name); });
+      ov.remove(); SW.toast("Map " + id + " “" + info.name + "” made. It reaches the game only with “Write to a game copy”."); open(id);
+    };
+    ov.appendChild(h("div", { class: "panel mk-newmap" }, h("h2", null, copy ? "Copy " + UI.mapName(mapId) : "New map"),
+      h("div", { class: "mk-row" }, h("label", null, "Name in the editor"), name),
+      h("div", { class: "mk-row" }, h("label", null, "Width"), w, h("label", { style: { minWidth: 0 } }, "Height"), hh),
+      h("div", { class: "mk-row" }, h("label", null, "Tileset"), tsSel),
+      h("div", { class: "mk-row" }, h("label", null, "Inside"), parent),
+      copy ? h("div", { class: "mk-hint" }, "Tiles and events come along; doors still lead where they led.") :
+        ground ? h("div", { class: "mk-row" }, h("label", null, "Ground"), h("label", { style: { minWidth: 0 } }, fill, " cover it with the tile I picked")) : h("div", { class: "mk-hint" }, "Pick a ground tile first if you want the new map covered with it."),
+      h("div", { class: "mk-hint" }, "New map number: " + id + "."),
+      h("div", { class: "row" }, h("button", { class: "btn ghost", onclick: () => ov.remove() }, "Cancel"), h("button", { class: "btn solid", onclick: make }, copy ? "Make the copy" : "Make the map"))));
+    document.body.appendChild(ov); name.focus(); name.select();
   }
 
   /* ---------- palette ---------- */
@@ -145,6 +187,9 @@
     props.replaceChildren(...[
       h("h3", null, UI.mapName(mapId)), h("div", { class: "muted", style: { fontSize: "13px" } }, "Map " + mapId + " · " + r.width + " × " + r.height + " · " + evs.length + " events"),
       SW.edit.has("Map", mapId) ? h("div", { class: "mk-warn" }, "Changed here, not in the game yet. Ctrl Z undoes, the Changes chip at the top lists everything, “Write to a game copy” saves it.") : null,
+      h("div", { class: "sideh" }, "In the map list"),
+      h("div", { class: "mk-row" }, h("label", null, "Name"), h("input", { class: "field", value: UI.mapName(mapId), onchange: e => { const i = SW.edit.get("MapInfos", mapId); if (i && e.target.value.trim()) SW.edit.put("MapInfos", mapId, Object.assign({}, i, { name: e.target.value.trim() }), "Rename map " + mapId); } })),
+      h("div", { class: "mk-row" }, h("label", null, "Inside"), h("select", { class: "field", onchange: e => { const i = SW.edit.get("MapInfos", mapId); if (i) SW.edit.put("MapInfos", mapId, Object.assign({}, i, { parentId: +e.target.value }), "Move " + UI.mapName(mapId) + " in the list"); } }, ...parentOptions((SW.edit.get("MapInfos", mapId) || {}).parentId || 0, mapId))),
       h("div", { class: "sideh" }, "Shown in the game"),
       h("div", { class: "mk-row" }, h("label", null, "Place name"), h("input", { class: "field", value: r.displayName || "", placeholder: "(none)", onchange: e => put({ displayName: e.target.value }, "Place name") })),
       h("div", { class: "sideh" }, "Tiles"),
