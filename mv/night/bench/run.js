@@ -67,6 +67,19 @@ const server = http.createServer((req, res) => {
     await tap('e'); await page.waitForTimeout(300);
     console.log('bond by E:', await page.evaluate(() => CQ.Night.current.bonds));
     await shot('k3-bond');
+    // number keys and the mouse on the sticker cards
+    const levelUp = () => page.evaluate(() => { const n = CQ.Night.current; n.xp = n.need() + 0.1; n.notes.push({ p: { x: n.lead.p.x, y: n.lead.p.y }, val: 0, t: 0 }); });
+    await levelUp(); await page.waitForFunction(() => CQ.Night.current.phase === 'setlist', null, { timeout: 10000 }); await page.waitForTimeout(300);
+    const want2 = await page.evaluate(() => CQ.Night.current.hand[1]);
+    await tap('2'); await page.waitForTimeout(300);
+    console.log('key 2 took the second card:', await page.evaluate((w) => CQ.Night.current.phase === 'play' && JSON.stringify(CQ.Night.current.skills).indexOf(w.split(':').pop()) >= 0 || (CQ.Night.current.taken[w] || 0) > 0, want2), want2);
+    await levelUp(); await page.waitForFunction(() => CQ.Night.current.phase === 'setlist', null, { timeout: 10000 }); await page.waitForTimeout(300);
+    const want3 = await page.evaluate(() => CQ.Night.current.hand[2]);
+    const box3 = await page.evaluate(() => { const b = SceneManager._scene._setlist.boxes[2], k = Graphics.width / 1920; return { x: (b[0] + b[2] / 2) * k, y: (b[1] + b[3] / 2) * k }; });
+    await page.mouse.move(box3.x, box3.y); await page.waitForTimeout(200);
+    await shot('k3b-hover');
+    await page.mouse.down(); await page.waitForTimeout(100); await page.mouse.up(); await page.waitForTimeout(300);
+    console.log('mouse click took the third card:', await page.evaluate(() => CQ.Night.current.phase === 'play'), want3);
     await tap('Escape'); await page.waitForTimeout(300);
     await shot('k4-pause');
     await tap('ArrowDown'); await tap('Enter'); await page.waitForTimeout(500);

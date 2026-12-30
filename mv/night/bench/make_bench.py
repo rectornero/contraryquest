@@ -264,14 +264,20 @@ for i in range(32):
 save(win, "img/system/Window.png")
 
 
+# ---------------------------------------------------------------- ConQuest's look: stickers, icons, fonts (mv/night/assets)
+ASSETS = os.path.join(NIGHT, "assets")
+shutil.copytree(os.path.join(ASSETS, "img", "cqnight"), os.path.join(OUT, "img", "cqnight"))
+shutil.copytree(os.path.join(ASSETS, "fonts", "cqnight"), os.path.join(OUT, "fonts", "cqnight"))
+
 # ---------------------------------------------------------------- plugins
 os.makedirs(os.path.join(OUT, "js", "plugins"), exist_ok=True)
-for f in ["CQ_NightData.js", "CQ_Night.js"]:
+for f in ["CQ_NightData.js", "CQ_Night.js", "CQ_NightUI.js"]:
     shutil.copy(os.path.join(NIGHT, "plugins", f), os.path.join(OUT, "js", "plugins", f))
 shutil.copy(os.path.join(HERE, "Bench_Boot.js"), os.path.join(OUT, "js", "plugins", "Bench_Boot.js"))
 plugins = [
     {"name": "CQ_NightData", "status": True, "description": "", "parameters": {}},
     {"name": "CQ_Night", "status": True, "description": "", "parameters": {"Config file": "CQ_Night.json", "Title command": "Night test"}},
+    {"name": "CQ_NightUI", "status": True, "description": "", "parameters": {}},
     {"name": "Bench_Boot", "status": True, "description": "", "parameters": {}},
 ]
 open(os.path.join(OUT, "js", "plugins.js"), "w").write("var $plugins =\n" + json.dumps(plugins, indent=1) + ";\n")

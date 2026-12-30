@@ -1612,5 +1612,713 @@ CQ.NightData = {
   "laura_traceroute": "Traceroute",
   "laura_backdoor": "Backdoor",
   "laura_zero_day": "Zero Day"
+ },
+ "GIST": {
+  "nero_cheap_shot": [
+   "knives",
+   "Bouncing knives"
+  ],
+  "nero_feint": [
+   "decoy",
+   "A cardboard decoy"
+  ],
+  "nero_hit_run": [
+   "slash",
+   "Wide blade swing"
+  ],
+  "nero_called_shot": [
+   "snipe",
+   "Aimed long shot"
+  ],
+  "nero_gambit": [
+   "flurry",
+   "Seven phantom cuts"
+  ],
+  "nero_gambit_brave": [
+   "flurry",
+   "Ten cuts + shield"
+  ],
+  "nero_sleight": [
+   "orbit",
+   "Cards spin around him"
+  ],
+  "nero_sleight_playful": [
+   "orbit",
+   "Six cards + speed"
+  ],
+  "nero_smoke": [
+   "smoke",
+   "Smoke cloud: lost him"
+  ],
+  "nero_fan": [
+   "fan",
+   "Five knives in a fan"
+  ],
+  "nero_vanish": [
+   "vanish",
+   "Smoke, knives, untouchable"
+  ],
+  "nero_coin_toss": [
+   "coin",
+   "Blade hops 3 echoes"
+  ],
+  "nero_marked_card": [
+   "card",
+   "Card that explodes"
+  ],
+  "nero_jackpot": [
+   "jackpot",
+   "Twelve falling knives"
+  ],
+  "nero_steady_hand": [
+   "steady",
+   "Stand still: faster knives"
+  ],
+  "nero_pin": [
+   "pin",
+   "Pin 3 echoes down"
+  ],
+  "nero_flourish": [
+   "flourish",
+   "Cape twirl cuts around"
+  ],
+  "nero_riposte": [
+   "riposte",
+   "Next bite missed, cut back"
+  ],
+  "nero_cut_deck": [
+   "deck",
+   "Two arcs of cards"
+  ],
+  "nero_house": [
+   "house",
+   "Card tower that bursts"
+  ],
+  "nero_trick": [
+   "trick",
+   "Card jumps when they fall"
+  ],
+  "nero_duel": [
+   "duel",
+   "Spotlight: it takes +50%"
+  ],
+  "nero_composure": [
+   "composure",
+   "Fills Nerve, or blades"
+  ],
+  "nero_tripwire": [
+   "wire",
+   "A wire that trips them"
+  ],
+  "nero_afterimage": [
+   "afterimage",
+   "Walking leaves cut images"
+  ],
+  "nero_showstopper": [
+   "showstop",
+   "Full Nerve: a giant X"
+  ],
+  "nero_thousand_cuts": [
+   "cuts",
+   "Stacked cuts land at once"
+  ],
+  "nero_curtain_call": [
+   "curtain",
+   "Curtain drops, dazes"
+  ],
+  "charlotte_flare": [
+   "fireball",
+   "Lobbed fireball"
+  ],
+  "charlotte_kindle": [
+   "trail",
+   "Footsteps of fire"
+  ],
+  "charlotte_bolt": [
+   "breath",
+   "Flame breath cone"
+  ],
+  "charlotte_haze": [
+   "haze",
+   "Slowing heat haze"
+  ],
+  "charlotte_matchstick": [
+   "meteor",
+   "Meteor on a crowd"
+  ],
+  "charlotte_veil": [
+   "meteor",
+   "Calm meteor + shield"
+  ],
+  "charlotte_fuse": [
+   "fuse",
+   "A fuse that blows up"
+  ],
+  "charlotte_fuse_brave": [
+   "fuse",
+   "Bigger fuse, Mara guards"
+  ],
+  "charlotte_sparks": [
+   "embers",
+   "Three little embers"
+  ],
+  "charlotte_wildfire": [
+   "spread",
+   "Fire leaps echo to echo"
+  ],
+  "charlotte_bonfire": [
+   "tornado",
+   "Fire tornado"
+  ],
+  "charlotte_cinder": [
+   "blastjump",
+   "Blast that pushes back"
+  ],
+  "charlotte_backdraft": [
+   "backdraft",
+   "Suck in, blow out"
+  ],
+  "charlotte_phoenix": [
+   "phoenix",
+   "Firebird loop, heals"
+  ],
+  "charlotte_ember_rain": [
+   "rain",
+   "Embers rain on a strip"
+  ],
+  "charlotte_roman_candle": [
+   "candle",
+   "Candle fires 5 stars"
+  ],
+  "charlotte_ring_of_fire": [
+   "ring",
+   "Fire ring follows her"
+  ],
+  "charlotte_flashpoint": [
+   "flashpoint",
+   "Burning echoes burst"
+  ],
+  "charlotte_kiln": [
+   "kiln",
+   "Kiln: cools her, lobs fire"
+  ],
+  "charlotte_blowtorch": [
+   "torch",
+   "Jet that heats up"
+  ],
+  "charlotte_ash_cloud": [
+   "ash",
+   "Ash cloud: lost her"
+  ],
+  "charlotte_lantern_moths": [
+   "lanterns",
+   "Lanterns fly and burst"
+  ],
+  "charlotte_pinwheel": [
+   "pinwheel",
+   "Spinning wheel of fire"
+  ],
+  "charlotte_slag": [
+   "slag",
+   "Molten pool, Hot: bigger"
+  ],
+  "charlotte_thermal": [
+   "thermal",
+   "Lifts echoes, drops them"
+  ],
+  "charlotte_mantle": [
+   "mantle",
+   "Bites paid with Heat"
+  ],
+  "charlotte_bellows": [
+   "bellows",
+   "Hot huffs, Heat = harder"
+  ],
+  "charlotte_hearth": [
+   "hearth",
+   "Hearth keeps her Heat"
+  ],
+  "charlotte_stoke": [
+   "stoke",
+   "Every fire flares up"
+  ],
+  "charlotte_salamander": [
+   "salamander",
+   "Pet salamander spits fire"
+  ],
+  "aria_arrow": [
+   "diag",
+   "Four arrows that mend"
+  ],
+  "aria_soft_word": [
+   "listen",
+   "Echoes stop to listen"
+  ],
+  "aria_welcome": [
+   "hug",
+   "Warm push-off ring"
+  ],
+  "aria_open_arms": [
+   "hug",
+   "Push off + shield"
+  ],
+  "aria_garden": [
+   "garden",
+   "Garden that halts echoes"
+  ],
+  "aria_garden_playful": [
+   "garden",
+   "Bigger garden party"
+  ],
+  "aria_volley": [
+   "diag",
+   "Arrows that mend more"
+  ],
+  "aria_volley_focused": [
+   "diag",
+   "Sharper, warmer arrows"
+  ],
+  "aria_hum": [
+   "aura",
+   "A halo that slows"
+  ],
+  "aria_firm_word": [
+   "shout",
+   "A wall of sound"
+  ],
+  "aria_chorus": [
+   "wave",
+   "Song wave across the field"
+  ],
+  "aria_petals": [
+   "boomerang",
+   "Petals out and back"
+  ],
+  "aria_thornhedge": [
+   "hedge",
+   "A wall of thorns"
+  ],
+  "aria_bloom": [
+   "flower",
+   "Flower that shoots petals"
+  ],
+  "aria_lullaby": [
+   "lullaby",
+   "Slow song, echoes nap"
+  ],
+  "aria_canon": [
+   "canon",
+   "Notes the choir sings back"
+  ],
+  "aria_call": [
+   "call",
+   "Each choir member answers"
+  ],
+  "aria_rehearsal": [
+   "rehearse",
+   "New singers, faster choir"
+  ],
+  "aria_serenade": [
+   "serenade",
+   "Song ribbon grows stronger"
+  ],
+  "aria_ivy": [
+   "ivy",
+   "Ivy runners catch echoes"
+  ],
+  "aria_seedlings": [
+   "seeds",
+   "Seeds sprout, puff petals"
+  ],
+  "aria_bramble": [
+   "bramble",
+   "Thorn ring bounces them"
+  ],
+  "aria_cradle": [
+   "cradle",
+   "Bubble takes 3 bites"
+  ],
+  "aria_harmonize": [
+   "strings",
+   "Song strings to her choir"
+  ],
+  "aria_wind_chimes": [
+   "chimes",
+   "Chimes ring when they come"
+  ],
+  "aria_dawn_chorus": [
+   "dawn",
+   "Choir rings shine and mend"
+  ],
+  "aria_crescendo": [
+   "crescendo",
+   "Choir swells, then bursts"
+  ],
+  "aria_nightingale": [
+   "bird",
+   "Bird sings at toughest"
+  ],
+  "mara_charge": [
+   "shove",
+   "Shove wave forward"
+  ],
+  "mara_brace": [
+   "brace",
+   "Slam + Stoneguard"
+  ],
+  "mara_stomp": [
+   "quake",
+   "Quake ring"
+  ],
+  "mara_haymaker": [
+   "haymaker",
+   "One huge punch"
+  ],
+  "mara_comet": [
+   "beam",
+   "Hammer shock lane"
+  ],
+  "mara_comet_focused": [
+   "beam",
+   "Wider shock lane"
+  ],
+  "mara_bedrock": [
+   "fissure",
+   "Six cracks of spikes"
+  ],
+  "mara_headbutt": [
+   "uppercut",
+   "Launch them up"
+  ],
+  "mara_wrecking_ball": [
+   "boulder",
+   "Rolling boulder"
+  ],
+  "mara_avalanche": [
+   "landslide",
+   "A rolling earth wall"
+  ],
+  "mara_second_wind": [
+   "roar",
+   "A roar that heals"
+  ],
+  "mara_iron_wall": [
+   "wall",
+   "Stone wall pops up"
+  ],
+  "mara_unbreakable": [
+   "aftershock",
+   "Three quakes + heal"
+  ],
+  "mara_seethe": [
+   "seethe",
+   "Heat ring, grows with Rage"
+  ],
+  "mara_pummel": [
+   "pummel",
+   "Drumroll of hammer taps"
+  ],
+  "mara_boiling_point": [
+   "boil",
+   "Vents all Rage at once"
+  ],
+  "mara_tantrum": [
+   "tantrum",
+   "Slam left, right, left"
+  ],
+  "mara_last_stand": [
+   "stand",
+   "Low Grit: blast, Grit back"
+  ],
+  "mara_epicentre": [
+   "epicentre",
+   "Mark, then quake rings"
+  ],
+  "mara_lodestone": [
+   "lodestone",
+   "A stone that draws echoes"
+  ],
+  "mara_battering_ram": [
+   "ram",
+   "Stone pillar carries them"
+  ],
+  "mara_hammer_throw": [
+   "hammerthrow",
+   "Hammer loops out and back"
+  ],
+  "mara_rockslide": [
+   "rockslide",
+   "Rage: boulders rain down"
+  ],
+  "mara_fault_line": [
+   "fault",
+   "Crack bursts under them"
+  ],
+  "mara_giants_fist": [
+   "fist",
+   "Huge fist on the toughest"
+  ],
+  "mara_grudge": [
+   "grudge",
+   "Punches the worst biter"
+  ],
+  "mara_millstone": [
+   "millstone",
+   "Stone wheel circles her"
+  ],
+  "mara_pebble_shell": [
+   "shell",
+   "Pebbles soak bites"
+  ],
+  "mara_sinkhole": [
+   "sinkhole",
+   "Pit pulls in, slams shut"
+  ],
+  "mara_standing_stones": [
+   "stones",
+   "Stones throw them back"
+  ],
+  "mara_thunderclap": [
+   "clap",
+   "Clap stops echoes near"
+  ],
+  "zephir_tick": [
+   "knock",
+   "Tick an echo back"
+  ],
+  "zephir_rewind": [
+   "rewind",
+   "Rewind lost breath"
+  ],
+  "zephir_stall": [
+   "stasis",
+   "Bubble of stopped time"
+  ],
+  "zephir_fast_forward": [
+   "hurry",
+   "Run fast for 3 s"
+  ],
+  "zephir_hour": [
+   "clock",
+   "Giant freezing clock"
+  ],
+  "zephir_hour_playful": [
+   "clock",
+   "Bigger clock + speed"
+  ],
+  "zephir_overtime": [
+   "rewind",
+   "Rewind + fast-forward"
+  ],
+  "zephir_snooze": [
+   "snooze",
+   "Echoes doze off"
+  ],
+  "zephir_second_hand": [
+   "sweep",
+   "Clock hand sweep"
+  ],
+  "zephir_alarm": [
+   "timebomb",
+   "Alarm pulls, then freezes"
+  ],
+  "zephir_skip": [
+   "replay",
+   "The blow lands twice"
+  ],
+  "zephir_deadline": [
+   "doom",
+   "Countdown on three"
+  ],
+  "zephir_loop": [
+   "loop",
+   "Your past self returns"
+  ],
+  "zephir_pendulum": [
+   "pendulum",
+   "Pendulum swings 3 times"
+  ],
+  "zephir_cuckoo": [
+   "cuckoo",
+   "Cuckoo pecks and strikes"
+  ],
+  "zephir_gears": [
+   "gears",
+   "Cogs grind and slow"
+  ],
+  "zephir_hourglass": [
+   "hourglass",
+   "Sand slows, then stops"
+  ],
+  "zephir_time_out": [
+   "timeout",
+   "Touch him: frozen"
+  ],
+  "zephir_pause": [
+   "pause",
+   "Pause: hits held in full"
+  ],
+  "zephir_ripple": [
+   "ripple",
+   "Landing time ripples"
+  ],
+  "zephir_overdue": [
+   "overdue",
+   "Held time lands x2"
+  ],
+  "zephir_rerun": [
+   "rerun",
+   "Past self walks your path"
+  ],
+  "zephir_dejavu": [
+   "dejavu",
+   "Last skill plays again"
+  ],
+  "zephir_borrowed": [
+   "borrow",
+   "Low breath: heal + Clock"
+  ],
+  "zephir_freeze_frame": [
+   "frame",
+   "Frame stops a crowd"
+  ],
+  "zephir_interest": [
+   "interest",
+   "Held time grows 30%"
+  ],
+  "zephir_wind_up": [
+   "windup",
+   "Alarm ticks, rings, lands"
+  ],
+  "zephir_time_loop": [
+   "timeloop",
+   "Hits replay at half"
+  ],
+  "laura_ping": [
+   "ping",
+   "Mark: next hit x2"
+  ],
+  "laura_audit": [
+   "scan",
+   "Scan: mark and slow"
+  ],
+  "laura_root": [
+   "root",
+   "Crowd fights itself"
+  ],
+  "laura_root_focused": [
+   "root",
+   "Bigger takeover"
+  ],
+  "laura_hotfix": [
+   "mend",
+   "Patch: heal + shield"
+  ],
+  "laura_throttle": [
+   "lag",
+   "Lag field"
+  ],
+  "laura_safe_mode": [
+   "cage",
+   "Cage that freezes"
+  ],
+  "laura_firewall": [
+   "firewall",
+   "Ring that throws out"
+  ],
+  "laura_flood": [
+   "chain",
+   "Lightning chain of 5"
+  ],
+  "laura_lockdown": [
+   "firewall",
+   "Wide firewall + shield"
+  ],
+  "laura_traceroute": [
+   "drone",
+   "A zapping drone"
+  ],
+  "laura_backdoor": [
+   "portal",
+   "Portal that slams"
+  ],
+  "laura_zero_day": [
+   "virus",
+   "A virus that spreads"
+  ],
+  "laura_ddos": [
+   "ddos",
+   "Packets load the toughest"
+  ],
+  "laura_uplink": [
+   "uplink",
+   "Data column slams a crowd"
+  ],
+  "laura_sentry": [
+   "sentry",
+   "Sentry fires through"
+  ],
+  "laura_fork": [
+   "fork",
+   "Bot splits up to eight"
+  ],
+  "laura_encrypt": [
+   "encrypt",
+   "Blocks three bites"
+  ],
+  "laura_backup": [
+   "backup",
+   "Programs come back once"
+  ],
+  "laura_logicbomb": [
+   "logicbomb",
+   "Bomb waits for three"
+  ],
+  "laura_honeypot": [
+   "honeypot",
+   "Sticky lure for echoes"
+  ],
+  "laura_defrag": [
+   "defrag",
+   "Crowd in a row, scanned"
+  ],
+  "laura_spam": [
+   "spam",
+   "Pop-ups stick 4 echoes"
+  ],
+  "laura_bluescreen": [
+   "bluescreen",
+   "Marked echoes crash"
+  ],
+  "laura_compile": [
+   "compile",
+   "Every program blasts"
+  ],
+  "laura_overclock": [
+   "overclock",
+   "Programs twice as fast"
+  ],
+  "laura_worm": [
+   "worm",
+   "Worm spreads, bites, marks"
+  ],
+  "encore": "+1 shot per attack",
+  "crescendo": "+20% damage",
+  "tempo": "Attacks 12% faster",
+  "reach": "Shots go further",
+  "shoes": "+12% move speed",
+  "trumpet": "Grab Terasparks from afar",
+  "thermos": "+25 max breath",
+  "muffler": "Finale fills faster",
+  "duet": "Partner hits harder",
+  "catcher": "Terasparks worth +20%",
+  "bass": "Shockwave every few s",
+  "lullaby": "Calm gives breath back",
+  "metronome": "Every 4th hit x2",
+  "feedback": "Stronger per Stage lit",
+  "ovation": "Finale gives breath",
+  "afterparty": "Echoes drop flasks",
+  "glass": "+35% dmg, -25 breath",
+  "roadie": "Stages light faster"
  }
 };

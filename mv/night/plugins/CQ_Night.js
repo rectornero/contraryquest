@@ -1777,6 +1777,7 @@ var CQ = window.CQ = window.CQ || {};
 
     // node tests load this file too
     if (typeof module !== 'undefined') { module.exports = { Night: Night, Stage: Stage, Tree: Tree, BOSSES: BOSSES, K: K }; }
+    CQ.NightKit = { D: D, Tree: Tree, NAMES: NAMES, COLS: COLS, BOSSES: BOSSES, NIGHT: NIGHT, DAWN_AT: DAWN_AT, MAX_LV: MAX_LV, K: K };   // for CQ_NightUI
     if (typeof Scene_Base === 'undefined') { return; }
 
     //==================================================================================================================
@@ -1989,196 +1990,7 @@ var CQ = window.CQ = window.CQ || {};
         Object.keys(this.echoSprites).forEach(function (id) { self.tilemap.removeChild(self.echoSprites[id]); });
     };
 
-    // ------------------------------------------------------------------ the HUD (redrawn a few times a second)
-    function Sprite_NightHud(night) { this.initialize(night); }
-    Sprite_NightHud.prototype = Object.create(Sprite.prototype);
-    Sprite_NightHud.prototype.constructor = Sprite_NightHud;
-    Sprite_NightHud.prototype.initialize = function (night) {
-        Sprite.prototype.initialize.call(this, new Bitmap(Graphics.width, Graphics.height));
-        this.night = night; this._t = 0;
-    };
-    Sprite_NightHud.prototype.update = function () {
-        Sprite.prototype.update.call(this);
-        if (this._t-- > 0) { return; }
-        this._t = 4;
-        this.redraw();
-    };
-    Sprite_NightHud.prototype.bar = function (x, y, w, h, k, col, back) {
-        var b = this.bitmap;
-        b.fillRect(x - 2, y - 2, w + 4, h + 4, 'rgba(20,16,12,0.75)');
-        b.fillRect(x, y, w, h, back || 'rgba(255,255,255,0.12)');
-        b.fillRect(x, y, Math.round(w * clamp(k, 0, 1)), h, col);
-    };
-    Sprite_NightHud.prototype.redraw = function () {
-        var b = this.bitmap, n = this.night, W = Graphics.width, H = Graphics.height;
-        b.clear();
-        b.fontSize = 20;
-        // top: level and notes
-        b.textColor = '#fff4d8';
-        b.drawText('Lv ' + n.level, 20, 12, 90, 28);
-        this.bar(110, 20, W - 520, 14, n.xp / n.need(), '#ffe27a');
-        // song part and time
-        var p = n.part(), names = ['Overture', 'Build', 'The Drop', 'Coda', 'Dawn'];
-        var left = Math.max(0, Math.ceil(NIGHT - n.songT));
-        b.drawText(names[p] + '  ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2), W - 390, 12, 200, 28, 'right');
-        b.drawText('Score ' + n.score, W - 180, 12, 160, 28, 'right');
-        // bottom left: breath
-        var L = n.lead;
-        b.drawText(NAMES[n.leadId] + ' · Breath', 20, H - 76, 300, 24);
-        this.bar(20, H - 46, 300, 18, L.hp / L.max, L.hp / L.max < 0.3 ? '#ff6b5a' : '#7ee08a');
-        b.fontSize = 16;
-        b.drawText(Math.max(0, Math.ceil(L.hp)) + ' / ' + Math.round(L.max), 20, H - 47, 300, 20, 'center');
-        // Volume
-        b.fontSize = 20;
-        b.drawText(n.hushing ? 'Volume (hushing)' : 'Volume', 360, H - 76, 260, 24);
-        this.bar(360, H - 46, 220, 18, n.vol / 100, n.vol > 70 ? '#ff9a4a' : '#9ad0ff');
-        // Duet gauges
-        b.drawText(n.bondLead >= 1 && n.bondPartner >= 1 ? 'Bond Skill ready (E)' : 'Duet', W - 340, H - 76, 320, 24, 'right');
-        this.bar(W - 330, H - 50, 150, 12, n.bondLead, css(COLS[n.leadId]));
-        this.bar(W - 170, H - 50, 150, 12, n.bondPartner, css(COLS[n.partnerId]));
-        // boss breath
-        var boss = n.echoes.filter(function (e) { return e.k === 'boss'; })[0];
-        if (boss) {
-            b.drawText(BOSSES[n.bossId].name, W / 2 - 300, 46, 600, 26, 'center');
-            this.bar(W / 2 - 300, 76, 600, 12, boss.hp / boss.max, '#7fc8ff');
-        }
-        // the line someone says
-        if (n.lineT > 0 && n.lineS) {
-            b.fontSize = 20;
-            var tw = Math.min(b.measureTextWidth(n.lineS) + 40, W - 80);
-            b.fillRect(W / 2 - tw / 2, H - 140, tw, 34, 'rgba(20,16,12,0.7)');
-            b.drawText(n.lineS, W / 2 - tw / 2 + 20, H - 137, tw - 40, 28, 'center');
-        }
-        // skills held
-        b.fontSize = 15;
-        var self = this, x = 20;
-        Object.keys(n.skills).forEach(function (id) {
-            var s = Tree.name(id) + ' ' + n.skills[id];
-            var w = b.measureTextWidth(s) + 16;
-            b.fillRect(x, H - 108, w, 22, 'rgba(20,16,12,0.6)');
-            b.drawText(s, x + 8, H - 107, w, 20);
-            x += w + 6;
-        });
-    };
-
-    // ------------------------------------------------------------------ the Setlist window
-    function Window_Setlist() { this.initialize.apply(this, arguments); }
-    Window_Setlist.prototype = Object.create(Window_Selectable.prototype);
-    Window_Setlist.prototype.constructor = Window_Setlist;
-    Window_Setlist.prototype.initialize = function (night) {
-        this.night = night;
-        var w = Math.min(Graphics.boxWidth - 80, 1080), h = 380;
-        Window_Selectable.prototype.initialize.call(this, (Graphics.boxWidth - w) / 2, (Graphics.boxHeight - h) / 2 - 20, w, h);
-        this.refresh();
-        this.select(0);
-        this.activate();
-    };
-    Window_Setlist.prototype.items = function () {
-        var n = this.night, out = n.hand.slice();
-        if (n.held) { out.push('held'); }
-        out.push('reroll');
-        return out;
-    };
-    Window_Setlist.prototype.maxItems = function () { return this.night ? this.items().length : 0; };
-    Window_Setlist.prototype.maxCols = function () { return Math.max(this.night.hand.length, 1); };
-    Window_Setlist.prototype.itemHeight = function () { return 250; };
-    Window_Setlist.prototype.itemRect = function (index) {
-        var cards = this.night.hand.length, cw = this.contentsWidth();
-        if (index < cards) {
-            var w = Math.floor((cw - (cards - 1) * 12) / cards);
-            return new Rectangle(index * (w + 12), 34, w, 250);
-        }
-        var extra = index - cards, n = this.maxItems() - cards, bw = 300;
-        var x0 = (cw - n * bw - (n - 1) * 12) / 2;
-        return new Rectangle(x0 + extra * (bw + 12), 296, bw, 36);
-    };
-    Window_Setlist.prototype.maxPageRows = function () { return 99; };   // cards and buttons all show at once, no scrolling
-    Window_Setlist.prototype.topIndex = function () { return 0; };
-    Window_Setlist.prototype.ensureCursorVisible = function () {};
-    Window_Setlist.prototype.cursorDown = function () { if (this.index() < this.night.hand.length) { this.select(this.night.hand.length); } };
-    Window_Setlist.prototype.cursorUp = function () { if (this.index() >= this.night.hand.length) { this.select(0); } };
-    Window_Setlist.prototype.cursorRight = function () { if (this.index() < this.maxItems() - 1) { this.select(this.index() + 1); } };
-    Window_Setlist.prototype.cursorLeft = function () { if (this.index() > 0) { this.select(this.index() - 1); } };
-    Window_Setlist.prototype.refresh = function () {
-        this.contents.clear();
-        this.resetFontSettings();
-        this.changeTextColor(this.systemColor());
-        var title = 'Setlist · Level ' + this.night.level + (this.night.leadId === 'laura' ? '   (H: Laura holds the card)' : '') + '   (R: reroll)';
-        this.drawText(title, 0, 0, this.contentsWidth(), 'center');
-        this.drawAllItems();
-    };
-    Window_Setlist.prototype.drawItem = function (index) {
-        var n = this.night, id = this.items()[index], r = this.itemRect(index);
-        this.resetFontSettings();
-        if (id === 'reroll' || id === 'held') {
-            this.contents.fillRect(r.x, r.y, r.width, r.height, 'rgba(255,255,255,0.08)');
-            this.changeTextColor(this.normalColor());
-            var s = id === 'reroll' ? 'Reroll (+15 Volume)' : 'Use held: ' + n.card(n.held).name;
-            this.drawText(s, r.x, r.y, r.width, 'center');
-            return;
-        }
-        var c = n.card(id), odds = n.handOdds && n.handOdds[id] !== undefined ? Math.round(n.handOdds[id] * 1000) / 10 + '%' : (c.kind === 'hm' ? 'ready' : '');
-        this.contents.fillRect(r.x, r.y, r.width, r.height, c.kind === 'hm' ? 'rgba(255,210,120,0.18)' : 'rgba(255,255,255,0.08)');
-        this.contents.fontSize = 22;
-        this.changeTextColor(c.kind === 'hm' ? this.textColor(17) : this.normalColor());
-        this.drawText(c.name, r.x + 10, r.y + 6, r.width - 20);
-        this.contents.fontSize = 16;
-        this.changeTextColor(this.systemColor());
-        this.drawText((c.kind === 'help' ? 'Helper' : c.kind === 'hm' ? 'Harmony' : c.kind === 'lv' ? 'Level up' : 'New skill') + (c.max > 1 ? '  ' + c.have + '/' + c.max : ''), r.x + 10, r.y + 38, r.width - 20);
-        this.drawText(odds ? 'Odds ' + odds : '', r.x + 10, r.y + 38, r.width - 20, 'right');
-        this.changeTextColor(this.normalColor());
-        this.drawWrapped(c.line, r.x + 10, r.y + 70, r.width - 20, 5);
-        if (c.hint) { this.changeTextColor(this.textColor(24)); this.drawWrapped(c.hint, r.x + 10, r.y + 196, r.width - 20, 2); }
-    };
-    Window_Setlist.prototype.drawWrapped = function (text, x, y, w, maxLines) {
-        var words = String(text).split(' '), line = '', lines = 0, lh = 22;
-        for (var i = 0; i < words.length; i++) {
-            var t = line ? line + ' ' + words[i] : words[i];
-            if (this.textWidth(t) > w && line) {
-                this.drawText(line, x, y + lines * lh, w);
-                lines++; line = words[i];
-                if (lines >= maxLines) { return; }
-            } else { line = t; }
-        }
-        if (line && lines < maxLines) { this.drawText(line, x, y + lines * lh, w); }
-    };
-
-    // ------------------------------------------------------------------ pause
-    function Window_NightPause() { this.initialize.apply(this, arguments); }
-    Window_NightPause.prototype = Object.create(Window_Command.prototype);
-    Window_NightPause.prototype.constructor = Window_NightPause;
-    Window_NightPause.prototype.initialize = function () { Window_Command.prototype.initialize.call(this, 0, 0); };
-    Window_NightPause.prototype.windowWidth = function () { return 360; };
-    Window_NightPause.prototype.makeCommandList = function () { this.addCommand('Resume', 'resume'); this.addCommand('End the night here', 'end'); };
-
-    // ------------------------------------------------------------------ the end card
-    function Window_NightEnd() { this.initialize.apply(this, arguments); }
-    Window_NightEnd.prototype = Object.create(Window_Command.prototype);
-    Window_NightEnd.prototype.constructor = Window_NightEnd;
-    Window_NightEnd.prototype.initialize = function (info) {
-        this.info = info;
-        Window_Command.prototype.initialize.call(this, 0, 0);
-        this.x = (Graphics.boxWidth - this.width) / 2; this.y = (Graphics.boxHeight - this.height) / 2;
-    };
-    Window_NightEnd.prototype.windowWidth = function () { return 560; };
-    Window_NightEnd.prototype.numVisibleRows = function () { return 1; };
-    Window_NightEnd.prototype.windowHeight = function () { return 360; };
-    Window_NightEnd.prototype.makeCommandList = function () { this.addCommand(this.info.dawn ? 'Take a bow' : 'Wake up', 'ok'); };
-    Window_NightEnd.prototype.itemRect = function (index) { return new Rectangle(0, this.contentsHeight() - this.itemHeight(), this.contentsWidth(), this.itemHeight()); };
-    Window_NightEnd.prototype.refresh = function () {
-        Window_Command.prototype.refresh.call(this);
-        var i = this.info;
-        if (!i) { return; }
-        this.changeTextColor(this.systemColor());
-        this.drawText(i.dawn ? 'Dawn over Enetia' : 'The crew naps till dawn', 0, 0, this.contentsWidth(), 'center');
-        this.changeTextColor(this.normalColor());
-        var rows = [['Score', i.score], ['Echoes hushed', i.hushed], ['Level', i.level], ['Harmonies', i.harmonies], ['Bond Skills', i.bonds], ['Boss', i.boss ? 'sent home' : 'took a bow']];
-        var self = this;
-        rows.forEach(function (r, k) { self.drawText(r[0], 40, 44 + k * 30, 300); self.drawText(String(r[1]), 40, 44 + k * 30, self.contentsWidth() - 80, 'right'); });
-        this.contents.fontSize = 18;
-        this.drawText(NAMES[i.lead] + ': ' + i.line, 0, 232, this.contentsWidth(), 'center');
-        this.resetFontSettings();
-    };
+    // The HUD, the Setlist, pause and the end card are drawn by CQ_NightUI.js in ConQuest's own look (no MV windows).
 
     // ------------------------------------------------------------------ the scene
     function Scene_CQNight() { this.initialize.apply(this, arguments); }
@@ -2197,9 +2009,12 @@ var CQ = window.CQ = window.CQ || {};
             auto: !!o.auto, seed: o.seed, tune: stageCfg.tune });
         CQ.Night.current = this.night;
         this.view = new NightView(this, this.night);
-        this.hud = new Sprite_NightHud(this.night);
+        var UI = CQ.NightUI;
+        if (!UI) { throw new Error('CQ_Night needs CQ_NightUI.js below it in the plugin list (it draws the HUD and the Setlist).'); }
+        this.hud = new UI.Hud(this.night);
         this.addChild(this.hud);
-        this.createWindowLayer();
+        this._layer = new Sprite();   // Setlist, pause and end card go here, above the HUD
+        this.addChild(this._layer);
         var self = this;
         this.night.listeners.setlist = function () { self.openSetlist(); };
         this.night.listeners.resume = function () { self.closeSetlist(); };
@@ -2225,6 +2040,9 @@ var CQ = window.CQ = window.CQ || {};
         if (Input.isPressed('right')) { d.x += 1; }
         if (Input.isPressed('up') || wHeld) { d.y -= 1; }
         if (Input.isPressed('down')) { d.y += 1; }
+        var tapped = CQ.NightUI.tap();
+        if (tapped && this.hud.pauseHit(tapped)) { this.openPause(); return; }
+        if (tapped && this.hud.bondHit(tapped)) { n.bond(); return; }
         if (d.x === 0 && d.y === 0 && TouchInput.isPressed() && !rightHeld) {   // hold the mouse or a finger on the stage
             var tw = $gameMap.tileWidth(), th = $gameMap.tileHeight();
             var wx = (TouchInput.x + $gameMap.displayX() * tw) / K, wy = (TouchInput.y + $gameMap.displayY() * th) / K;
@@ -2237,49 +2055,43 @@ var CQ = window.CQ = window.CQ || {};
     };
     Scene_CQNight.prototype.update = function () {
         var n = this.night;
-        if (this._fresh) { this._fresh.activate(); this._fresh = null; }   // opened last frame: listens from now on
-        if (n.phase === 'play' && !this._pause) {
+        if (n.phase === 'play' && !this._pause && !this._end) {
             this.readInput();
             for (var i = 0; i < (CQ.Night.steps || 1) && n.phase === 'play'; i++) { n.tick(1 / 60); }   // steps > 1: test runs only
-            if (Input.isTriggered('cancel') || Input.isTriggered('menu')) { this.openPause(); }
+            if (!this._pause && (Input.isTriggered('cancel') || Input.isTriggered('menu'))) { this.openPause(); }
         } else if (n.phase === 'setlist' && this._setlist) {
-            if (Input.isTriggered('cqreroll')) { n.reroll(); } else if (Input.isTriggered('cqhold')) { n.hold(Math.min(this._setlist.index(), n.hand.length - 1)); }
+            var act = this._setlist.input();
+            if (act) {
+                if (act.take !== undefined) { SoundManager.playOk(); n.take(act.take); }
+                else if (act.hold !== undefined) { SoundManager.playOk(); n.hold(act.hold); if (this._setlist) { this._setlist.refresh(); } }
+                else if (act.reroll) { SoundManager.playOk(); n.reroll(); }
+                else if (act.held) { SoundManager.playOk(); n.takeHeld(); }
+            }
         }
         this.view.update();
         Scene_Base.prototype.update.call(this);
     };
-    // A window opened by a key press would read that same press in its first frame (Escape would close the pause at
-    // once): it waits one frame before it listens.
-    Scene_CQNight.prototype.addFresh = function (w) { w.deactivate(); this._fresh = w; this.addWindow(w); };
     Scene_CQNight.prototype.openSetlist = function () {
-        this.closeSetlist();
-        this._setlist = new Window_Setlist(this.night);
-        var self = this;
-        this._setlist.setHandler('ok', function () {
-            var id = self._setlist.items()[self._setlist.index()];
-            if (id === 'reroll') { self.night.reroll(); } else if (id === 'held') { self.night.takeHeld(); } else { self.night.take(self._setlist.index()); }
-        });
-        this.addFresh(this._setlist);
+        if (this._setlist) { this._setlist.refresh(); return; }   // a reroll or a held card: same sheet, new cards
+        this._setlist = new CQ.NightUI.Setlist(this.night);
+        this._layer.addChild(this._setlist);
         this.sfx('deal');
     };
     Scene_CQNight.prototype.closeSetlist = function () {
-        if (this._setlist) { this._windowLayer.removeChild(this._setlist); this._setlist = null; }
+        if (this._setlist) { this._layer.removeChild(this._setlist); this._setlist = null; }
     };
     Scene_CQNight.prototype.openPause = function () {
-        var w = new Window_NightPause(), self = this;
-        w.x = (Graphics.boxWidth - w.width) / 2; w.y = (Graphics.boxHeight - w.height) / 2;
-        w.setHandler('resume', function () { self._windowLayer.removeChild(w); self._pause = null; });
-        w.setHandler('cancel', function () { self._windowLayer.removeChild(w); self._pause = null; });
-        w.setHandler('end', function () { self._windowLayer.removeChild(w); self._pause = null; self.night.end(false); });
-        this._pause = w;
-        this.addFresh(w);
+        var self = this;
+        var close = function () { self._layer.removeChild(self._pause); self._pause = null; };
+        this._pause = CQ.NightUI.pause(close, function () { close(); self.night.end(false); });
+        this._layer.addChild(this._pause);
     };
     Scene_CQNight.prototype.openEnd = function (info) {
         this.closeSetlist();
-        var w = new Window_NightEnd(info), self = this;
-        w.setHandler('ok', function () { self.finish(info); });
-        this.addFresh(w);
-        this._end = w;
+        if (this._pause) { this._layer.removeChild(this._pause); this._pause = null; }
+        var self = this, stage = ((cfg().stages || {})[(this._opts || {}).stage] || {}).name || 'Enetia';
+        this._end = CQ.NightUI.end(info, stage, function () { self.finish(info); });
+        this._layer.addChild(this._end);
         if (this.night.auto) { setTimeout(function () { self.finish(info); }, 1500); }
     };
     Scene_CQNight.prototype.finish = function (info) {

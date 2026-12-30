@@ -2,7 +2,9 @@
 """Write plugins/CQ_NightData.js: ConQuest's rules and numbers, taken from the Godot game's tables.
 
 Source: rectornero/starchasers conquest/scripts/night/night.gd and tree.gd (ConQuest 0.4.0, main 30 Dec 2026).
-Usage: python3 make_data.py <starchasers conquest/scripts/night dir>
+Usage: python3 make_data.py <starchasers conquest/scripts/night dir> [stickers.gd]
+stickers.gd (the sticker branch, claude/project-thread-bnxtic, 22 Dec) gives the short card words (GIST) for the
+Setlist cards; the rules stay main's.
 The tables are copied as they are (they hold the tuning); only the lines that name Sonnet places are rewritten
 for Enetia in CQ_Night.js itself.
 """
@@ -14,12 +16,17 @@ def grab(f, names):
     return json.loads(out)
 night = grab("night.gd", ["KITS", "COLS", "DIFF", "REMIXES", "RIDERS", "CARDS", "ECHO", "PARTS", "ECHO_ART", "NAMES"])
 tree = grab("tree.gd", ["TREE", "LOCKS", "PLAY", "NAMES"])
+gist = {}
+if len(sys.argv) > 2:
+    out = subprocess.check_output([sys.executable, "-I", os.path.join(HERE, "gd2json.py"), sys.argv[2], "GIST"])
+    gist = json.loads(out)["GIST"]
 data = {
     "source": "ConQuest 0.4.0 (rectornero/starchasers conquest/, main, 30 Dec 2026)",
     "KITS": night["KITS"], "COLS": night["COLS"], "DIFF": night["DIFF"], "REMIXES": night["REMIXES"],
     "RIDERS": night["RIDERS"], "CARDS": night["CARDS"], "ECHO": night["ECHO"], "PARTS": night["PARTS"],
     "ECHO_ART": night["ECHO_ART"], "CREW_NAMES": night["NAMES"],
     "TREE": tree["TREE"], "LOCKS": tree["LOCKS"], "PLAY": tree["PLAY"], "SKILL_NAMES": tree["NAMES"],
+    "GIST": gist,
 }
 out = os.path.join(os.path.dirname(HERE), "plugins", "CQ_NightData.js")
 with open(out, "w") as f:
