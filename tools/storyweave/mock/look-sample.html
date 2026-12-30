@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Artache StoryWeave · look sample (step 0)</title>
+<!-- Look sample only: a still mock for Nero's OK on the style. Sample lines and placeholder tiles; nothing here is canon.
+     The real tool will bundle its fonts (OFL) so it works offline; this mock links them. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#F4EEDF; --panel:#FBF7EC; --rule:#DCCFB3; --ink:#23305A; --ink2:#4D5677; --ink3:#6E7590;
+  --madder:#B03A2E; --saffron:#D99A1E; --woad:#3D6FA8; --weld:#7C8C22; --plum:#7A4E86; --loom:#1C2647;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#C9BFA8;font-family:'Alegreya Sans',sans-serif;color:var(--ink)}
+.screen{width:1600px;height:1000px;margin:0 auto 40px;background:var(--paper);display:grid;grid-template-columns:96px 1fr;grid-template-rows:72px 1fr;position:relative;overflow:hidden;
+  background-image:repeating-linear-gradient(0deg,rgba(35,48,90,.035) 0 1px,transparent 1px 6px),repeating-linear-gradient(90deg,rgba(35,48,90,.03) 0 1px,transparent 1px 6px)}
+/* top bar */
+.top{grid-column:1/3;display:flex;align-items:center;gap:28px;padding:0 28px;background:var(--loom);color:#F4EEDF}
+.brand{font-family:'Alegreya',serif;font-weight:800;font-size:26px;letter-spacing:.01em;display:flex;align-items:center;gap:12px}
+.brand .knot{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--madder) 0 25%,var(--saffron) 0 50%,var(--woad) 0 75%,var(--weld) 0)}
+.brand small{font-family:'Alegreya Sans';font-weight:500;font-size:15px;color:#C9CDE0;margin-left:4px}
+.proj{font-size:17px;color:#DCDFEC}
+.step{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:16px;color:#DCDFEC}
+.slider{width:360px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--saffron) 0 42%,#3A4570 42%);position:relative}
+.slider:after{content:"";position:absolute;left:42%;top:-7px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#F4EEDF;border:4px solid var(--saffron)}
+.step b{color:#fff;font-weight:700}
+.btn{font:500 16px 'Alegreya Sans';padding:8px 16px;border-radius:20px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink)}
+.btn.solid{background:var(--ink);color:#F4EEDF}
+.top .btn{border-color:#8A93BA;background:transparent;color:#F4EEDF}
+/* rail */
+.rail{background:#EAE2CD;border-right:1.5px solid var(--rule);display:flex;flex-direction:column;align-items:center;padding-top:18px;gap:8px}
+.ri{width:76px;padding:10px 0 8px;border-radius:14px;text-align:center;font-size:14px;color:var(--ink2)}
+.ri i{display:block;width:30px;height:30px;margin:0 auto 6px;border-radius:9px;border:2.5px solid var(--ink2)}
+.ri.on{background:var(--ink);color:#F4EEDF}.ri.on i{border-color:var(--saffron)}
+.ri.i2 i{border-radius:50%}.ri.i3 i{border-radius:3px 14px}.ri.i4 i{border-style:dashed}.ri.i5 i{border-radius:50% 50% 8px 50%}
+.main{position:relative;padding:24px 28px;overflow:hidden}
+h1{font-family:'Alegreya',serif;font-weight:800;font-size:30px;margin:0 0 4px}
+.sub{font-size:17px;color:var(--ink3);margin:0 0 18px}
+.panel{background:var(--panel);border:1.5px solid var(--rule);border-radius:18px;box-shadow:0 2px 0 rgba(35,48,90,.06)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:4px 11px;border-radius:14px;background:#EFE7D3;color:var(--ink);border:1px solid var(--rule)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.face{width:52px;height:52px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font:700 19px 'Alegreya';color:#F4EEDF;border:2px solid var(--ink)}
+.ph{position:absolute;font-size:13px;color:var(--ink3);font-style:italic}
+/* map */
+.mapwrap{position:absolute;left:28px;top:96px;width:920px;height:760px;border-radius:18px;overflow:hidden;border:2px solid var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(25,40px);grid-auto-rows:40px}
+.t{width:40px;height:40px}
+.g{background:#9DB77A}.g2{background:#93AE70}.p{background:#D6C49A}.w{background:#6E9BC2}.h{background:#B5876A}.r{background:#8E5B4A}.tr{background:#5F8452}.b{background:#A88E64}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.pin .head{width:34px;height:34px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);border:3px solid #F4EEDF;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.pin .lab{margin-top:6px;background:rgba(28,38,71,.9);color:#F4EEDF;font-size:14px;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.pin.sel .head{outline:4px solid var(--saffron);outline-offset:2px}
+.pin.off .head{opacity:.45}
+.legend{position:absolute;left:28px;top:872px;width:920px;display:flex;gap:10px;flex-wrap:wrap}
+.card{position:absolute;right:28px;top:96px;width:500px;bottom:28px;padding:22px 24px}
+.card h2{font-family:'Alegreya',serif;font-size:26px;margin:0}
+.pg{border:1.5px solid var(--rule);border-radius:14px;padding:12px 14px;margin-top:12px;background:#FFFCF3}
+.pg.live{border:2px solid var(--saffron);background:#FFF8E6}
+.pg .cond{font-size:14px;color:var(--ink2);margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap}
+.ln{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.ln .face{width:40px;height:40px;font-size:15px;border-radius:10px}
+.ln p{margin:0;font-size:16px;line-height:1.35}
+.ln p b{font-weight:700}
+.mood{color:var(--ink3);font-style:italic}
+/* weave */
+.weave{position:absolute;left:28px;top:96px;right:28px;bottom:28px}
+.lane{position:absolute;left:0;right:0;height:118px;border-top:1.5px dashed var(--rule)}
+.lane .nm{position:absolute;left:0;top:10px;width:170px;font:700 17px 'Alegreya';}
+.lane .nm small{display:block;font:400 14px 'Alegreya Sans';color:var(--ink3)}
+.sc{position:absolute;z-index:2;width:176px;padding:10px 12px;border-radius:14px;background:var(--panel);border:2px solid var(--ink);font-size:15px;line-height:1.25;box-shadow:0 2px 0 rgba(35,48,90,.08)}
+.sc b{display:block;font:700 16px 'Alegreya'}
+.sc .st{font-size:13px;color:var(--ink3)}
+.axis{position:absolute;left:190px;right:0;bottom:0;height:34px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);padding-top:6px}
+.now{position:absolute;z-index:0;top:0;bottom:34px;width:0;border-left:3px solid var(--saffron)}
+.now span{position:absolute;top:-2px;left:6px;background:var(--saffron);color:var(--loom);font-size:13px;font-weight:700;padding:1px 8px;border-radius:9px;white-space:nowrap}
+/* editor */
+.list{position:absolute;left:28px;top:24px;width:280px;bottom:28px;padding:16px}
+.li{padding:10px 12px;border-radius:12px;font-size:16px;margin-bottom:4px;display:flex;gap:10px;align-items:center}
+.li.on{background:var(--ink);color:#F4EEDF}
+.li small{color:var(--ink3);font-size:13px}.li.on small{color:#C9CDE0}
+.epi{font:700 13px 'Alegreya Sans';letter-spacing:.1em;text-transform:uppercase;color:var(--madder);margin:14px 4px 6px}
+.stage{position:absolute;left:330px;top:24px;width:680px;bottom:28px;padding:22px 26px}
+.blk{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#FFFCF3;border:1.5px solid var(--rule);margin-bottom:10px}
+.blk .grip{width:10px;align-self:stretch;border-radius:4px;background:repeating-linear-gradient(0deg,var(--rule) 0 3px,transparent 3px 6px)}
+.blk .who{font:700 17px 'Alegreya'}
+.blk .txt{font-size:17px;line-height:1.35;margin-top:2px}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:4px 0 10px;position:relative}
+.br{border-radius:14px;padding:12px;border:2px solid var(--woad);background:#F2F5FA}
+.br.b2{border-color:var(--madder);background:#FAF1EF}
+.br h4{margin:0 0 8px;font:700 16px 'Alegreya'}
+.act{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;padding:5px 12px;border-radius:9px;color:#F4EEDF;margin:4px 6px 0 0}
+.side{position:absolute;right:28px;top:24px;width:450px;bottom:28px;display:flex;flex-direction:column;gap:16px}
+.side .panel{padding:16px 18px}
+.side h3{margin:0 0 10px;font:700 19px 'Alegreya'}
+.mini{height:170px;border-radius:12px;overflow:hidden;position:relative;border:1.5px solid var(--ink)}
+.note{display:flex;gap:10px;font-size:16px;line-height:1.35;padding:10px 12px;border-radius:12px;background:#FFF6DD;border:1.5px solid #EAD39A;margin-bottom:8px}
+.note i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--saffron);color:var(--loom);font:700 14px 'Alegreya';font-style:normal;display:flex;align-items:center;justify-content:center}
+.thr{display:flex;align-items:center;gap:8px;font-size:15px;margin:6px 0}
+.add{border:2px dashed var(--ink3);color:var(--ink2);border-radius:14px;padding:10px;text-align:center;font-size:15px}
+/* proposals */
+.offs{display:inline-flex;gap:4px;vertical-align:middle}.offs span{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink2)}.offs span.f{background:var(--ink2)}
+.opt{padding:12px 14px;border-radius:14px;border:1.5px solid var(--rule);background:#FFFCF3;margin-bottom:10px;font-size:16px;line-height:1.35}
+.opt .why{color:var(--ink3);font-size:14px;margin-top:4px}
+.badge{font:700 12px 'Alegreya Sans';letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:8px;background:var(--plum);color:#F4EEDF}
+.caption{width:1600px;margin:0 auto 10px;font:700 18px 'Alegreya Sans';color:#3A3426}
+</style>
+</head>
+<body>
+
+<!-- 1 MAP -->
+<p class="caption">1 · Map: the story that exists, read from the MV project</p>
+<div class="screen" id="s-map">
+  <div class="top"><div class="brand"><span class="knot"></span>Artache StoryWeave<small>Contrary Quest</small></div><div class="proj">Prologue · Fourleaves</div>
+    <div class="step">Story step <b>1050</b> · Day 1, after the bread<div class="slider"></div></div><span class="btn">Search all maps</span></div>
+  <div class="rail"><div class="ri on"><i></i>Map</div><div class="ri i2"><i></i>Weave</div><div class="ri i3"><i></i>Scenes</div><div class="ri i4"><i></i>Proposals</div><div class="ri i5"><i></i>Notes</div></div>
+  <div class="main">
+    <h1>Fourleaves Square</h1><p class="sub">Map 3 · 9 events · pins coloured by storyline · faded pins are asleep at this story step</p>
+    <div class="mapwrap"><div class="tiles" id="tiles"></div>
+      <div class="pin sel" style="left:420px;top:330px"><div class="head" style="background:var(--madder)"></div><div class="lab">Agata</div></div>
+      <div class="pin" style="left:700px;top:250px"><div class="head" style="background:var(--madder)"></div><div class="lab">Lena’s bakery door</div></div>
+      <div class="pin" style="left:820px;top:560px"><div class="head" style="background:var(--woad)"></div><div class="lab">Marco</div></div>
+      <div class="pin off" style="left:180px;top:600px"><div class="head" style="background:var(--weld)"></div><div class="lab">Old Pino (gab)</div></div>
+      <div class="pin" style="left:300px;top:170px"><div class="head" style="background:var(--weld)"></div><div class="lab">Twins (gab)</div></div>
+      <div class="pin" style="left:560px;top:700px"><div class="head" style="background:var(--saffron)"></div><div class="lab">To the bridge</div></div>
+      <div class="pin off" style="left:120px;top:300px"><div class="head" style="background:var(--plum)"></div><div class="lab">Save stone</div></div>
+      <span class="ph" style="right:12px;bottom:8px;color:#1C2647;background:rgba(244,238,223,.8);padding:2px 8px;border-radius:8px">Placeholder tiles: the real page draws your MV tilesets</span>
+    </div>
+    <div class="legend"><span class="chip"><span class="dot" style="background:var(--madder)"></span>Bread errand</span><span class="chip"><span class="dot" style="background:var(--woad)"></span>The bridge</span><span class="chip"><span class="dot" style="background:var(--saffron)"></span>Exits and doors</span><span class="chip"><span class="dot" style="background:var(--weld)"></span>Gabs</span><span class="chip"><span class="dot" style="background:var(--plum)"></span>Systems</span><span class="chip">Show: all · story only · gabs only</span></div>
+    <div class="card panel">
+      <div style="display:flex;gap:14px;align-items:center"><div class="face" style="background:var(--madder)">Ag</div><div><h2>Agata</h2><div style="font-size:15px;color:var(--ink3)">Event 4 · 3 pages · in 2 scenes</div></div><span class="btn" style="margin-left:auto">Open in Weave</span></div>
+      <div class="pg"><div class="cond"><span class="chip">Page 1</span><span class="chip">step below 1000</span></div>
+        <div class="ln"><div class="face" style="background:var(--madder)">Ag</div><p><b>Agata</b> <span class="mood">(tired)</span> The bread won’t fetch itself, Nero.</p></div></div>
+      <div class="pg live"><div class="cond"><span class="chip">Page 2 · live now</span><span class="chip">step 1000–1099</span><span class="chip">has: Warm Loaf</span></div>
+        <div class="ln"><div class="face" style="background:var(--madder)">Ag</div><p><b>Agata</b> <span class="mood">(pleased)</span> Still warm. You ran? You never run.</p></div>
+        <div class="ln"><div class="face" style="background:var(--ink)">Ne</div><p><b>Nero</b> <span class="mood">(thought)</span> I walked with great purpose.</p></div>
+        <div style="margin-top:8px"><span class="act" style="background:var(--woad)">sets switch 87 · bread_done</span><span class="act" style="background:var(--saffron);color:var(--loom)">step → 1100</span></div></div>
+      <div class="pg"><div class="cond"><span class="chip">Page 3</span><span class="chip">step 1100 and up</span></div>
+        <div class="ln"><div class="face" style="background:var(--madder)">Ag</div><p><b>Agata</b> Marco was asking about planks. Don’t ask me why.</p></div></div>
+      <p style="font-size:14px;color:var(--ink3);margin:14px 0 0">Sample lines for the look only. Faces will be the pack faces from your project.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 2 WEAVE -->
+<p class="caption">2 · Weave: scenes on storyline lanes, flags as threads from where they are set to where they come back</p>
+<div class="screen" id="s-weave">
+  <div class="top"><div class="brand"><span class="knot"></span>Artache StoryWeave<small>Contrary Quest</small></div><div class="proj">Prologue · Days 1–3</div>
+    <div class="step">Story step <b>1050</b><div class="slider"></div></div><span class="btn">Show: switches · variables · items</span></div>
+  <div class="rail"><div class="ri"><i></i>Map</div><div class="ri i2 on"><i></i>Weave</div><div class="ri i3"><i></i>Scenes</div><div class="ri i4"><i></i>Proposals</div><div class="ri i5"><i></i>Notes</div></div>
+  <div class="main">
+    <h1>The weave</h1><p class="sub">Drag to pan, scroll to zoom · click a thread to see every place it is set and read</p>
+    <div class="weave" id="weave">
+      <div class="lane" style="top:30px"><div class="nm" style="color:var(--madder)">Bread errand<small>Day 1 · 4 scenes</small></div></div>
+      <div class="lane" style="top:180px"><div class="nm" style="color:var(--woad)">The bridge<small>Day 1–2 · 5 scenes</small></div></div>
+      <div class="lane" style="top:330px"><div class="nm" style="color:var(--weld)">Gabs of Fourleaves<small>22 gabs</small></div></div>
+      <div class="lane" style="top:480px"><div class="nm" style="color:var(--plum)">Festival night<small>Day 3 · 3 scenes</small></div></div>
+      <div class="lane" style="top:630px;height:80px"><div class="nm" style="color:var(--ink2)">Hints<small>one per step</small></div></div>
+      <svg id="threads" width="1416" height="780" style="position:absolute;left:0;top:0" aria-label="threads"></svg>
+      <div class="sc" style="left:200px;top:50px;border-color:var(--madder)"><b>Agata wakes Nero</b><span class="st">step 0–999 · Fourleaves</span></div>
+      <div class="sc" style="left:395px;top:50px;border-color:var(--madder)"><b>Lena’s bakery</b><span class="st">step 1000 · bakery</span></div>
+      <div class="sc" style="left:590px;top:50px;border-color:var(--madder);outline:4px solid var(--saffron)"><b>Bread delivered</b><span class="st">step 1050 · Fourleaves</span></div>
+      <div class="sc" style="left:650px;top:200px;border-color:var(--woad)"><b>Marco’s broken bridge</b><span class="st">step 1100 · riverside</span></div>
+      <div class="sc" style="left:860px;top:200px;border-color:var(--woad)"><b>The fallen oak</b><span class="st">step 1300 · woods</span></div>
+      <div class="sc" style="left:1080px;top:200px;border-color:var(--woad)"><b>Planks, finally</b><span class="st">step 1600 · bridge</span></div>
+      <div class="sc" style="left:300px;top:350px;border-color:var(--weld)"><b>Twins argue</b><span class="st">gab · any step</span></div>
+      <div class="sc" style="left:760px;top:350px;border-color:var(--weld)"><b>Old Pino’s nap</b><span class="st">gab · after 1100</span></div>
+      <div class="sc" style="left:1180px;top:500px;border-color:var(--plum)"><b>Lanterns up</b><span class="st">step 3000 · square</span></div>
+      <div class="sc" style="left:980px;top:500px;border-color:var(--plum);border-style:dashed"><b>Nero snoozes through it?</b><span class="st">proposal · Office</span></div>
+      <div class="now" style="left:619px"><span>you are here · 1050</span></div>
+      <div class="axis"><span>0</span><span>500</span><span>1000</span><span>1500</span><span>2000</span><span>2500</span><span>3000</span></div>
+      <div class="panel" style="position:absolute;right:0;top:640px;width:430px;padding:12px 16px;font-size:15px;line-height:1.4"><b style="font:700 17px 'Alegreya'">Thread · snoozed</b><br>Set in “Agata wakes Nero” (choice: five more minutes). Read in “Lanterns up” and in the proposal. <span style="color:var(--madder)">Comes back 2 times.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3 SCENE EDITOR -->
+<p class="caption">3 · Scene editor: blocks you can drag, choices that fork, actions as chips; saved as Quest Script</p>
+<div class="screen" id="s-scene">
+  <div class="top"><div class="brand"><span class="knot"></span>Artache StoryWeave<small>Contrary Quest</small></div><div class="proj">Prologue · Day 1</div>
+    <div class="step">Saved to story/prologue/day1.qs<span class="btn solid" style="background:#F4EEDF;color:var(--loom)">Play scene</span></div></div>
+  <div class="rail"><div class="ri"><i></i>Map</div><div class="ri i2"><i></i>Weave</div><div class="ri i3 on"><i></i>Scenes</div><div class="ri i4"><i></i>Proposals</div><div class="ri i5"><i></i>Notes</div></div>
+  <div class="main">
+    <div class="list panel">
+      <div class="epi">Prologue · Day 1</div>
+      <div class="li on"><span class="dot" style="background:var(--madder)"></span><div>Agata wakes Nero<br><small>@Agata · step 0–999</small></div></div>
+      <div class="li"><span class="dot" style="background:var(--madder)"></span><div>Lena’s bakery<br><small>@BakeryDoor · 1000</small></div></div>
+      <div class="li"><span class="dot" style="background:var(--madder)"></span><div>Bread delivered<br><small>@Agata · 1050</small></div></div>
+      <div class="li"><span class="dot" style="background:var(--woad)"></span><div>Marco’s broken bridge<br><small>@Marco · 1100</small></div></div>
+      <div class="epi" style="color:var(--weld)">Gabs</div>
+      <div class="li"><span class="dot" style="background:var(--weld)"></span><div>Twins argue<br><small>@Twins · any</small></div></div>
+      <div class="li"><span class="dot" style="background:var(--weld)"></span><div>Old Pino’s nap<br><small>@Pino · after 1100</small></div></div>
+      <div class="add" style="margin-top:12px">+ New scene</div>
+    </div>
+    <div class="stage panel">
+      <div style="display:flex;align-items:baseline;gap:12px"><h1 style="font-size:28px">Agata wakes Nero</h1><span class="chip">when step below 1000</span><span class="chip">at @Agata</span></div>
+      <div class="blk" style="margin-top:14px"><div class="grip"></div><div class="face" style="background:var(--madder)">Ag</div><div><div class="who">Agata <span class="mood" style="font:400 15px 'Alegreya Sans'">tired ▾</span></div><div class="txt">The bread won’t fetch itself, Nero.</div></div></div>
+      <div class="blk"><div class="grip"></div><div class="face" style="background:var(--ink)">Ne</div><div><div class="who">Nero <span class="mood" style="font:400 15px 'Alegreya Sans'">thought ▾</span></div><div class="txt">It could. If it believed in itself.</div></div></div>
+      <div class="blk" style="border-color:var(--ink);background:#F7F1E2"><div class="grip"></div><div style="font:700 17px 'Alegreya'">Choice <span style="font:400 15px 'Alegreya Sans';color:var(--ink3)">· 2 answers, each one a thread</span></div></div>
+      <div class="fork">
+        <div class="br"><h4>“I’ll go.”</h4><div class="ln"><div class="face" style="background:var(--madder);width:36px;height:36px;font-size:14px">Ag</div><p style="font-size:15px">Take the long way. Lena likes a chat.</p></div><span class="act" style="background:var(--saffron);color:var(--loom)">step → 1000</span></div>
+        <div class="br b2"><h4>“Five more minutes.”</h4><div class="ln"><div class="face" style="background:var(--ink);width:36px;height:36px;font-size:14px">Ne</div><p style="font-size:15px">A flawless plan.</p></div><span class="act" style="background:var(--madder)">set flag · snoozed</span><span class="act" style="background:var(--woad)">Agata mood −1</span></div>
+      </div>
+      <div class="add">+ Line · + Choice · + Give item · + Set flag · + Move · + Step</div>
+    </div>
+    <div class="side">
+      <div class="panel"><h3>Where it happens</h3><div class="mini" id="mini"></div><p style="font-size:14px;color:var(--ink3);margin:8px 0 0">Drag the scene card onto any named spot on the map.</p></div>
+      <div class="panel"><h3>Threads in this scene</h3>
+        <div class="thr"><span class="dot" style="background:var(--madder)"></span><b>snoozed</b>&nbsp;set here · read in 2 scenes</div>
+        <div class="thr"><span class="dot" style="background:var(--saffron)"></span><b>step 1000</b>&nbsp;next: Lena’s bakery</div>
+        <div class="thr"><span class="dot" style="background:var(--woad)"></span><b>Agata mood</b>&nbsp;read in Festival night</div></div>
+      <div class="panel" style="flex:1"><h3>Notes</h3>
+        <div class="note"><i>!</i><div>Step 1000 has no hint yet. Want one? (120 letters at most)</div></div>
+        <div class="note"><i>?</i><div>“I’ll go” leaves no mark. Should a later scene remember it too?</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 PROPOSALS -->
+<p class="caption">4 · Proposals: Office ideas as dashed threads beside your story; play them, adopt what you like as a draft</p>
+<div class="screen" id="s-prop">
+  <div class="top"><div class="brand"><span class="knot"></span>Artache StoryWeave<small>Contrary Quest</small></div><div class="proj">Prologue · Festival night</div>
+    <div class="step"><span class="btn">Play proposal</span><span class="btn solid" style="background:#F4EEDF;color:var(--loom)">Adopt as draft</span></div></div>
+  <div class="rail"><div class="ri"><i></i>Map</div><div class="ri i2"><i></i>Weave</div><div class="ri i3"><i></i>Scenes</div><div class="ri i4 on"><i></i>Proposals</div><div class="ri i5"><i></i>Notes</div></div>
+  <div class="main">
+    <h1>Festival night: three ways it could go</h1><p class="sub">Your story is the solid thread. Office proposals are dashed; nothing joins your story until you adopt it.</p>
+    <svg id="prop" width="900" height="760" style="position:absolute;left:28px;top:110px" aria-label="proposal threads"></svg>
+    <div class="sc" style="left:60px;top:150px;border-color:var(--plum)"><b>Lanterns up</b><span class="st">yours · step 3000</span></div>
+    <div class="sc" style="left:60px;top:560px;border-color:var(--plum)"><b>The first dance</b><span class="st">yours · step 3400</span></div>
+    <div class="sc" style="left:470px;top:250px;border-style:dashed;border-color:var(--plum)"><b>P1 · Nero sleeps through it</b><span class="st">proposal · reads snoozed</span></div>
+    <div class="sc" style="left:470px;top:400px;border-style:dashed;border-color:var(--plum);outline:4px solid var(--saffron)"><b>P2 · The lantern that won’t light</b><span class="st">proposal · new item</span></div>
+    <div class="sc" style="left:470px;top:550px;border-style:dashed;border-color:var(--plum)"><b>P3 · Marco’s speech</b><span class="st">proposal · reads bridge_done</span></div>
+    <div class="panel" style="position:absolute;right:28px;top:110px;width:600px;bottom:28px;padding:22px 24px">
+      <div style="display:flex;gap:10px;align-items:center"><span class="badge">Office proposal</span><span class="chip">node F02</span></div>
+      <h2 style="font:800 26px 'Alegreya';margin:12px 0 4px">The lantern that won’t light</h2>
+      <p style="font-size:16px;color:var(--ink2);margin:0 0 14px">Everyone’s lantern rises but Nero’s. The square waits.</p>
+      <div class="ln"><div class="face" style="background:var(--plum)">Li</div><p><b>Lia</b> <span class="mood">(whispering)</span> Is it… supposed to do that?</p></div>
+      <p style="font:700 15px 'Alegreya Sans';margin:16px 0 8px;color:var(--ink2)">Options · how far off route</p>
+      <div class="opt">Blow on it, very seriously. <span class="offs"><span class="f"></span><span></span><span></span></span><div class="why">0–1 · expected: Nero tries the least effort first</div></div>
+      <div class="opt">Pretend it’s a “ground lantern”, a new tradition. <span class="offs"><span class="f"></span><span class="f"></span><span></span></span><div class="why">2 · a small lie the town may adopt next year</div></div>
+      <div class="opt">Ask Bianca for a hand, out loud. <span class="offs"><span class="f"></span><span class="f"></span><span class="f"></span></span><div class="why">3 · way off: breaks the fourth wall early</div></div>
+      <div style="margin-top:14px;display:flex;gap:10px"><span class="btn">✎ Change a line</span><span class="btn">Ask for another option here</span></div>
+      <p style="font-size:14px;color:var(--ink3);margin:14px 0 0">Sample proposal for the look only.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// placeholder map tiles (simple colours only, not art)
+function drawTiles(el, cols, rows, size){
+  const m=[]; for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){
+    let c=((x*7+y*13)%5===0)?'g2':'g';
+    if(y===9||y===10||x===11||x===12) c='p';
+    if(x>19&&y>12) c='w';
+    if(x>19&&y===12) c='b';
+    if((x>=15&&x<=19&&y>=3&&y<=6)) c=(y===3)?'r':'h';
+    if((x>=3&&x<=6&&y>=2&&y<=4)) c=(y===2)?'r':'h';
+    if((x<2)||(y<1)) c='tr';
+    if((x===8&&y===15)||(x===4&&y===13)||(x===17&&y===15)) c='tr';
+    m.push(`<div class="t ${c}" style="width:${size}px;height:${size}px"></div>`);}}
+  el.style.gridTemplateColumns=`repeat(${cols},${size}px)`; el.style.gridAutoRows=size+'px'; el.innerHTML=m.join('');
+}
+drawTiles(document.getElementById('tiles'),23,19,40);
+const mini=document.getElementById('mini'); const g=document.createElement('div'); g.className='tiles'; mini.appendChild(g); drawTiles(g,25,10,17);
+mini.insertAdjacentHTML('beforeend','<div class="pin sel" style="left:180px;top:120px"><div class="head" style="background:var(--madder);width:24px;height:24px"></div><div class="lab" style="font-size:12px">@Agata</div></div>');
+// weave threads
+const S='http://www.w3.org/2000/svg';
+function curve(svg,x1,y1,x2,y2,col,dash,w){const p=document.createElementNS(S,'path');const mx=(x1+x2)/2;p.setAttribute('d',`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);p.setAttribute('fill','none');p.setAttribute('stroke',col);p.setAttribute('stroke-width',w||4);p.setAttribute('stroke-linecap','round');if(dash)p.setAttribute('stroke-dasharray',dash);p.setAttribute('opacity','.85');svg.appendChild(p);}
+const w=document.getElementById('threads'); const css=getComputedStyle(document.documentElement); const C=n=>css.getPropertyValue('--'+n).trim();
+curve(w,376,80,395,80,C('madder'));curve(w,571,80,590,80,C('madder'));
+curve(w,766,80,650,230,C('woad'));curve(w,826,230,860,230,C('woad'));curve(w,1036,230,1080,230,C('woad'));
+curve(w,380,105,1180,530,C('madder'),'2 10',5); // snoozed thread
+curve(w,380,105,980,530,C('madder'),'2 10',5);
+curve(w,1256,255,1220,500,C('woad'),'',3);
+const pv=document.getElementById('prop');
+curve(pv,120,90,120,450,C('plum'),'',7);
+curve(pv,200,70,445,170,C('plum'),'10 9',4);curve(pv,200,80,445,320,C('plum'),'10 9',5);curve(pv,200,90,445,470,C('plum'),'10 9',4);
+curve(pv,620,170,200,480,C('plum'),'10 9',3);curve(pv,620,470,200,480,C('plum'),'10 9',3);
+</script>
+</body>
+</html>
