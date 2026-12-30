@@ -229,9 +229,9 @@
     const { used, notes } = files(), uk = kind === "actors" ? null : (kind === "classes" ? "classes" : kind) + ":" + sel;
     const list = uk ? (used[uk] || []) : [];
     const troopUse = kind === "enemies" ? (used["enemies:" + sel] || []).flatMap(w => used["troops:" + w.troopId] || []) : [];
-    const go = w => { if (w.mapId && w.eventId) SW.go({ mapId: w.mapId, eventId: w.eventId, page: w.page }); else if (w.mapId) SW.go({ mapId: w.mapId });
+    const go = w => { if (w.how === "roams" && SW.views.battles && SW.views.battles.openMap) SW.views.battles.openMap(w.mapId); else if (w.mapId && w.eventId) SW.go({ mapId: w.mapId, eventId: w.eventId, page: w.page }); else if (w.mapId) SW.go({ mapId: w.mapId });
       else if (w.enemyId) SW.views.database.open("enemies", w.enemyId); else if (w.classId) SW.views.database.open("classes", w.classId); else if (w.actorId) SW.views.database.open("actors", w.actorId);
-      else if (w.troopId && SW.views.battles) { SW.setView("battles"); SW.views.battles.open && SW.views.battles.open(w.troopId); } };
+      else if (w.troopId && SW.views.battles && SW.views.battles.openTroop) SW.views.battles.openTroop(w.troopId); };
     const mine = notes.map(n => ({ n, items: n.items.filter(i => i.kind === kind) })).filter(x => x.items.length);
     right.replaceChildren(...[
       h("div", { class: "panel tk-group" }, h("h3", null, "Where it's used"), list.length ? h("div", { class: "tk-uses" }, ...list.map(w => h("div", { class: "nrow", onclick: () => go(w) }, h("span", null, M.usedText(w)))))

@@ -124,6 +124,10 @@
     const s0 = start(sys); s0.map = startMap;
     const states = new Map(), edges = [], order = [];
     const add = (s, from, via) => { const k = key(s); let n = states.get(k); if (!n) { n = { key: k, state: s, step: stepOf(s, cfg), out: [], from, via, depth: from ? from.depth + 1 : 0 }; states.set(k, n); order.push(n); } return n; };
+    /* only what some check reads can change what happens: other variables and items are left out of the search,
+       and counts are kept up to 9, so repeating a giving event doesn't make endless new situations */
+    const reads = readers(input); const prune = st => { Object.keys(st.v).forEach(k => { if (+k !== cfg.stepVar && !reads.v.has(+k)) delete st.v[k]; else if (+k !== cfg.stepVar) st.v[k] = Math.max(-999, Math.min(999, st.v[k])); });
+      Object.keys(st.items).forEach(k => { if (!reads.items.has(+k)) delete st.items[k]; else st.items[k] = Math.min(9, st.items[k]); }); st.gold = reads.gold ? Math.min(st.gold, 99999) : 0; return st; };
     const root = add(s0, null, null); const seenPages = new Set(), seenMaps = new Set(), guesses = {};
     let truncated = false;
     for (let qi = 0; qi < order.length; qi++) {
@@ -135,7 +139,7 @@
           const pg = ev.pages[pi]; seenPages.add(id + ":" + ev.id + ":" + (pi + 1));
           const ctx = { cfg, mapId: id, eventId: ev.id, commons: input.CommonEvents, guesses: new Set(), battles: [], transfers: [] };
           const res = run(pg.list, clone(s), ctx, 0);
-          res.forEach(r => { const k = key(r.state); if (k === n.key) return;
+          res.forEach(r => { prune(r.state); const k = key(r.state); if (k === n.key) return;
             ctx.guesses.forEach(g => { guesses[g] = (guesses[g] || 0) + 1; });
             const t = add(r.state, n, null);
             const e = { from: n, to: t, mapId: id, mapName: m.name, eventId: ev.id, eventName: ev.name || "EV" + ev.id, page: pi + 1, x: ev.x, y: ev.y, trigger: ["talk", "touch", "touch", "autorun", "parallel"][pg.trigger] || "talk",
@@ -147,6 +151,17 @@
     order.forEach(n => { n.good = !n.expanded || n.step >= maxStep; });
     let changed = true; while (changed) { changed = false; order.forEach(n => { if (n.good) return; if (n.out.some(e => e.to.step > n.step || (e.to.step >= n.step && e.to.good))) { n.good = true; changed = true; } }); }
     return { states, order, edges, root, maxStep, truncated, seenPages, seenMaps, guesses, startMap, cfg };
+  }
+  /* which variables, items and gold any check reads (page conditions, conditional branches, item takes, scripts) */
+  function readers(input) {
+    const v = new Set(), items = new Set(); let gold = false;
+    const scan = list => (list || []).forEach(c => { const p = c.parameters || [];
+      if (c.code === 111) { if (p[0] === 1) { v.add(p[1]); if (p[2] === 1) v.add(p[3]); } if (p[0] === 8) items.add(p[1]); if (p[0] === 7) gold = true; if (p[0] === 12) { let m; const re = /CQ\.getVar\(\s*(\d+)/g; while ((m = re.exec(String(p[1])))) v.add(+m[1]); } }
+      if (c.code === 122 && p[3] === 1) v.add(p[4]);
+      if (c.code === 126 && p[1] === 1) items.add(p[0]); });
+    (input.maps || []).forEach(m => (m.raw.events || []).forEach(ev => ev && (ev.pages || []).forEach(pg => { const c = pg.conditions || {}; if (c.variableValid) v.add(c.variableId); if (c.itemValid) items.add(c.itemId); scan(pg.list); })));
+    (input.CommonEvents || []).forEach(ce => ce && scan(ce.list));
+    return { v, items, gold };
   }
   const pathTo = n => { const p = []; while (n && n.via) { p.unshift(n.via); n = n.via.from; } return p; };
 
