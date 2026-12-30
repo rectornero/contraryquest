@@ -36,6 +36,7 @@
     window.addEventListener("resize", () => { if (map && S.view === "map") apply(); });
     SW.on((what, d) => {
       if (what === "project") { map = null; sel = null; paintList(); }
+      if (what === "maps") { paintList(); if (map && d.ids.includes(map.id) && S.project.byId[map.id] !== map) { const sid = sel && sel.id; map = S.project.byId[map.id]; sel = sid != null ? map.events.find(e => e.id === sid) || null : null; drawBase(); paintPins(); paintSprites(); paintCard(); paintTitle(); } }
       if (what === "step" && map) { paintPins(); paintSprites(); if (sel) { selPage = 0; paintCard(); } }
       if (what === "escape" && S.view === "map" && (placing || marking)) { setPlacing(null); setMarking(null); $$(".mkpop").forEach(x => x.remove()); return; }
       if (what === "escape" && S.view === "map" && sel) { sel = null; paintPins(); paintCard(); }

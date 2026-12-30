@@ -72,6 +72,16 @@
     const notes = SW.check(maps, ix, db);
     const tree = files.MapInfos.filter(Boolean).slice().sort((a, b) => a.order - b.order);
     const proposals = (SW.samples || []).map(s => ({ file: s.file, source: "test", story: SW.rw.parse(s.text), text: s.text }));
+    /* keep views in step with edits: an edited map is read again (raw stays the original), new maps from MapInfos join the tree */
+    SW.on((what, d) => { if (what !== "edit" || S.project !== p) return;
+      if (!d.file || d.file === "MapInfos") { p.tree = SW.edit.list("MapInfos").filter(Boolean).slice().sort((a, b) => a.order - b.order); }
+      const ids = !d.file ? Object.keys(Object.assign({}, p.byId, ...SW.edit.changes().filter(c => c.file === "Map").map(c => ({ [c.id]: 1 })))).map(Number) : d.file === "Map" ? [d.id] : [];
+      let any = false;
+      ids.forEach(id => { const old = p.byId[id], rawMap = SW.edit.get("Map", id);
+        if (!rawMap || !rawMap.data) { if (old && !old.raw) { p.maps.splice(p.maps.indexOf(old), 1); delete p.byId[id]; any = true; } return; }
+        const m = SW.mv.readMap(id, rawMap, p.db); Object.defineProperty(m, "raw", { value: old ? old.raw : null, enumerable: false });
+        const i = p.maps.indexOf(old); if (i >= 0) p.maps[i] = m; else p.maps.push(m); p.byId[id] = m; any = true; });
+      if (any) { p.ix = SW.mv.buildIndex(p.maps, p.db); SW.emit("maps", { ids }); } });
     const p = { src, db, files, maps, byId: Object.fromEntries(maps.map(m => [m.id, m])), ix, notes, tree, proposals,
       title: (files.System.gameTitle || src.name), images: {} };
     p.image = path => (p.images[path] = p.images[path] || src.image(path));

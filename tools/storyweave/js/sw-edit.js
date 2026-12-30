@@ -21,7 +21,7 @@
   const SW = window.SW, S = SW.state, store = SW.store;
   const key = () => "edits:" + (S.project ? S.project.title : "");
   const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
-  const FILES = ["Actors", "Classes", "Skills", "Items", "Weapons", "Armors", "Enemies", "Troops", "States", "CommonEvents", "System", "Map", "CQ_MapBattle"];
+  const FILES = ["Actors", "Classes", "Skills", "Items", "Weapons", "Armors", "Enemies", "Troops", "States", "CommonEvents", "System", "MapInfos", "Map", "CQ_MapBattle"];
   const WHOLE = ["System", "CQ_MapBattle"]; // one object per file, id 0 (CQ_MapBattle = the on-map battle plugin's data/CQ_MapBattle.json)
 
   function raw() { return store.get(key(), {}); }
@@ -93,12 +93,12 @@
       // 2. write: read the file fresh from disk, lay the changes over it, write it back
       const r = raw();
       for (const f of files) {
-        let data; try { data = await read(f); } catch (e) { data = f.includes("CQ_MapBattle") ? {} : null; } if (data == null) throw new Error(f + " is missing in the copy");
+        let data; const isNew = /CQ_MapBattle|Map\d+\.json$/.test(f); try { data = await read(f); } catch (e) { data = isNew ? {} : null; } if (data == null) throw new Error(f + " is missing in the copy");
         const m = f.match(/Map(\d+)\.json$/);
         if (m) Object.assign(data, r.Map[+m[1]].value);
         else { const name = f.match(/data\/(\w+)\.json/)[1], ch = r[name] || {};
           if (WHOLE.includes(name)) data = Object.assign(data, ch[0].value); else Object.keys(ch).forEach(id => { while (data.length <= +id) data.push(null); data[+id] = ch[id].value; }); }
-        const fh = f.includes("CQ_MapBattle") ? await (await dir.getDirectoryHandle("data")).getFileHandle("CQ_MapBattle.json", { create: true }) : await walk(f); const w = await fh.createWritable(); await w.write(JSON.stringify(data)); await w.close();
+        const fh = isNew ? await (await dir.getDirectoryHandle("data")).getFileHandle(f.split("/").pop(), { create: true }) : await walk(f); const w = await fh.createWritable(); await w.write(JSON.stringify(data)); await w.close();
       }
       const log = new Date().toISOString() + "  wrote " + files.join(", ") + "  backup backup-" + stamp + "\n";
       try { const lf = await dir.getFileHandle("storyweave-writes.log", { create: true }), old = await (await lf.getFile()).text(), w = await lf.createWritable(); await w.write(old + log); await w.close(); } catch (e) { }
