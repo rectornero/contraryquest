@@ -41,8 +41,11 @@ a map's events when that map loads. Unknown keys are ignored, so an editor may k
 There is no separate troop list: a troop is the set of placements sharing a `group` on one map. Where they stand is
 where the fight starts. The party fights from where it is when the foe touches it.
 
-Hand-made events work too: Note `<MB foe: ENEMY_ID>` (optional `<MB group: NAME>`, `<MB key: K>`), trigger Event
-Touch, plugin command `MapBattle start`.
+Events saved in a map file work too (this is what StoryWeave writes): Note `<MB foe: ENEMY_ID>` (optional
+`<MB group: NAME>`), one page with an empty image, trigger Event Touch, plugin command `MapBattle start`, moveType 1
+(wander) or 0 (still). On a win the plugin turns on **self switch A** of every beaten foe event, then erases it. Give
+the event a second, empty page with the condition "self switch A" and it stays gone for good; without that page it
+comes back when the map reloads.
 
 ## An actor (`actors[actorId]`)
 

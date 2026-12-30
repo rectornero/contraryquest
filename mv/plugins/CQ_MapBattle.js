@@ -364,6 +364,7 @@ MB.foeEventData = function(id, f) {
     var meta = { 'MB foe': String(f.enemy) };
     if (f.group) meta['MB group'] = String(f.group);
     if (f.key) meta['MB key'] = String(f.key);
+    meta['MB injected'] = true;
     return {
         id: id, name: 'MB foe ' + id, note: noteText, meta: meta, x: f.x, y: f.y,
         pages: [{
@@ -609,8 +610,11 @@ MB.restoreSnapshot = function() {
 MB.finish = function() {
     var scene = F.scene, leader = F.crew[0];
     F.foeEvents.forEach(function(ev) {
-        var k = ev.event().meta['MB key'];
-        if (k) MB.markDefeated(String(k));
+        var meta = ev.event().meta;
+        if (meta['MB key']) MB.markDefeated(String(meta['MB key']));
+        // Events saved in the map file: self switch A turns on, so a foe event with an empty
+        // "self switch A" page stays gone; without such a page it comes back when the map reloads.
+        if (!meta['MB injected']) $gameSelfSwitches.setValue([$gameMap.mapId(), ev.eventId(), 'A'], true);
         ev.erase();
     });
     $gamePlayer.locate(leader.x, leader.y);
