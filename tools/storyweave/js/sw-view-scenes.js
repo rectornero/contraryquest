@@ -6,6 +6,9 @@
   const SW = window.SW, { $, $$, h } = SW.dom, S = SW.state;
   const V = SW.views.scenes = {};
   let root, list, ed, pv, cur = null, play = null, shown = null, pend = [], dragging = null, saveT = 0;
+  /* Nero 30 Dec 14:01: hide name and mood when the face already says who it is (editor), and the name box (preview) */
+  const opt = () => SW.store.get("scenes:show", { names: true, namebox: true });
+  const setOpt = (k, v) => { const o = opt(); o[k] = v; SW.store.set("scenes:show", o); };
   const BAR = ["#B03A2E", "#3D6FA8", "#7C8C22", "#7A4E86", "#D99A1E", "#4E8C86"];
 
   V.init = function () {
@@ -55,6 +58,7 @@
           m.from ? h("span", { class: "muted", title: "Started from this proposal moment" }, "from " + m.from) : null),
         h("div", { class: "scact" },
           h("button", { class: "btn small solid", onclick: async () => { SW.scenes.put(cur); try { const w = await SW.scenes.saveFolder(cur); SW.toast(w === "downloaded" ? "Saved to your downloads" : "Saved: " + w); paintList(); } catch (e) { SW.toast("Could not save: " + e.message); } } }, "Save to my story folder"),
+          h("button", { class: "btn small" + (opt().names ? "" : " solid"), title: "When a line shows a face, hide the speaker's name and mood (tap the face to change them)", onclick: () => { setOpt("names", !opt().names); paintEditor(); } }, opt().names ? "Hide names next to faces" : "Show names next to faces"),
           h("button", { class: "btn small ghost", onclick: () => SW.modal(m.title + " · as text", SW.scene.serialize(cur), []) }, "See as text"),
           h("button", { class: "btn small ghost", onclick: () => { SW.modal("Delete “" + m.title + "”?", "It is removed from this browser. A copy you saved in the story folder stays there.", [{ label: "Delete", run: ov => { SW.scenes.remove(m.scene); cur = null; ov.classList.add("hidden"); V.show(); } }]); } }, "Delete"))),
       h("div", { class: "blocks" }, renderList(cur.blocks, 0)));
@@ -104,7 +108,9 @@
   /* a line: face (from the mood), who, mood, words */
   function lineBlock(b) {
     const c = SW.cast.list(), who = SW.cast.get(b.who), g = who ? SW.scene.guessFace(who, b.mood) : null;
-    const faceBtn = h("button", { class: "facebtn", title: "Pick the face for this mood", onclick: e => facePicker(b, e.currentTarget) }, SW.render.faceFor(b.who, 64, b.mood));
+    const compact = !opt().names && who && who.sheet;
+    const faceBtn = h("button", { class: "facebtn", title: compact ? b.who + (b.mood ? " (" + b.mood + ")" : "") + " · tap to change who, mood or face" : "Pick the face for this mood", onclick: e => facePicker(b, e.currentTarget) }, SW.render.faceFor(b.who, 64, b.mood));
+    if (compact) return h("div", { class: "bbody line compact" }, faceBtn, h("div", { class: "lcol" }, area(b.text, "What " + b.who + " says", v => { b.text = v; changed(); })));
     const hint = !b.mood ? "" : !g ? "" : g.how === "named" ? "face named “" + b.mood + "”" : g.how === "close" ? "close to “" + g.via + "”" : "no face named yet: tap the face to pick one";
     const moods = who ? Object.keys(who.moods) : [];
     return h("div", { class: "bbody line" }, faceBtn,
@@ -121,7 +127,10 @@
   function facePicker(b, anchor) {
     $$(".facepick").forEach(x => x.remove());
     const who = SW.cast.get(b.who); if (!who || !who.sheets.length) { SW.toast(b.who ? "No face sheet known for " + b.who + " yet" : "Pick who speaks first"); return; }
+    const again = () => { changed(true); setTimeout(() => { const el = ed.querySelector('[data-b="' + b.id + '"] .facebtn'); if (el) facePicker(b, el); }, 0); };
     const pop = h("div", { class: "facepick panel" },
+      h("div", { class: "fpwho" }, h("label", null, "Who ", h("select", { class: "field", onchange: e => { b.who = e.target.value; again(); } }, ...SW.cast.list().map(x => h("option", { value: x.name, selected: x.name === who.name }, x.name)))),
+        h("label", null, "Mood ", h("input", { class: "field", value: b.mood || "", placeholder: "any word", list: "sc-moods-" + b.id, onchange: e => { b.mood = e.target.value.trim(); again(); } }))),
       h("div", { class: "fphead" }, h("b", null, b.mood ? "Which face is “" + b.mood + "” for " + who.name + "?" : "The usual face for " + who.name), h("button", { class: "x", onclick: () => pop.remove() }, "×")),
       h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "12px" } }, b.mood ? "Your pick is remembered: every “" + b.mood + "” line of " + who.name + " uses it, and words with the same feeling use it too." : "Type a mood first to name a face for it. Without one, this sets the face used when no mood matches."),
       ...who.sheets.map(sheet => h("div", { class: "fpsheet" }, h("small", null, sheet), h("div", { class: "fpgrid" }, ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => {
@@ -175,7 +184,7 @@
       if (f && f.sheet) win.appendChild(h("div", { class: "mvface" }, SW.render.face(f.sheet, f.index, shown.who, 144)));
       win.appendChild(h("div", { class: "mvtext" + (shown.t === "narr" ? " isnarr" : "") }, shown.text || "…"));
       win.appendChild(h("div", { class: "mvpause" }, "▼"));
-      if (shown.t === "line" && shown.who) stage.appendChild(h("div", { class: "mvname" }, shown.who));
+      if (shown.t === "line" && shown.who && (opt().namebox || !(f && f.sheet))) stage.appendChild(h("div", { class: "mvname" }, shown.who));
       stage.appendChild(win);
     } else if (shown && shown.t === "choice") {
       stage.appendChild(h("div", { class: "mvchoice" }, ...shown.options.map((o, k) => h("div", { class: "mvopt", onclick: e => { e.stopPropagation(); pick(k); } }, o.text || "(option " + String.fromCharCode(65 + k) + ")"))));
@@ -183,6 +192,7 @@
     const wrap = h("div", { class: "mvwrap" }, stage);
     pv.replaceChildren(h("div", { class: "pvhead" }, h("b", null, "Preview, like the game"), h("span", { class: "muted" }, m ? m.name : "no map placed yet")), wrap,
       h("div", { class: "pvctl" }, h("button", { class: "btn small", onclick: () => restart() }, "↺ From the start"),
+        h("button", { class: "btn small ghost", title: "Show or hide the name box when the face already shows who speaks", onclick: () => { setOpt("namebox", !opt().namebox); paintPreview(); } }, opt().namebox ? "Hide name box with faces" : "Show name box with faces"),
         h("button", { class: "btn small solid", disabled: !shown || shown.t === "choice", onclick: step }, "Next ▶")),
       h("p", { class: "muted", style: { fontSize: "12px", margin: "8px 2px" } }, "Click the picture or Next to go on. Actions (steps, flags, items) show at the top for the line after them; in the game they are silent. Faces follow the mood: name a face once by tapping it in a line."));
     requestAnimationFrame(() => { const s = Math.min(1, (wrap.clientWidth || 440) / 816); stage.style.transform = "scale(" + s + ")"; wrap.style.height = Math.round(624 * s) + "px"; });
