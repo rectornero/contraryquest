@@ -1,0 +1,20 @@
+{
+ "_note": "Cloud bench config: stand-in actors and art only. The game copy is CQ_Night.json (see README).",
+ "stages": {
+  "enetia": {
+   "name": "Enetia", "mapId": 1, "start": [20, 20], "boss": "undertow", "local": "gulper",
+   "lead": "nero", "partner": "aria", "diff": "normal",
+   "tune": {"spawn": 0.75, "cap": 0.8},
+   "regions": {}, "lamps": []
+  }
+ },
+ "actors": {"nero": 1, "aria": 2, "laura": 3, "charlotte": 4, "wilhelm": 5, "mara": 6, "zephir": 7},
+ "echoArt": {
+  "mite": {"image": "Bench_Mite"}, "moth": {"image": "Bench_Moth"}, "eel": {"image": "Bench_Eel"},
+  "crab": {"image": "Bench_Crab"}, "kite": {"image": "Bench_Kite"}, "toad": {"image": "Bench_Toad"},
+  "gulper": {"image": "Bench_Gulper"}, "elite": {"image": "Bench_Elite"}, "boss": {"image": "Bench_Undertow"}
+ },
+ "sounds": {},
+ "variables": {"score": 1, "dawn": 2},
+ "test": {"stage": "enetia", "lead": "nero", "partner": "aria", "diff": "normal"}
+}
