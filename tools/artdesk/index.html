@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TZERØ Art Desk</title>
+<link rel="stylesheet" href="css/artdesk.css">
+</head>
+<body>
+<div id="app">
+  <header id="loom">
+    <div class="brand"><span class="knot"></span>TZERØ Art Desk <small>for Contrary Quest</small></div>
+    <nav id="tabs">
+      <button class="tab on" data-tab="maker">Character maker</button>
+      <button class="tab" data-tab="board">Drawing board</button>
+    </nav>
+    <div id="filebar"></div>
+  </header>
+
+  <!-- ============ CHARACTER MAKER ============ -->
+  <main id="maker" class="room on">
+    <aside class="col left panel">
+      <section class="block">
+        <div class="bhead"><h3>Cast</h3><span class="grow"></span>
+          <button class="btn small" id="castAdd" title="New character">+ New</button>
+          <button class="btn small ghost" id="castDup" title="Copy this character">Copy</button>
+          <button class="btn small ghost" id="castDel" title="Remove this character">Remove</button></div>
+        <div id="castList" class="cast"></div>
+        <label class="field"><span>Name</span><input id="charName" maxlength="40" spellcheck="false"></label>
+      </section>
+      <section class="block grow-block">
+        <div class="bhead"><h3>Templates</h3><span class="grow"></span>
+          <button class="btn small solid" id="rollBtn" title="Roll a new look (unlocked parts only)">🎲 Roll</button></div>
+        <div id="partTabs" class="chips"></div>
+        <div id="partGrid" class="tiles"></div>
+        <div id="extras" class="chips toggles"></div>
+      </section>
+    </aside>
+
+    <section class="col mid">
+      <div class="panel editor">
+        <div class="ebar">
+          <div class="seg" id="sheetKind">
+            <button data-kind="walk" class="on">Walk sheet</button><button data-kind="face">Faces</button>
+          </div>
+          <div class="tools" id="pxTools">
+            <button data-tool="pencil" class="on" title="Pencil (B)">✎<small>Pencil</small></button>
+            <button data-tool="eraser" title="Eraser (E)">⌫<small>Erase</small></button>
+            <button data-tool="fill" title="Fill (G)">◧<small>Fill</small></button>
+            <button data-tool="line" title="Line (L)">╱<small>Line</small></button>
+            <button data-tool="picker" title="Pick a colour (I)">◉<small>Pick</small></button>
+            <button data-tool="restore" title="Give back the template pixel">↺<small>Restore</small></button>
+          </div>
+          <div class="opts">
+            <label title="Draw on both halves at once (front and back views)"><input type="checkbox" id="optMirror"> Mirror</label>
+            <label title="Apply the same touch-up to all 3 frames of this direction" id="optAllWrap"><input type="checkbox" id="optAll"> All 3 frames</label>
+            <label title="Show the neighbouring frame faintly" id="optOnionWrap"><input type="checkbox" id="optOnion"> Onion skin</label>
+            <label title="Show the pixel grid"><input type="checkbox" id="optGrid" checked> Grid</label>
+          </div>
+        </div>
+        <div class="stage">
+          <canvas id="pxCanvas" width="480" height="480"></canvas>
+          <div class="side">
+            <div id="frameNav"></div>
+            <div class="mini-title">Touch-up colours <span class="muted">(this character's ramps)</span></div>
+            <div id="pxPalette" class="pxpal"></div>
+            <div class="row"><input type="color" id="pxColor" value="#2a2233"><span id="pxHex" class="mono">#2A2233</span></div>
+            <div class="row wrap">
+              <button class="btn small" id="clearFrame" title="Remove touch-ups from this frame">Clear frame</button>
+              <button class="btn small" id="clearAll" title="Remove every touch-up of this sheet">Clear sheet</button>
+              <button class="btn small" id="freezeBtn" title="Copy the whole look into touch-ups, so template changes stop affecting it">Freeze look</button>
+            </div>
+            <label class="row"><input type="checkbox" id="optBase" checked> Show template base</label>
+            <p class="hint" id="pxHint">Click a part on the left to change it, then touch up pixels here. Touch-ups stay when you change colours or parts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col right panel">
+      <section class="block">
+        <div class="bhead"><h3>Preview</h3><span class="grow"></span>
+          <div class="seg small" id="prevDir"><button data-d="0" class="on" title="Down">↓</button><button data-d="1" title="Left">←</button><button data-d="2" title="Right">→</button><button data-d="3" title="Up">↑</button></div></div>
+        <div class="previews">
+          <canvas id="walkPrev" width="192" height="192" title="Walk preview"></canvas>
+          <canvas id="facePrev" width="144" height="144" title="Face preview"></canvas>
+        </div>
+        <div class="row"><span class="muted">Mood</span><select id="moodSel"></select></div>
+      </section>
+      <section class="block">
+        <div class="bhead"><h3>Colours</h3><span class="grow"></span><select id="setSel" title="Outfit colour sets"></select></div>
+        <div id="colorRows"></div>
+        <div id="readNotes"></div>
+        <div class="row"><span class="muted">Outline</span>
+          <div class="seg small" id="outlineSeg"><button data-o="colour" class="on">Coloured</button><button data-o="dark">Dark</button><button data-o="none">None</button></div></div>
+        <label class="row" title="How far shadows lean cool and lights lean warm"><span class="muted">Hue shift</span><input type="range" id="shadeRange" min="0" max="1.5" step="0.05" value="1"></label>
+      </section>
+      <section class="block">
+        <div class="bhead"><h3>Export for MV</h3></div>
+        <div class="row wrap">
+          <button class="btn solid" id="expSingle" title="One character, 144 x 192, for img/characters">Walk sheet ($Name.png)</button>
+          <button class="btn solid" id="expFaces" title="8 moods, 576 x 288, for img/faces">Face sheet</button>
+          <button class="btn" id="expSheet" title="Up to 8 characters on one 576 x 384 sheet">Build an 8-slot sheet…</button>
+          <button class="btn ghost" id="impSheet" title="Open your own PNG walk sheet as touch-ups">Open a PNG…</button>
+        </div>
+        <p class="hint">Files go to your Downloads folder. Copy them into the game's <b>img/characters</b> or <b>img/faces</b> when you are happy with them.</p>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ============ DRAWING BOARD ============ -->
+  <main id="board" class="room">
+    <aside class="col tools-col panel">
+      <div id="brushTools" class="vtools"></div>
+      <div class="vsep"></div>
+      <div class="swatch-pair" title="Click to swap (X)"><span id="fgSw"></span><span id="bgSw"></span></div>
+      <input type="color" id="fgPick" value="#23305a" title="Main colour">
+    </aside>
+    <section class="col canvas-col">
+      <div class="panel boptions" id="brushOpts"></div>
+      <div class="viewport panel" id="viewport"><canvas id="view"></canvas><div id="zoomTag" class="zoomtag">100%</div></div>
+    </section>
+    <aside class="col right panel bside">
+      <section class="block">
+        <div class="bhead"><h3>Guides</h3></div>
+        <div id="guideOpts"></div>
+      </section>
+      <section class="block">
+        <div class="bhead"><h3>Templates</h3></div>
+        <div id="tplList" class="tpls"></div>
+        <div id="tplOpts"></div>
+        <div id="tplTips" class="tips"></div>
+      </section>
+      <section class="block">
+        <div class="bhead"><h3>Colours</h3></div>
+        <div id="bPalette"></div>
+      </section>
+      <section class="block grow-block">
+        <div class="bhead"><h3>Layers</h3><span class="grow"></span>
+          <button class="btn small" id="layAdd" title="New layer">+ Layer</button>
+          <button class="btn small ghost" id="layImg" title="Bring in a picture as a new layer">Picture…</button></div>
+        <div id="layerList" class="layers"></div>
+        <div id="layerOpts"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgBody"></form></dialog>
+<input type="file" id="fileIn" class="hidden">
+
+<script src="js/ad-color.js"></script>
+<script src="js/ad-raster.js"></script>
+<script src="js/ad-hair.js"></script>
+<script src="js/ad-sprite.js"></script>
+<script src="js/ad-face.js"></script>
+<script src="js/ad-cast.js"></script>
+<script src="js/ad-app.js"></script>
+<script src="js/ad-maker.js"></script>
+<script src="js/ad-guides.js"></script>
+<script src="js/ad-board.js"></script>
+</body>
+</html>
