@@ -134,15 +134,31 @@
   };
   const FEEL_OF = {}; Object.keys(FEEL).forEach(k => FEEL[k].split(" ").forEach(w => { FEEL_OF[w] = k; }));
   function feelOf(word) { const w = String(word || "").toLowerCase().trim(); return FEEL_OF[w] || FEEL_OF[w.replace(/(ly|ed|ing)$/, "")] || null; }
-  /* who: { sheet, index, moods: { word: index or "sheet:index" } } */
+  /* the 16 moods of a TZERØ Art Desk face set: Name.png holds 1-8, Name_2.png holds 9-16 (tools/artdesk/README.md) */
+  const STD = [["neutral", "Neutral", "calm plain normal default listening neutral"], ["happy", "Happy", "glad joy smile smiling pleased warm cheerful happy"],
+    ["sad", "Sad", "down hurt low sorry gloomy sad"], ["cross", "Cross", "angry mad annoyed cross stern grumpy furious"], ["surprised", "Surprised", "shock shocked gasp wow startled amazed surprised"],
+    ["worried", "Worried", "nervous anxious unsure uneasy scared afraid worried"], ["thinking", "Thinking", "hmm curious wonder puzzled considering thinking thoughtful"],
+    ["shy", "Shy", "blush blushing embarrassed flustered bashful touched shy"], ["laugh", "Laughing", "laugh laughing giggle haha delighted beaming"],
+    ["cry", "Crying", "cry crying sob sobbing tears weep heartbroken"], ["smug", "Smug", "smug sly proud teasing cocky plotting"], ["pout", "Pouting", "pout pouting sulk sulking huff hmph petty miffed"],
+    ["determined", "Determined", "determined ready focused serious resolute brave"], ["confused", "Confused", "confused huh lost baffled what"],
+    ["sleepy", "Sleepy", "sleepy tired drowsy yawn yawning bored weary"], ["wink", "Wink", "wink winking playful cheeky joking secret"]]
+    .map(([id, label, words], slot) => ({ id, label, slot, words: words.split(" ") }));
+  const STD_FEEL = { happy: 1, sad: 2, angry: 3, stern: 3, surprised: 4, worried: 5, calm: 0, tired: 14, shy: 7, smug: 10 };
+  function stdSlot(word) { const w = String(word || "").toLowerCase().trim(); if (!w) return null;
+    const hit = x => STD.find(s => s.id === x || s.label.toLowerCase() === x || s.words.includes(x));
+    const s = hit(w) || hit(w.replace(/(ly|ed|ing|s)$/, "")); if (s) return s;
+    const f = feelOf(w); return f != null && STD_FEEL[f] != null ? STD[STD_FEEL[f]] : null; }
+  /* who: { sheet, index, moods: { word: index or "sheet:index" }, set?: base name of an Art Desk face set (Name + Name_2) } */
   function guessFace(who, mood) {
     if (!who) return null; const w = String(mood || "").toLowerCase().trim(), moods = who.moods || {};
     const at = v => { const s = String(v); const m = s.match(/^(.*):(\d)$/); return m ? { sheet: m[1], index: +m[2] } : { sheet: who.sheet, index: +s }; };
     if (w && moods[w] != null) return Object.assign(at(moods[w]), { how: "named" });
     const f = feelOf(w);
     if (f) { const k = Object.keys(moods).find(x => feelOf(x) === f || x === f); if (k) return Object.assign(at(moods[k]), { how: "close", via: k }); }
+    if (who.set && w) { const s = stdSlot(w); if (s) return { sheet: s.slot < 8 ? who.set : who.set + "_2", index: s.slot % 8, how: "set", via: s.label }; }
     return { sheet: who.sheet, index: who.index | 0, how: w ? "usual" : "plain" };
   }
+  function stdLabel(who, sheet, k) { if (!who || !who.set) return ""; const s = sheet === who.set ? STD[k] : sheet === who.set + "_2" ? STD[8 + k] : null; return s ? s.label : ""; }
 
   /* steps that have a hint: from scenes (a hint action in a scene that wakes at a step) and hint markers on maps */
   function hintedSteps(scenes, markers) {
@@ -164,5 +180,5 @@
     return sc;
   }
 
-  SW.scene = { ACTS, FEEL, blank, slugify, parse, serialize, player, find, walk, stats, feelOf, guessFace, hintedSteps, fromProposal, newId: id };
+  SW.scene = { ACTS, FEEL, STD, stdSlot, stdLabel, blank, slugify, parse, serialize, player, find, walk, stats, feelOf, guessFace, hintedSteps, fromProposal, newId: id };
 })(typeof window !== "undefined" ? window : globalThis);

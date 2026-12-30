@@ -63,7 +63,7 @@
   const img = (idx, dir) => ({ tileId: 0, characterName: idx == null ? "" : "DemoPeople", direction: dir || 2, pattern: 1, characterIndex: idx || 0 });
   const page = (c, image, list, trigger) => ({ conditions: cond(c), image, list: list.concat([end]), trigger: trigger || 0, moveType: 0, priorityType: 1, directionFix: false, stepAnime: false, through: false, walkAnime: true, moveFrequency: 3, moveRoute: { list: [end], repeat: true, skippable: false, wait: false }, moveSpeed: 3 });
   const ev = (id, name, x, y, pages, note) => ({ id, name, note: note || "", x, y, pages });
-  const F = "DemoFaces";
+  const F = "DemoFaces", A = "DemoAgata";
   /* MV keeps each event at the index of its id */
   function idx(map) { const out = [null]; map.events.forEach(e => { if (e) out[e.id] = e; }); for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = null; map.events = out; return map; }
   /* a foe standing on the map for the on-map battle plugin (CQ_MapBattle, PR 5): the same shape as its MB.foeEventData */
@@ -75,10 +75,10 @@
   function troop(id, name, ms) { return { id, name, members: ms.map(m => ({ enemyId: m[0], x: m[1], y: m[2], hidden: false })), pages: [{ conditions: {}, list: [end], span: 0 }] }; }
 
   function agataIntro() {
-    let l = say(F, 0, "The bread won't fetch itself, Nero.").concat(say(F, 5, "It could. If it believed in itself."));
+    let l = say(A, 0, "The bread won't fetch itself, Nero.").concat(say(F, 5, "It could. If it believed in itself."));
     l.push({ code: 102, indent: 0, parameters: [["I'll go.", "Five more minutes."], 1, 0, 2, 0] });
     l.push({ code: 402, indent: 0, parameters: [0, "I'll go."] });
-    l = l.concat(ind(1, say(F, 0, "Take the long way. Lena likes a chat."))).concat(ind(1, [step(1000)]));
+    l = l.concat(ind(1, say(A, 0, "Take the long way. Lena likes a chat."))).concat(ind(1, [step(1000)]));
     l.push({ code: 0, indent: 1, parameters: [] });
     l.push({ code: 402, indent: 0, parameters: [1, "Five more minutes."] });
     l = l.concat(ind(1, say(F, 5, "A flawless plan."))).concat(ind(1, [sw(2, true), step(1000)]));
@@ -102,9 +102,9 @@
       events: [null,
         ev(1, "Agata", 10, 7, [
           page({}, img(0), agataIntro()),
-          page({ variableValid: true, variableValue: 1000 }, img(0), say(F, 0, "Bread first. Then you can be clever.")),
-          page({ variableValid: true, variableValue: 1000, itemValid: true, itemId: 1 }, img(0), say(F, 0, "Still warm. You ran? You never run.").concat(say(F, 5, "I walked with great purpose.")).concat([item(1, false), sw(3, true), step(1100)])),
-          page({ variableValid: true, variableValue: 1100 }, img(0), say(F, 0, "Marco was asking about planks. Don't ask me why."))
+          page({ variableValid: true, variableValue: 1000 }, img(0), say(A, 0, "Bread first. Then you can be clever.")),
+          page({ variableValid: true, variableValue: 1000, itemValid: true, itemId: 1 }, img(0), say(A, 0, "Still warm. You ran? You never run.").concat(say(F, 5, "I walked with great purpose.")).concat([item(1, false), sw(3, true), step(1100)])),
+          page({ variableValid: true, variableValue: 1100 }, img(0), say(A, 0, "Marco was asking about planks. Don't ask me why."))
         ]),
         ev(2, "Bakery door", 17, 5, [page({}, img(null), [go(3, 7, 8)], 1)]),
         ev(3, "Marco", 20, 11, [
@@ -168,7 +168,7 @@
     return {
       System: { gameTitle: "StoryWeave demo (sample lines)", switches: ["", "", "snoozed", "bread_done", "marco_asked", "bridge_done"], variables: ["", "Story Step"] },
       MapInfos: [null, { id: 1, name: "Prologue", parentId: 0, order: 1 }, { id: 2, name: "Fourleaves Square", parentId: 1, order: 2 }, { id: 3, name: "Lena's Bakery", parentId: 2, order: 3 }, { id: 4, name: "Riverside", parentId: 1, order: 4 }],
-      Actors: [null, { id: 1, name: "Nero", faceName: F, faceIndex: 5, classId: 1, initialLevel: 5 }, { id: 2, name: "Agata", faceName: F, faceIndex: 0, classId: 2, initialLevel: 5 }, { id: 3, name: "Lena", faceName: F, faceIndex: 1 }, { id: 4, name: "Marco", faceName: F, faceIndex: 2 }, { id: 5, name: "Twins", faceName: F, faceIndex: 3 }, { id: 6, name: "Old Pino", faceName: F, faceIndex: 4 }],
+      Actors: [null, { id: 1, name: "Nero", faceName: F, faceIndex: 5, classId: 1, initialLevel: 5 }, { id: 2, name: "Agata", faceName: "DemoAgata", faceIndex: 0, classId: 2, initialLevel: 5 }, { id: 3, name: "Lena", faceName: F, faceIndex: 1 }, { id: 4, name: "Marco", faceName: F, faceIndex: 2 }, { id: 5, name: "Twins", faceName: F, faceIndex: 3 }, { id: 6, name: "Old Pino", faceName: F, faceIndex: 4 }],
       Items: [null, { id: 1, name: "Warm Loaf" }, { id: 2, name: "Planks (probably wood)" }],
       Weapons: [null], Armors: [null], CommonEvents: [null],
       /* battle sample data (not canon): two classes, five skills, four monsters, four troops */
@@ -255,13 +255,34 @@
       gf.fillStyle = "#23305A"; gf.beginPath(); gf.arc(x + 58, y + 78, 4.5, 0, 7); gf.arc(x + 86, y + 78, 4.5, 0, 7); gf.fill();
       gf.strokeStyle = "#8E4B3C"; gf.lineWidth = 3; gf.beginPath(); gf.arc(x + 72, y + 90, 9, .2 * Math.PI, .8 * Math.PI); gf.stroke();
     }
+    // an Art Desk style face set for Agata: DemoAgata.png (moods 1-8) + DemoAgata_2.png (moods 9-16), simple shapes
+    const set = [cv(576, 288), cv(576, 288)];
+    for (let n = 0; n < 16; n++) { const g = set[n >> 3].getContext("2d"), i = n % 8, x = (i % 4) * 144, y = Math.floor(i / 4) * 144;
+      g.fillStyle = cols[0]; g.fillRect(x, y, 144, 144); g.fillStyle = "#F1D2B4"; g.beginPath(); g.arc(x + 72, y + 74, 38, 0, 7); g.fill();
+      g.fillStyle = hair[0]; g.beginPath(); g.arc(x + 72, y + 62, 40, Math.PI * 1.02, Math.PI * 1.98); g.fill(); g.fillRect(x + 32, y + 58, 10, 26); g.fillRect(x + 102, y + 58, 10, 26);
+      g.strokeStyle = "#23305A"; g.fillStyle = "#23305A"; g.lineWidth = 3.5;
+      const eye = (ex, kind) => { g.beginPath(); if (kind === "arc") g.arc(ex, y + 80, 5, Math.PI * 1.1, Math.PI * 1.9); else if (kind === "line") { g.moveTo(ex - 6, y + 78); g.lineTo(ex + 6, y + 78); } else if (kind === "big") { g.arc(ex, y + 78, 6.5, 0, 7); g.fill(); return; } else { g.arc(ex, y + 78, 4.5, 0, 7); g.fill(); return; } g.stroke(); };
+      const E = [["dot", "dot"], ["arc", "arc"], ["dot", "dot"], ["dot", "dot"], ["big", "big"], ["dot", "dot"], ["dot", "line"], ["arc", "arc"], ["arc", "arc"], ["line", "line"], ["dot", "line"], ["dot", "dot"], ["dot", "dot"], ["dot", "big"], ["line", "line"], ["dot", "arc"]][n];
+      eye(x + 58, E[0]); eye(x + 86, E[1]);
+      const brow = (a, b) => { g.beginPath(); g.moveTo(x + 50, y + 66 + a); g.lineTo(x + 64, y + 66 + b); g.moveTo(x + 94, y + 66 + a); g.lineTo(x + 80, y + 66 + b); g.stroke(); };
+      if ([3, 12, 11].includes(n)) brow(-4, 2); if ([2, 5, 9, 13].includes(n)) brow(2, -4);
+      g.strokeStyle = "#8E4B3C"; g.beginPath();
+      if ([1, 7, 15].includes(n)) g.arc(x + 72, y + 90, 9, .2 * Math.PI, .8 * Math.PI); else if (n === 8) { g.fillStyle = "#8E4B3C"; g.arc(x + 72, y + 92, 10, 0, Math.PI); g.fill(); }
+      else if ([2, 9].includes(n)) g.arc(x + 72, y + 100, 8, 1.2 * Math.PI, 1.8 * Math.PI); else if (n === 4) g.arc(x + 72, y + 94, 6, 0, 7); else if (n === 10) { g.moveTo(x + 64, y + 94); g.quadraticCurveTo(x + 76, y + 96, x + 82, y + 88); }
+      else if (n === 11) { g.arc(x + 72, y + 96, 5, 0, 7); } else if (n === 14) { g.arc(x + 72, y + 95, 4, 0, 7); } else if (n === 13) { g.moveTo(x + 64, y + 94); g.lineTo(x + 70, y + 91); g.lineTo(x + 76, y + 95); g.lineTo(x + 82, y + 92); }
+      else { g.moveTo(x + 63, y + 93); g.lineTo(x + 81, y + 93); }
+      g.stroke();
+      if ([7, 8, 11].includes(n)) { g.fillStyle = "rgba(226,104,104,.35)"; g.beginPath(); g.arc(x + 50, y + 90, 7, 0, 7); g.arc(x + 94, y + 90, 7, 0, 7); g.fill(); }
+      if (n === 9) { g.fillStyle = "#6FA8DC"; g.fillRect(x + 54, y + 84, 4, 14); g.fillRect(x + 84, y + 84, 4, 14); }
+      if (n === 14) { g.fillStyle = "#23305A"; g.font = "bold 16px sans-serif"; g.fillText("z", x + 104, y + 52); }
+      if (n === 6) { g.fillStyle = "#23305A"; g.font = "bold 18px sans-serif"; g.fillText("?", x + 106, y + 50); } }
     // monsters: code-drawn placeholders, one per demo enemy
     const mon = (w, hgt, draw) => { const c = cv(w, hgt), g = c.getContext("2d"); draw(g, w, hgt); return c; };
     const blob = mon(150, 120, (g, w, H) => { g.fillStyle = "#6E9BC2"; g.beginPath(); g.ellipse(75, 82, 66, 38, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(75, 64, 46, 44, 0, Math.PI, 0); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(58, 62, 9, 0, 7); g.arc(92, 62, 9, 0, 7); g.fill(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(60, 64, 4, 0, 7); g.arc(94, 64, 4, 0, 7); g.fill(); });
     const rat = mon(160, 110, (g) => { g.fillStyle = "#7C8C22"; g.beginPath(); g.ellipse(80, 70, 52, 30, 0, 0, 7); g.fill(); g.beginPath(); g.arc(126, 56, 22, 0, 7); g.fill(); g.strokeStyle = "#5A6618"; g.lineWidth = 6; g.beginPath(); g.moveTo(30, 74); g.quadraticCurveTo(0, 60, 12, 30); g.stroke(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(132, 50, 4, 0, 7); g.fill(); g.fillStyle = "#9BB03A"; g.beginPath(); g.arc(116, 36, 9, 0, 7); g.fill(); });
     const crab = mon(180, 120, (g) => { g.fillStyle = "#B03A2E"; g.beginPath(); g.ellipse(90, 78, 56, 32, 0, 0, 7); g.fill(); g.beginPath(); g.arc(26, 46, 20, 0, 7); g.arc(154, 46, 20, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(74, 52, 8, 0, 7); g.arc(106, 52, 8, 0, 7); g.fill(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(74, 52, 4, 0, 7); g.arc(106, 52, 4, 0, 7); g.fill(); });
     const wisp = mon(200, 220, (g) => { const gr = g.createRadialGradient(100, 100, 10, 100, 100, 95); gr.addColorStop(0, "#FFF6D6"); gr.addColorStop(.5, "#D99A1E"); gr.addColorStop(1, "rgba(217,154,30,0)"); g.fillStyle = gr; g.beginPath(); g.arc(100, 100, 95, 0, 7); g.fill(); g.fillStyle = "#23305A"; g.beginPath(); g.arc(84, 96, 6, 0, 7); g.arc(116, 96, 6, 0, 7); g.fill(); });
-    return { "img/enemies/DemoBlob.png": blob, "img/enemies/DemoRat.png": rat, "img/enemies/DemoCrab.png": crab, "img/enemies/DemoWisp.png": wisp, "img/tilesets/DemoA1.png": a1, "img/tilesets/DemoA2.png": a2, "img/tilesets/DemoB.png": b, "img/characters/DemoPeople.png": ppl, "img/faces/DemoFaces.png": fc };
+    return { "img/enemies/DemoBlob.png": blob, "img/enemies/DemoRat.png": rat, "img/enemies/DemoCrab.png": crab, "img/enemies/DemoWisp.png": wisp, "img/tilesets/DemoA1.png": a1, "img/tilesets/DemoA2.png": a2, "img/tilesets/DemoB.png": b, "img/characters/DemoPeople.png": ppl, "img/faces/DemoFaces.png": fc, "img/faces/DemoAgata.png": set[0], "img/faces/DemoAgata_2.png": set[1] };
   }
   SW.demo = { files, images, shapeOf };
 })(typeof window !== "undefined" ? window : globalThis);

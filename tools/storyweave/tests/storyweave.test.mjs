@@ -161,6 +161,11 @@ test("moods: a named face wins, a word of the same feeling is close, else the us
   const g = SW.scene.guessFace(agata, "cheerful"); assert.equal(g.index, 1); assert.equal(g.how, "close");
   assert.equal(SW.scene.guessFace(agata, "puzzled").sheet, "Faces2");
   assert.equal(SW.scene.guessFace(agata, "hungry").how, "usual"); assert.equal(SW.scene.guessFace(agata, "hungry").index, 0);
+  const mira = { name: "Mira", sheet: "Mira", index: 0, moods: { happy: 1 }, set: "Mira" };
+  assert.deepEqual(plain(SW.scene.guessFace(mira, "giggle")), { sheet: "Mira_2", index: 0, how: "set", via: "Laughing" });
+  assert.deepEqual(plain(SW.scene.guessFace(mira, "winking")), { sheet: "Mira_2", index: 7, how: "set", via: "Wink" });
+  assert.equal(SW.scene.guessFace(mira, "puzzled").index, 6); assert.equal(SW.scene.guessFace(mira, "cheerful").how, "close");
+  assert.equal(SW.scene.stdLabel(mira, "Mira_2", 2), "Smug"); assert.equal(SW.scene.STD.length, 16);
 });
 test("hints: steps with a hint come from scenes and map markers", () => {
   const s = SW.scene.hintedSteps([SW.scene.parse(SCENE)], [{ kind: "hint", step: 1300 }, { kind: "skip", step: 1600 }]);

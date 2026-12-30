@@ -87,3 +87,11 @@ tile, drag foes to move them, pick a group chip so new foes join it (no group = 
 "Gone for good once beaten" adds the empty self-switch-A page; "stands still" sets moveType 0. Moves, reach, size,
 magic, shots and boss go to `data/CQ_MapBattle.json` (created in the game copy if missing). "Test fight" runs the
 whole group against the party. "Battle screen" and "Random" keep troops and encounter lists for the other fights.
+
+### Sixteen moods (Art Desk face sets)
+
+When a face sheet `Name.png` has a second sheet `Name_2.png` in `img/faces` (the Art Desk's 16-mood set), the face
+picker shows both sheets with their mood names, and a line's mood word picks the face by itself: neutral, happy, sad,
+cross, surprised, worried, thinking, shy on sheet 1; laughing, crying, smug, pouting, determined, confused, sleepy,
+wink on sheet 2 (words as in `tools/artdesk/README.md`). Faces Nero names himself still win. Pack sheets without a
+`_2` sheet work as before.

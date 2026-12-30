@@ -12,7 +12,7 @@
     /* built from the project: actors with faces, plus every speaker the maps give a face */
     list() {
       const p = S.project; if (!p) return [];
-      const by = {}, own = this.own();
+      const by = {}, own = this.own(), two = p.faceSets || {};
       const get = name => by[name.toLowerCase()] = by[name.toLowerCase()] || { name, sheets: {}, uses: {}, lines: 0, actor: null };
       (p.files.Actors || []).forEach(a => { if (!a || !a.name) return; const c = get(a.name); c.actor = a; if (a.faceName) { c.sheets[a.faceName] = true; c.uses[a.faceName + ":" + (a.faceIndex | 0)] = (c.uses[a.faceName + ":" + (a.faceIndex | 0)] || 0) + 1000; } });
       p.maps.forEach(m => m.events.forEach(ev => ev.pages.forEach(pg => pg.steps.forEach(s => { if (s.t !== "say" || !s.who) return;
@@ -21,9 +21,19 @@
         const best = Object.keys(c.uses).sort((a, b) => c.uses[b] - c.uses[a])[0] || "";
         const [sheet, index] = best ? [best.replace(/:\d+$/, ""), +best.split(":").pop()] : ["", 0];
         const o = own[c.name] || {};
-        return { name: c.name, sheet: o.sheet || sheet, index: o.index != null ? o.index : index, moods: o.moods || {}, sheets: Object.keys(c.sheets).concat(o.extraSheets || []).filter((x, i, a) => a.indexOf(x) === i), lines: c.lines, actor: c.actor };
+        const sheets = Object.keys(c.sheets).concat(o.extraSheets || []).filter((x, i, a) => a.indexOf(x) === i);
+        /* an Art Desk face set: Name.png + Name_2.png (16 moods); the second sheet joins the picker and the mood guess */
+        const set = sheets.map(s => s.replace(/_2$/, "")).find(s => two[s]) || null;
+        if (set) { if (!sheets.includes(set)) sheets.unshift(set); if (!sheets.includes(set + "_2")) sheets.splice(sheets.indexOf(set) + 1, 0, set + "_2"); }
+        return { name: c.name, sheet: o.sheet || sheet, index: o.index != null ? o.index : index, moods: o.moods || {}, sheets, set, lines: c.lines, actor: c.actor };
       }).filter(c => c.sheet || c.lines).sort((a, b) => (b.actor ? 1 : 0) - (a.actor ? 1 : 0) || b.lines - a.lines || a.name.localeCompare(b.name));
     },
+    /* find which face sheets have a second sheet Name_2.png in img/faces (looked up once per project) */
+    async probeSets() { const p = S.project; if (!p || p._probing) return; p._probing = true; const names = new Set();
+      (p.files.Actors || []).forEach(a => { if (a && a.faceName) names.add(a.faceName); });
+      p.maps.forEach(m => m.events.forEach(ev => ev.pages.forEach(pg => pg.steps.forEach(s => { if (s.t === "say" && s.face) names.add(s.face); }))));
+      const found = {}; for (const n of names) { if (/_2$/.test(n)) { found[n.slice(0, -2)] = true; continue; } if (await p.image("img/faces/" + n + "_2.png")) found[n] = true; }
+      p.faceSets = found; if (Object.keys(found).length) SW.emit("cast"); },
     get(name) { if (!name) return null; const n = String(name).toLowerCase(); return this.list().find(c => c.name.toLowerCase() === n) || null; },
     face(name, mood) { const c = this.get(name); return c && c.sheet ? SW.scene.guessFace(c, mood) : null; },
     setMood(name, word, value) { const own = this.own(), o = own[name] = own[name] || {}; o.moods = o.moods || {};
@@ -36,6 +46,8 @@
     async loadFolder() { const dir = await SW.storyFolder(true); if (!dir) return 0;
       try { const fh = await dir.getFileHandle("cast.json"); const own = JSON.parse(await (await fh.getFile()).text()); this.saveOwn(own); return Object.keys(own).length; } catch (e) { return 0; } }
   };
+
+  SW.on(what => { if (what === "project" && S.project) SW.cast.probeSets(); });
 
   /* ---------- scenes: kept here as text (autosaved), saved to scenes/<id>.qs in the story folder ---------- */
   SW.scenes = {

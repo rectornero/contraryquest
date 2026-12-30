@@ -111,8 +111,8 @@
     const compact = !opt().names && who && who.sheet;
     const faceBtn = h("button", { class: "facebtn", title: compact ? b.who + (b.mood ? " (" + b.mood + ")" : "") + " · tap to change who, mood or face" : "Pick the face for this mood", onclick: e => facePicker(b, e.currentTarget) }, SW.render.faceFor(b.who, 64, b.mood));
     if (compact) return h("div", { class: "bbody line compact" }, faceBtn, h("div", { class: "lcol" }, area(b.text, "What " + b.who + " says", v => { b.text = v; changed(); })));
-    const hint = !b.mood ? "" : !g ? "" : g.how === "named" ? "face named “" + b.mood + "”" : g.how === "close" ? "close to “" + g.via + "”" : "no face named yet: tap the face to pick one";
-    const moods = who ? Object.keys(who.moods) : [];
+    const hint = !b.mood ? "" : !g ? "" : g.how === "named" ? "face named “" + b.mood + "”" : g.how === "close" ? "close to “" + g.via + "”" : g.how === "set" ? "Art Desk face: " + g.via + (g.sheet.endsWith("_2") ? " (sheet 2)" : "") : "no face named yet: tap the face to pick one";
+    const moods = who ? Object.keys(who.moods).concat(who.set ? SW.scene.STD.map(s => s.label.toLowerCase()) : []) : [];
     return h("div", { class: "bbody line" }, faceBtn,
       h("div", { class: "lcol" },
         h("div", { class: "lrow" },
@@ -134,7 +134,7 @@
       h("div", { class: "fphead" }, h("b", null, b.mood ? "Which face is “" + b.mood + "” for " + who.name + "?" : "The usual face for " + who.name), h("button", { class: "x", onclick: () => pop.remove() }, "×")),
       h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "12px" } }, b.mood ? "Your pick is remembered: every “" + b.mood + "” line of " + who.name + " uses it, and words with the same feeling use it too." : "Type a mood first to name a face for it. Without one, this sets the face used when no mood matches."),
       ...who.sheets.map(sheet => h("div", { class: "fpsheet" }, h("small", null, sheet), h("div", { class: "fpgrid" }, ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => {
-        const val = sheet === who.sheet ? k : sheet + ":" + k, names = Object.keys(who.moods).filter(w => String(who.moods[w]) === String(val));
+        const val = sheet === who.sheet ? k : sheet + ":" + k, std = SW.scene.stdLabel(who, sheet, k), names = Object.keys(who.moods).filter(w => String(who.moods[w]) === String(val)).concat(std ? [std.toLowerCase()] : []);
         return h("button", { class: "fpface" + (sheet === who.sheet && k === who.index ? " usual" : ""), title: names.length ? names.join(", ") : "face " + (k + 1), onclick: () => {
           if (b.mood) SW.cast.setMood(who.name, b.mood, val); else SW.cast.setUsual(who.name, sheet, k); pop.remove(); changed(true); } },
           SW.render.face ? SW.render.face(sheet, k, who.name, 56) : null, names.length ? h("span", null, names[0]) : null); })))));
