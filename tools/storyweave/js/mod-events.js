@@ -105,6 +105,11 @@
     if (!work) { card.replaceChildren(h("div", { class: "top" }, h("h2", null, UI.mapName(mapId))), h("div", { class: "body" },
       h("p", { class: "muted" }, "Pick an event on the map or in the list. Drag an event to move it. Double-click a free tile, or “+ Event”, to add one; “+ Door” makes a door that takes the player to another map."),
       h("p", { class: "muted" }, "Changes are kept aside (Ctrl Z undoes them) and reach the game only through “Write to a game copy” in the Changes chip."))); return; }
+    if (/<MB (foe|group):/i.test(work.note || "")) { /* a map battle foe: owned by the Battles tool */
+      card.replaceChildren(h("div", { class: "top" }, h("h2", null, work.name), h("div", { class: "muted" }, "#" + work.id + " · " + work.x + ", " + work.y)),
+        h("div", { class: "body" }, h("div", { class: "mk-warn" }, "This is a foe for a fight on the map. Its pages are built by the Battles tool, so they are edited there. You can still drag it to move it here."),
+          SW.views.battles && SW.views.battles.openFoes ? h("button", { class: "btn small solid", onclick: () => SW.views.battles.openFoes(mapId) }, "Open the fights on this map") : null,
+          h("div", { class: "sideh" }, "What it does"), SW.render.script(UI.read(mapId).events.find(e => e.id === evId).pages[0], { face: 32 }))); return; }
     const pg = work.pages[pageIx], c = pg.conditions;
     const name = h("input", { class: "field", value: work.name, style: { font: "800 20px Alegreya", flex: 1 }, onchange: e => { work.name = e.target.value || work.name; commit("Renamed"); } });
     card.replaceChildren(
