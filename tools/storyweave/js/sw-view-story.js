@@ -1,0 +1,44 @@
+/* Artache StoryWeave · Story in order (our own studio code, 30 Dec 2026).
+   Every story page in the order the story steps wake them, read like a script. The current step is marked. */
+(function () {
+  const SW = window.SW, { $, h } = SW.dom, S = SW.state;
+  const V = SW.views.story = {};
+  let root, body, withTalk = SW.store.get("story:talk", false), open = {};
+  V.init = function () { root = $("#v-story"); root.append(body = h("div", { class: "storylist" })); SW.on(w => { if (w === "step" && S.view === "story") paint(true); if (w === "project") open = {}; }); };
+  V.show = function () { paint(true); };
+  function beats() {
+    const p = S.project, rows = [];
+    p.maps.forEach(m => m.events.forEach(ev => { if (!(ev.kind === "story" || (withTalk && ev.kind === "gab"))) return;
+      ev.pages.forEach(pg => { if (!pg.lineCount && !pg.acc.sets.length) return; const need = (pg.conds.find(c => c.kind === "step") || {}).value; rows.push({ m, ev, pg, need: need == null ? -1 : need }); }); }));
+    rows.sort((a, b) => a.need - b.need || a.m.id - b.m.id || a.ev.id - b.ev.id || a.pg.index - b.pg.index);
+    return rows;
+  }
+  function paint(scroll) {
+    const p = S.project; if (!p) return; const rows = beats(); const out = [];
+    out.push(h("div", { style: { display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" } }, h("h1", { style: { fontSize: "30px" } }, "The story in order"),
+      h("span", { class: "muted" }, rows.length + " pages, sorted by the step that wakes them"),
+      h("label", { style: { marginLeft: "auto", display: "flex", gap: "6px", alignItems: "center", fontSize: "14px" } }, h("input", { type: "checkbox", checked: withTalk, onchange: e => { withTalk = e.target.checked; SW.store.set("story:talk", withTalk); paint(); } }), "Include townsfolk talk"),
+      h("button", { class: "btn small", onclick: () => { rows.forEach(r => { open[key(r)] = true; }); paint(); } }, "Open all"), h("button", { class: "btn small", onclick: () => { open = {}; paint(); } }, "Close all")));
+    let lastEp = null, lastNeed = null, nowEl = null;
+    rows.forEach(r => {
+      const ep = r.need >= 0 ? SW.epForStep(r.need) : null; const ek = ep ? ep.key : "none";
+      if (ek !== lastEp) { out.push(h("div", { class: "chap" }, h("span", { class: "dot c-" + (ep ? ep.color : "none"), style: { width: "14px", height: "14px" } }), h("h2", null, ep ? ep.name : "Any time (no step condition)"))); lastEp = ek; }
+      const k = key(r), isNow = r.need >= 0 && r.need <= S.step && !rows.some(x => x.need > r.need && x.need <= S.step);
+      const says = r.pg.steps.filter(x => x.t === "say").slice(0, 2);
+      const el = h("div", { class: "sbeat" + (open[k] ? "" : " collapsed") },
+        h("div", { class: "st" + (isNow ? " now" : "") }, r.need !== lastNeed ? (r.need >= 0 ? "step " + r.need : "—") : "", isNow && r.need !== lastNeed ? h("div", null, "◀ now") : null),
+        h("div", null,
+          h("h3", null, SW.render.sprite(r.ev, r.pg, 28), h("span", { style: { cursor: "pointer" }, onclick: () => { open[k] = !open[k]; paint(); } }, r.ev.name), h("span", { class: "muted", style: { fontWeight: 400, fontSize: "14px" } }, r.m.name + (r.ev.pages.length > 1 ? " · page " + r.pg.index : "")),
+            h("button", { class: "btn small ghost", onclick: () => SW.go({ mapId: r.m.id, eventId: r.ev.id, page: r.pg.index }) }, "on the map ➜"),
+            r.need >= 0 ? h("button", { class: "btn small ghost", onclick: () => SW.setStep(r.need) }, "slide here") : null),
+          !open[k] ? h("div", { class: "muted", style: { cursor: "pointer", marginTop: "2px" }, onclick: () => { open[k] = true; paint(); } }, says.map(x => (x.who ? x.who + ": " : "") + x.lines.join(" ")).join("  ·  ").slice(0, 220) || "(no lines)") : null,
+          h("div", { class: "lines" }, open[k] ? SW.render.script(r.pg, { skipMoves: true, face: 40 }) : null)));
+      if (isNow && r.need !== lastNeed) nowEl = el;
+      lastNeed = r.need; out.push(el);
+    });
+    if (!rows.length) out.push(h("div", { class: "empty" }, "No story pages found yet."));
+    body.replaceChildren(...out);
+    if (scroll && nowEl) nowEl.scrollIntoView({ block: "center" });
+  }
+  const key = r => r.m.id + ":" + r.ev.id + ":" + r.pg.index;
+})();

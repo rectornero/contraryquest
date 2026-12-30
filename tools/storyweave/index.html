@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artache StoryWeave</title>
+<!-- Artache StoryWeave: a story editor for Contrary Quest (RPG Maker MV). Runs from disk in Chrome or Edge, no server,
+     no network. Reads the MV project folder only (never writes to it). Faces, tiles and sprites are drawn from that
+     folder in this browser and are never copied anywhere. -->
+<link rel="stylesheet" href="css/storyweave.css">
+</head>
+<body>
+<div id="app">
+  <header id="loom">
+    <div class="brand"><span class="knot"></span>StoryWeave <small>Artache</small></div>
+    <div id="proj"></div>
+    <div id="find" title="Find anything (Ctrl+K)"><span>Find a map, event, line, flag or step…</span><kbd>Ctrl K</kbd></div>
+    <div id="stepper">
+      <span>Story step</span>
+      <button class="sbtn" id="prevstep" title="Previous story step ( [ )">◀</button>
+      <div id="track" title="Drag to move through the story"></div>
+      <button class="sbtn" id="nextstep" title="Next story step ( ] )">▶</button>
+      <input id="stepnum" type="number" min="0" step="1" value="0" title="Type a step">
+      <span id="steplabel"></span>
+    </div>
+  </header>
+  <nav id="rail">
+    <button class="ri on" data-view="map" title="Map (M)"><i></i>Map</button>
+    <button class="ri i2" data-view="weave" title="Weave (W)"><i></i>Weave</button>
+    <button class="ri i3" data-view="story" title="Story in order (S)"><i></i>Story</button>
+    <button class="ri i4" data-view="props" title="Proposals (P)"><i></i>Proposals</button>
+    <button class="ri i5" data-view="notes" title="Notes (N)"><i></i>Notes<span class="count hidden"></span></button>
+    <div class="rail-gap"></div>
+    <button class="ri i6 open" title="Open a project"><i></i>Open</button>
+    <button class="ri helpb" title="Shortcuts (?)"><i style="border-radius:50%;border-style:dotted"></i>Help</button>
+  </nav>
+  <main>
+    <section class="view" id="v-map"></section>
+    <section class="view" id="v-weave"></section>
+    <section class="view" id="v-story"></section>
+    <section class="view" id="v-props"></section>
+    <section class="view" id="v-notes"></section>
+  </main>
+</div>
+
+<div class="overlay" id="welcome">
+  <div class="panel welcome">
+    <svg class="threads" viewBox="0 0 260 160"><path d="M0 40 C80 10 140 110 260 60" stroke="#B03A2E" stroke-width="5" fill="none"/><path d="M0 80 C90 50 150 140 260 100" stroke="#D99A1E" stroke-width="5" fill="none"/><path d="M0 120 C70 90 160 40 260 140" stroke="#3D6FA8" stroke-width="5" fill="none"/><path d="M20 160 C60 60 200 120 240 0" stroke="#7C8C22" stroke-width="5" fill="none"/></svg>
+    <h1>Artache StoryWeave</h1>
+    <p class="lead">See your maps, where every event happens, and how they weave into the story. Explore proposals beside the canon.</p>
+    <div class="choices">
+      <button class="choice main" id="w-open"><b>Open my MV project</b><span>Pick the Contrary Quest folder (the one with Game.rpgproject). StoryWeave only reads it.</span></button>
+      <button class="choice" id="w-demo"><b>Try the demo village</b><span>A tiny made-up project with sample lines and placeholder art, to learn the tool.</span></button>
+      <button class="choice hidden" id="w-reopen" style="grid-column:1/-1"><b>Reopen</b><span>Same folder as last time. Your step, map and notes come back.</span></button>
+    </div>
+    <div class="progress hidden"><i></i></div>
+    <div class="status muted" style="margin-top:8px;min-height:20px"></div>
+    <p class="small">Nothing leaves this computer: no server, no upload, no network. Faces, tiles and sprites are drawn from your project in this browser only. StoryWeave never writes to the MV project; drafts and notes go to a story folder you choose.</p>
+    <input type="file" id="folderInput" webkitdirectory multiple class="hidden">
+  </div>
+</div>
+<div class="overlay hidden" id="palette"><div class="panel palette"><input placeholder="Find a map, event, line, flag, proposal, or type a step number…"><div class="res"></div>
+  <div class="hint"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div></div>
+<div class="overlay hidden" id="help"><div class="panel help">
+  <h2>Shortcuts</h2>
+  <table>
+    <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd></td><td>Find anything: maps, events, lines, flags, proposals, a step number</td></tr>
+    <tr><td><kbd>M</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>N</kbd></td><td>Map, Weave, Story in order, Proposals, Notes</td></tr>
+    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous / next story step</td></tr>
+    <tr><td><kbd>Tab</kbd> <kbd>Shift</kbd> <kbd>Tab</kbd></td><td>Next / previous event on the map</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Previous / next map</td></tr>
+    <tr><td><kbd>F</kbd> <kbd>+</kbd> <kbd>−</kbd>, wheel, drag</td><td>Fit, zoom and move the map</td></tr>
+    <tr><td>Double-click a door</td><td>Walk through to the map it leads to</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close the card or this window</td></tr>
+  </table>
+  <p class="muted" style="font-size:13px">Awake events are solid at the current step, asleep ones are faint. "Awake" is a best guess from the story step and the flags that are on by then.</p>
+  <button class="btn closeh">Close</button>
+</div></div>
+<div class="overlay hidden" id="modal"><div class="panel modal"><h2></h2><pre></pre><div class="row"></div></div></div>
+<div id="toast"></div>
+
+<script src="js/sw-mv.js"></script>
+<script src="js/sw-tiles.js"></script>
+<script src="js/sw-check.js"></script>
+<script src="js/sw-rolewrite.js"></script>
+<script src="js/sw-samples.js"></script>
+<script src="js/sw-demo.js"></script>
+<script src="js/sw-app.js"></script>
+<script src="js/sw-render.js"></script>
+<script src="js/sw-view-map.js"></script>
+<script src="js/sw-view-weave.js"></script>
+<script src="js/sw-view-story.js"></script>
+<script src="js/sw-view-props.js"></script>
+<script src="js/sw-view-notes.js"></script>
+</body>
+</html>
