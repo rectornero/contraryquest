@@ -1,8 +1,9 @@
 /* TZERØ StoryWeave · the edit layer (our own studio code, 30 Dec 2026).
    Every tool that changes game data (battles, database, maps, events) goes through SW.edit. Changes are kept aside in
    this browser, shown everywhere as if they were real, listed in "Changes", and only reach the RPG Maker project when
-   Nero presses "Write to the game". That step first copies every file it will touch into the story folder
-   (backups/data-<date-time>/), then writes. Nothing else in StoryWeave writes into the MV project.
+   Nero presses "Write to a game copy". That step writes into a COPY of the project that Nero picks (it refuses the
+   folder open as the project), first saving every file it will overwrite into backup-<date-time>/ inside that copy.
+   Nothing else in StoryWeave writes game files. Writing into the real project folder waits for Nero's own OK.
 
    Files are MV's own: "Troops", "Enemies", "Items", "Weapons", "Armors", "Skills", "Classes", "Actors", "States",
    "CommonEvents", "System" (id 0 = the whole object) and "Map" (id = map id; the value is the fields to replace in
@@ -13,6 +14,8 @@
      SW.edit.put("Troops", 3, troop, "Moved the slimes")   keep a change (whole object; for "Map", only the fields)
      SW.edit.revert("Troops", 3)       drop a change
      SW.edit.changes()                 [{file, id, label, when}]
+     SW.edit.undo() / redo()           step back / forward through puts and reverts (also Ctrl Z / Ctrl Y)
+     SW.edit.batch(() => { ...puts })  many puts as one undo step (a paint stroke)
      SW.on((what, d) => what === "edit" && ...)   d = { file, id }                                         */
 (function () {
   const SW = window.SW, S = SW.state, store = SW.store;
@@ -22,6 +25,13 @@
 
   function raw() { return store.get(key(), {}); }
   function save(r) { store.set(key(), r); }
+  /* undo history: snapshots of the touched entries, in memory for this session */
+  let past = [], future = [], open = null;
+  function snap(file, id) { const r = raw(); return { file, id: +id, before: r[file] && r[file][id] ? clone(r[file][id]) : null }; }
+  function record(entries) { if (open) { entries.forEach(e => { if (!open.some(x => x.file === e.file && x.id === e.id)) open.push(e); }); return; } past.push(entries); if (past.length > 200) past.shift(); future = []; }
+  function restore(entries) { const r = raw(), back = entries.map(e => snap(e.file, e.id));
+    entries.forEach(e => { r[e.file] = r[e.file] || {}; if (e.before) r[e.file][e.id] = e.before; else delete r[e.file][e.id]; if (!Object.keys(r[e.file]).length) delete r[e.file]; });
+    save(r); entries.forEach(e => SW.emit("edit", { file: e.file, id: e.id })); return back; }
   function original(file, id) {
     const p = S.project; if (!p) return null;
     if (file === "Map") { const m = p.byId[id]; return m && m.raw ? m.raw : null; }
@@ -44,6 +54,7 @@
     nextId(file) { const l = this.list(file); return Math.max(0, l.length - 1, ...l.map((x, i) => x ? i : 0)) + 1; },
     put(file, id, value, label) {
       if (!FILES.includes(file)) throw new Error("SW.edit: unknown file " + file);
+      record([snap(file, id)]);
       const r = raw(); r[file] = r[file] || {};
       const prev = r[file][id]; let v = clone(value);
       if (file === "Map" && prev) v = Object.assign({}, prev.value, v);
@@ -51,8 +62,11 @@
       r[file][id] = { value: v, label: label || (prev && prev.label) || "", when: new Date().toISOString() };
       save(r); SW.emit("edit", { file, id: +id });
     },
-    revert(file, id) { const r = raw(); if (r[file]) { delete r[file][id]; if (!Object.keys(r[file]).length) delete r[file]; save(r); SW.emit("edit", { file, id: +id }); } },
-    revertAll() { save({}); SW.emit("edit", {}); },
+    revert(file, id) { const r = raw(); if (r[file] && r[file][id]) record([snap(file, id)]); if (r[file]) { delete r[file][id]; if (!Object.keys(r[file]).length) delete r[file]; save(r); SW.emit("edit", { file, id: +id }); } },
+    revertAll() { const r = raw(), all = []; Object.keys(r).forEach(f => Object.keys(r[f]).forEach(id => all.push(snap(f, id)))); if (all.length) record(all); save({}); SW.emit("edit", {}); },
+    undo() { const e = past.pop(); if (!e) return false; future.push(restore(e)); return true; },
+    redo() { const e = future.pop(); if (!e) return false; past.push(restore(e)); return true; },
+    batch(fn) { const outer = !open; if (outer) open = []; try { fn(); } finally { if (outer) { const e = open; open = null; if (e.length) record(e); } } },
     changes() { const r = raw(), out = [];
       Object.keys(r).forEach(f => Object.keys(r[f]).forEach(id => out.push({ file: f, id: +id, label: r[f][id].label, when: r[f][id].when })));
       return out.sort((a, b) => (a.when < b.when ? 1 : -1)); },
@@ -64,13 +78,13 @@
     async writeToGame() {
       const p = S.project, list = this.changes();
       if (!list.length) { SW.toast("Nothing to write: no changes yet."); return false; }
-      if (!p || !p.src || !p.src.handle) { SW.toast("Open your project folder with “Open” to write to it (the demo and file lists are read-only)."); return false; }
-      const dir = p.src.handle;
-      if ((await dir.requestPermission({ mode: "readwrite" })) !== "granted") { SW.toast("Writing was not allowed, nothing changed."); return false; }
-      const story = await SW.storyFolder(true); if (!story) { SW.toast("Pick your story folder first: the backup goes there."); return false; }
+      if (!window.showDirectoryPicker) { SW.toast("This browser can't write folders: use Chrome or Edge."); return false; }
+      let dir; try { dir = await window.showDirectoryPicker({ id: "sw-testcopy", mode: "readwrite" }); } catch (e) { return false; }
+      if (p.src && p.src.handle && await dir.isSameEntry(p.src.handle)) { SW.toast("That is the project folder itself. Pick a copy of it (for now StoryWeave writes only into copies)."); return false; }
+      try { await dir.getFileHandle("Game.rpgproject"); } catch (e) { try { await (await dir.getDirectoryHandle("data")).getFileHandle("System.json"); } catch (e2) { SW.toast("That folder is not an RPG Maker MV project copy (no Game.rpgproject or data/System.json)."); return false; } }
       const files = [...new Set(list.map(c => this.fileName(c.file, c.id)))];
       const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
-      const bdir = await (await (await story.getDirectoryHandle("backups", { create: true })).getDirectoryHandle("data-" + stamp, { create: true }));
+      const bdir = await dir.getDirectoryHandle("backup-" + stamp, { create: true });
       const walk = async path => { const parts = path.split("/"); let d = dir; for (let i = 0; i < parts.length - 1; i++) d = await d.getDirectoryHandle(parts[i]); return d.getFileHandle(parts[parts.length - 1]); };
       const read = async path => JSON.parse(await (await (await walk(path)).getFile()).text());
       // 1. backup every file we will touch, as it is on disk now
@@ -84,14 +98,15 @@
           if (name === "System") data = Object.assign(data, ch[0].value); else Object.keys(ch).forEach(id => { while (data.length <= +id) data.push(null); data[+id] = ch[id].value; }); }
         const w = await (await walk(f)).createWritable(); await w.write(JSON.stringify(data)); await w.close();
       }
-      SW.logWrite && SW.logWrite(files, "backups/data-" + stamp);
-      save({}); SW.emit("edit", {});
-      SW.modal("Written to the game", files.length + " file" + (files.length === 1 ? "" : "s") + " written:\n" + files.join("\n") + "\n\nBackup of the old files: backups/data-" + stamp + " in your story folder.\n\nIf RPG Maker MV has the project open, it still shows the old data until it reloads the project; saving there before that would write the old data back.", []);
+      const log = new Date().toISOString() + "  wrote " + files.join(", ") + "  backup backup-" + stamp + "\n";
+      try { const lf = await dir.getFileHandle("storyweave-writes.log", { create: true }), old = await (await lf.getFile()).text(), w = await lf.createWritable(); await w.write(old + log); await w.close(); } catch (e) { }
+      past = []; future = []; save({}); SW.emit("edit", {});
+      SW.modal("Written to the copy “" + dir.name + "”", files.length + " file" + (files.length === 1 ? "" : "s") + " written:\n" + files.join("\n") + "\n\nThe old files are in backup-" + stamp + " inside that folder, and storyweave-writes.log lists every write.\n\nOpen the copy in RPG Maker MV to try it.", []);
       return true;
     }
   };
 
-  /* the Changes panel: a chip in the top bar with the count, opens a list with revert and Write to the game */
+  /* the Changes panel: a chip in the top bar with the count, opens a list with undo and Write to a game copy */
   function chip() {
     const bar = document.querySelector("header") || document.body; let c = document.getElementById("changes");
     if (!c) { c = SW.dom.h("button", { id: "changes", class: "changes hidden", title: "Changes kept aside, not in the game yet", onclick: panel }); const find = document.getElementById("find"); find && find.parentNode ? find.parentNode.insertBefore(c, find.nextSibling) : bar.appendChild(c); }
@@ -101,13 +116,16 @@
     const { h } = SW.dom, list = SW.edit.changes(), old = document.getElementById("changespanel"); if (old) { old.remove(); return; }
     const box = h("div", { id: "changespanel", class: "panel" },
       h("div", { class: "fphead" }, h("b", null, "Changes, not in the game yet"), h("button", { class: "x", onclick: () => box.remove() }, "×")),
-      h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13px" } }, "They show everywhere in StoryWeave. “Write to the game” copies the old files to your story folder first, then writes."),
+      h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13px" } }, "They show everywhere in StoryWeave. “Write to a game copy” asks for a copy of your project folder, saves the old files there in backup-<date>, then writes. Your real project is never touched."),
       ...list.map(c => h("div", { class: "chrow" }, h("span", { class: "chip" }, c.file === "Map" ? "Map" : c.file.replace(/s$/, "")), h("b", null, SW.edit.nameOf(c.file, c.id)), h("span", { class: "muted" }, c.label || ""),
         h("button", { class: "btn small ghost", onclick: () => { SW.edit.revert(c.file, c.id); box.remove(); panel(); } }, "Undo"))),
       h("div", { style: { display: "flex", gap: "8px", justifyContent: "space-between", marginTop: "10px" } },
         h("button", { class: "btn small ghost", onclick: () => SW.modal("Undo every change?", "All " + list.length + " changes kept aside are dropped. The game files are not touched.", [{ label: "Undo all", run: ov => { SW.edit.revertAll(); ov.classList.add("hidden"); box.remove(); } }]) }, "Undo all"),
-        h("button", { class: "btn small solid", onclick: () => SW.modal("Write " + list.length + " change" + (list.length === 1 ? "" : "s") + " to the game?", "These files in your MV project will change:\n" + [...new Set(list.map(c => SW.edit.fileName(c.file, c.id)))].join("\n") + "\n\nThe old files are copied to backups/ in your story folder first.", [{ label: "Write to the game", solid: true, run: async ov => { ov.classList.add("hidden"); box.remove(); try { await SW.edit.writeToGame(); } catch (e) { SW.toast("Stopped, nothing more written: " + e.message); } } }]) }, "Write to the game")));
+        h("button", { class: "btn small solid", onclick: () => SW.modal("Write " + list.length + " change" + (list.length === 1 ? "" : "s") + " to a game copy?", "These files will change in the copy:\n" + [...new Set(list.map(c => SW.edit.fileName(c.file, c.id)))].join("\n") + "\n\nNext you pick a COPY of your project folder. The old files are saved in backup-<date> inside it first.", [{ label: "Pick the copy and write", solid: true, run: async ov => { ov.classList.add("hidden"); box.remove(); try { await SW.edit.writeToGame(); } catch (e) { SW.toast("Stopped, nothing more written: " + e.message); } } }]) }, "Write to a game copy")));
     document.body.appendChild(box);
   }
-  SW.on(w => { if (w === "edit" || w === "project") chip(); });
+  SW.on((w, e) => { if (w === "edit" || w === "project") chip();
+    if (w === "project") { past = []; future = []; } });
+  document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !S.project) return;
+    const k = e.key.toLowerCase(); if (k === "z" && !e.shiftKey) { if (SW.edit.undo()) { SW.toast("Undone"); e.preventDefault(); } } else if (k === "y" || (k === "z" && e.shiftKey)) { if (SW.edit.redo()) { SW.toast("Redone"); e.preventDefault(); } } });
 })();

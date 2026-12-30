@@ -44,8 +44,8 @@ Shortcut letters taken so far: `f` fights (battles); database thread: `d` databa
 - **Changing game data: only through `SW.edit`** (`js/sw-edit.js`): `get(file, id)`, `list(file)`, `put(file, id,
   value, label)`, `revert`, `changes()`, `nextId(file)`. Read through `SW.edit.get/list` too, so Nero's unsaved
   changes show. For maps: `SW.edit.get("Map", id)` gives the raw map with changes; `put("Map", id, { encounterList })`
-  stores only the fields you replace. The "N changes" chip and "Write to the game" (backup to the story folder first)
-  are core; modules never write into the MV project themselves.
+  stores only the fields you replace. The "N changes" chip and "Write to a game copy"
+  are core: they write only into a copy of the project that Nero picks, after backing up each overwritten file into backup-<date>/ there. Modules never write game files themselves. `SW.edit.undo()`, `redo()` (Ctrl Z, Ctrl Y) and `batch(fn)` (many puts as one undo step) are core too.
 - Files in the story folder (not the game): `SW.writeStoryFile(path, text)`, `SW.storyFolder(ask)`.
 - Small browser-only state: `SW.store.get/set("<name>:...")`, keyed by project title when it is per project.
 - Scenes, cast, map layers: `SW.scenes`, `SW.cast`, `SW.layers` (`js/sw-cast.js`), scene model `SW.scene`.
@@ -62,7 +62,7 @@ Shortcut letters taken so far: `f` fights (battles); database thread: `d` databa
 
 ## Rules (from Nero)
 
-- The MV project is read-only for every module. Only `SW.edit.writeToGame()` writes, after its own backup.
+- The MV project is read-only for every module. Only `SW.edit.writeToGame()` writes, into a project copy, after its own backup.
 - No network, no server. Opens from disk in Chrome or Edge.
 - Pack art (REFMAP, Popular Fantasy Character Pack, Aekashics, RTP) is only read from Nero's project at runtime;
   never copy it into the repo, never upload it, never generate from it. No AI art on characters or monsters.
