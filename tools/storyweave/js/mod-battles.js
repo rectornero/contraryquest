@@ -1,11 +1,14 @@
 /* TZERØ StoryWeave · Battles: the battle editor and the map fights tuner (our own studio code, 30 Dec 2026).
-   Nero 30 Dec: "battles should always be editable by simple drag drop and tune tools". Troops are laid out by dragging
-   monsters onto the battle screen; monsters are tuned with sliders; a quick simulator says how hard the fight is for
+   Nero 30 Dec: "battles should always be editable by simple drag drop and tune tools", and "battles happen on the RPG
+   Maker tiled map, not on the battle screen. The battle screen is used if a duel needs a focus, or if an rpg old style
+   battle takes place." So the first page is "On the map": foes for the on-map battle plugin (CQ_MapBattle, PR 5) are
+   dragged onto map tiles in groups and tuned there. "Battle screen" keeps troops for duels and old-style fights:
+   troops are laid out by dragging monsters onto the battle screen; monsters are tuned with sliders; a quick simulator says how hard the fight is for
    the party at a level; every map's random fights, visible touch encounters and event battles are in one place.
    All changes go through SW.edit (kept aside until "Write to a game copy"). */
 (function () {
   const SW = window.SW, { $, $$, h } = SW.dom, S = SW.state, B = SW.battle, E = () => SW.edit;
-  let sec, side, main, right, mode = "troop", troopId = 0, mapId = 0, selMember = -1, tab = "test", q = "", simT = 0;
+  let sec, side, main, right, mode = "onmap", grp = "", selFoe = 0, otab = "foe", mcam = { z: 1 }, troopId = 0, mapId = 0, selMember = -1, tab = "test", q = "", simT = 0;
   const party = () => SW.store.get("battles:party:" + S.project.title, { ids: defaultParty(), level: 5 });
   const setParty = v => SW.store.set("battles:party:" + S.project.title, v);
   function defaultParty() { return (S.project.files.Actors || []).filter(a => a && a.classId).slice(0, 4).map(a => a.id); }
@@ -14,14 +17,15 @@
 
   SW.module({ name: "battles", label: "Battles", key: "f", title: "Battle editor: troops, monsters, map fights", shape: "50% 50% 8px 8px",
     init(s) { sec = s; sec.append(side = h("aside", { class: "side bside" }), main = h("div", { class: "bmain" }), right = h("aside", { class: "bright" }));
-      SW.on((w, d) => { if (S.view !== "battles") return; if (w === "edit" && d && (d.file === "Troops" || d.file === "Enemies" || d.file === "Map" || !d.file)) paint(); if (w === "project") { troopId = 0; mapId = 0; } }); },
-    show() { if (!troopId) { const t = troops().find(Boolean); troopId = t ? t.id : 0; } if (!mapId) { const m = S.project.maps.find(m => m.encounterList.length) || S.project.maps[0]; mapId = m ? m.id : 0; } paint(); },
+      SW.on((w, d) => { if (S.view !== "battles") return; if (w === "edit" && d && (d.file === "Troops" || d.file === "Enemies" || d.file === "Map" || d.file === "CQ_MapBattle" || !d.file)) paint(); if (w === "project") { troopId = 0; mapId = 0; } }); },
+    show() { if (!troopId) { const t = troops().find(Boolean); troopId = t ? t.id : 0; } if (!mapId) { const m = S.project.maps.find(m => m.events.some(e => e.mbFoe)) || S.project.maps.find(m => m.encounterList.length) || S.project.maps[0]; mapId = m ? m.id : 0; } paint(); },
+    openFoes(id) { mode = "onmap"; mapId = id; SW.setView("battles"); paint(); },
     openTroop(id) { mode = "troop"; troopId = id; selMember = -1; SW.setView("battles"); paint(); },
     openMap(id) { mode = "maps"; mapId = id; SW.setView("battles"); paint(); }
   });
   SW.views.map && (SW.battlesFor = mid => { const m = E().get("Map", mid) || {}; return { list: m.encounterList || [], step: m.encounterStep || 30 }; });
 
-  function paint() { paintSide(); if (mode === "troop") { paintTroop(); paintRight(); } else { paintMapFights(); paintMapRight(); } }
+  function paint() { paintSide(); if (mode === "onmap") { paintOnMap(); paintOnMapRight(); } else if (mode === "troop") { paintTroop(); paintRight(); } else { paintMapFights(); paintMapRight(); } }
 
   /* ---------- where a troop fights ---------- */
   function whereTroop(id) {
@@ -33,7 +37,15 @@
 
   /* ---------- side: troops or maps ---------- */
   function paintSide() {
-    const tabs = h("div", { class: "btabs" }, ...[["troop", "Troops"], ["maps", "Map fights"]].map(([k, l]) => h("button", { class: mode === k ? "on" : "", onclick: () => { mode = k; paint(); } }, l)));
+    const tabs = h("div", { class: "btabs" }, ...[["onmap", "On the map"], ["troop", "Battle screen"], ["maps", "Random"]].map(([k, l]) => h("button", { class: mode === k ? "on" : "", onclick: () => { mode = k; paint(); } }, l)));
+    if (mode === "onmap") {
+      const maps = S.project.tree.map(t => S.project.byId[t.id]).filter(Boolean);
+      side.replaceChildren(h("div", { class: "head" }, tabs, h("p", { class: "muted", style: { margin: "8px 0 0", fontSize: "13px" } }, "Fights happen on the map: drag monsters onto tiles. Foes in the same group fight together.")),
+        h("div", { class: "scroll" }, h("div", { class: "plist" }, ...maps.map(m => { const foes = B.foesOn((E().get("Map", m.id) || {}).events), g = Object.keys(B.groups(foes)).length;
+          return h("div", { class: "pi" + (m.id === mapId ? " on" : "") + (foes.length ? "" : " dim"), onclick: () => { mapId = m.id; selFoe = 0; grp = ""; paint(); } }, h("b", null, m.name, E().has("Map", m.id) ? h("i", { class: "edited" }, " ●") : null),
+            h("small", null, foes.length ? foes.length + " foe" + (foes.length === 1 ? "" : "s") + " in " + g + " group" + (g === 1 ? "" : "s") : "no foes yet")); }))));
+      return;
+    }
     if (mode === "troop") {
       const list = troops().filter(t => t && (!q || t.name.toLowerCase().includes(q)));
       side.replaceChildren(h("div", { class: "head" }, tabs, h("input", { class: "field", placeholder: "Find a troop…", value: q, style: { width: "100%", marginTop: "8px" }, oninput: e => { q = e.target.value.toLowerCase(); paintSide(); } }),
@@ -139,16 +151,16 @@
       h("div", { class: "sideh" }, "Same fight at other levels"), h("div", { class: "bnear" }, ...near.map(n => h("button", { class: "chip v-" + n.r.verdict.key, onclick: () => { setParty({ ids: P.ids, level: n.lv }); paintRight(); } }, "Lv " + n.lv + ": " + n.r.verdict.label))),
       h("p", { class: "muted", style: { fontSize: "12px" } }, "An estimate with the database's own formulas and MV's turn order. Plugins, states, elements and items are not simulated; the party uses its best attack and heals below 35% HP."));
   }
-  function tunePanel(t) {
+  function tunePanel(t, forced) {
     const en = enemies(), ids = [...new Set(t.members.map(m => m.enemyId))].filter(id => en[id]);
     if (!ids.length) return h("div", { class: "bpanel" }, h("p", { class: "muted" }, "Put a monster on the screen, then tune it here."));
-    const pick = selMember >= 0 && t.members[selMember] ? t.members[selMember].enemyId : ids[0], e0 = en[pick], e = JSON.parse(JSON.stringify(e0));
+    const pick = forced || (selMember >= 0 && t.members[selMember] ? t.members[selMember].enemyId : ids[0]), e0 = en[pick], e = JSON.parse(JSON.stringify(e0));
     const usedIn = troops().filter(x => x && x.members.some(m => m.enemyId === pick)).length;
     const put = label => E().put("Enemies", pick, e, label);
     const MAX = [999, 100, 80, 80, 80, 80, 80, 80].map((m, i) => Math.max(m, Math.ceil(e0.params[i] * 2.5 / 10) * 10));
     const SK = skills();
     return h("div", { class: "bpanel" },
-      h("div", { class: "bparty" }, ...ids.map(id => h("button", { class: "chip" + (id === pick ? " on" : ""), onclick: () => { selMember = t.members.findIndex(m => m.enemyId === id); paintRight(); } }, en[id].name))),
+      forced ? null : h("div", { class: "bparty" }, ...ids.map(id => h("button", { class: "chip" + (id === pick ? " on" : ""), onclick: () => { selMember = t.members.findIndex(m => m.enemyId === id); paintRight(); } }, en[id].name))),
       h("input", { class: "sctitle", style: { fontSize: "20px" }, value: e.name, onchange: ev => { e.name = ev.target.value; put("Renamed monster"); } }),
       usedIn > 1 ? h("p", { class: "muted", style: { fontSize: "12px", margin: "2px 0 8px" } }, "Used in " + usedIn + " troops: tuning it changes all of them.") : null,
       h("div", { class: "bquick" }, h("button", { class: "btn small", onclick: () => { e.params = e.params.map((v, i) => i === 1 ? v : Math.round(v * 0.9)); put("All stats −10%"); } }, "All −10%"),
@@ -170,6 +182,103 @@
     return h("div", { class: "bpanel" }, w.length ? null : h("p", { class: "muted" }, "Not used on any map yet. Open “Map fights” and drag it into a map's random fights."),
       ...w.map(x => h("div", { class: "nrow", onclick: () => x.kind === "random" ? SW.views.battles.openMap(x.map.id) : SW.go({ mapId: x.map.id, eventId: x.ev.id, page: x.page }) },
         h("span", { class: "chip" }, K[x.kind]), h("b", null, x.map.name), h("span", { class: "w" }, x.kind === "random" ? "weight " + x.weight : x.ev.name))));
+  }
+
+  /* ---------- on the map: foes for CQ_MapBattle on the real tiles ---------- */
+  const GCOL = ["#B03A2E", "#3D6FA8", "#7C8C22", "#7A4E86", "#D99A1E", "#4E8C86", "#8C2F39"];
+  const gcol = (name, all) => GCOL[Math.max(0, all.indexOf(name)) % GCOL.length];
+  const cfg = () => E().get("CQ_MapBattle", 0) || { version: 1, fightRadius: 6, enemies: {}, defaults: { foeMove: 3, foeRange: 1, foeSize: 1.5, foeFx: "impact" } };
+  function mapEvents(m) { return (E().get("Map", m.id) || {}).events || [null]; }
+  function saveFoe(m, f, label) { const r = B.setFoe(mapEvents(m), f); E().put("Map", m.id, { events: r.events }, label + " · " + m.name); return r.id; }
+  function paintOnMap() {
+    const m = S.project.byId[mapId]; if (!m) { main.replaceChildren(h("div", { class: "empty", style: { margin: "auto" } }, "Pick a map.")); return; }
+    const foes = B.foesOn(mapEvents(m)), G = B.groups(foes), names = Object.keys(G), en = enemies(), C = cfg();
+    if (!grp || !names.includes(grp)) grp = names[0] || "group 1";
+    const ts = 48, W = m.width * ts, H = m.height * ts;
+    const world = h("div", { class: "mbworld", style: { width: W + "px", height: H + "px" } }), base = h("canvas", { width: W, height: H });
+    world.appendChild(base);
+    SW.render.sheetsFor(S.project, m).then(sh => SW.tiles.drawMap(base.getContext("2d"), m, sh, ts, {}));
+    m.events.filter(ev => !ev.mbFoe).forEach(ev => world.appendChild(h("div", { class: "mbother k-" + ev.kind, title: ev.name, style: { left: ev.x * ts + "px", top: ev.y * ts + "px", width: ts + "px", height: ts + "px" } })));
+    const sel = foes.find(f => f.id === selFoe);
+    if (sel) { const gr = G[sel.group || "#" + sel.id], cx = gr.reduce((s, f) => s + f.x + .5, 0) / gr.length, cy = gr.reduce((s, f) => s + f.y + .5, 0) / gr.length, r = (C.fightRadius || 6) * ts;
+      world.appendChild(h("div", { class: "mbreach", title: "Fight reach: the board around this group (fightRadius " + (C.fightRadius || 6) + ")", style: { left: (cx * ts - r) + "px", top: (cy * ts - r) + "px", width: 2 * r + "px", height: 2 * r + "px", borderColor: gcol(sel.group, names) } })); }
+    const view = h("div", { class: "mbview" });
+    const tileAt = e => { const rc = world.getBoundingClientRect(), s = rc.width / W; const x = Math.floor((e.clientX - rc.left) / s / ts), y = Math.floor((e.clientY - rc.top) / s / ts); return x >= 0 && y >= 0 && x < m.width && y < m.height ? { x, y } : null; };
+    const taken = (x, y, except) => foes.some(f => f.x === x && f.y === y && f.id !== except) || m.events.some(ev => !ev.mbFoe && ev.x === x && ev.y === y);
+    view.addEventListener("dragover", e => { if (e.dataTransfer.types.includes("text/x-enemy")) e.preventDefault(); });
+    view.addEventListener("drop", e => { const id = +e.dataTransfer.getData("text/x-enemy"); const tl = tileAt(e); if (!id || !tl) return; e.preventDefault();
+      if (taken(tl.x, tl.y)) return SW.toast("Something already stands on that tile.");
+      selFoe = saveFoe(m, { enemy: id, x: tl.x, y: tl.y, group: grp }, "Placed " + en[id].name); otab = "foe"; });
+    foes.forEach(f => { const e0 = en[f.enemy] || { name: "enemy " + f.enemy, battlerName: "" }, sp = B.mbSpec(C, f.enemy), box = Math.round(ts * Math.max(.8, sp.size));
+      const cvs = h("canvas", { width: box, height: box }), col = gcol(f.group, names);
+      const el = h("div", { class: "mbfoe" + (f.id === selFoe ? " sel" : "") + (f.still ? " still" : "") + (f.once ? " once" : ""), style: { left: (f.x * ts + ts / 2) + "px", top: (f.y * ts + ts) + "px", "--g": col }, title: e0.name + (f.group ? " · group " + f.group : "") + (f.still ? " · stands still" : " · wanders") },
+        h("div", { class: "mbring" }), cvs, h("span", { class: "mbname" }, e0.name));
+      if (e0.battlerName) enemyImg(e0).then(img => { if (!img) return; const g = cvs.getContext("2d"), s = Math.min(box / img.width, box / img.height); g.drawImage(img, (box - img.width * s) / 2, box - img.height * s, img.width * s, img.height * s); });
+      let drag = null;
+      el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); selFoe = f.id; grp = f.group || grp; otab = "foe"; drag = { moved: false }; el.setPointerCapture(e.pointerId); $$(".mbfoe.sel", world).forEach(x => x.classList.remove("sel")); el.classList.add("sel"); paintOnMapRight(); });
+      el.addEventListener("pointermove", e => { if (!drag) return; const tl = tileAt(e); if (!tl) return; if (tl.x !== f.x || tl.y !== f.y) drag.moved = true; el.style.left = (tl.x * ts + ts / 2) + "px"; el.style.top = (tl.y * ts + ts) + "px"; drag.to = tl; });
+      el.addEventListener("pointerup", () => { const d = drag; drag = null; if (d && d.moved && d.to) { if (taken(d.to.x, d.to.y, f.id)) { SW.toast("Something already stands on that tile."); paintOnMap(); return; } saveFoe(m, Object.assign({}, f, d.to), "Moved " + e0.name); } else paintOnMap(); });
+      world.appendChild(el); });
+    view.appendChild(world);
+    main.replaceChildren(
+      h("div", { class: "bhead panel" }, h("h2", null, m.name), h("div", { class: "scmeta" },
+          h("span", { class: "muted" }, "New foes join"), ...names.map(n => h("button", { class: "chip gchip" + (n === grp ? " on" : ""), style: { "--g": gcol(n, names) }, onclick: () => { grp = n; paintOnMap(); } }, (n.startsWith("#") ? "alone" : n) + " · " + G[n].length)),
+          h("button", { class: "btn small", onclick: () => { let k = names.length + 1; while (names.includes("group " + k)) k++; grp = "group " + k; paintOnMap(); SW.toast("New foes now start “" + grp + "”"); } }, "+ New group"),
+          !names.includes(grp) && foes.length ? h("span", { class: "chip gchip on", style: { "--g": "#6E7590" } }, grp + " (new)") : null,
+          h("button", { class: "btn small ghost", onclick: () => { SW.setView("map"); SW.views.map.focus({ mapId: m.id }); } }, "Open on the map"),
+          E().has("Map", m.id) ? h("button", { class: "btn small ghost", onclick: () => E().revert("Map", m.id) }, "Undo my changes") : null),
+        h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } }, "Drag a monster from the shelf onto a tile. Drag foes to move them. Walking into a foe starts the fight with its whole group, right there on the map (the circle shows the board).")),
+      h("div", { class: "mbbox" }, view),
+      h("div", { class: "bshelf panel" }, h("div", { class: "sideh", style: { margin: "0 0 6px" } }, "Monsters · drag onto a tile"),
+        h("div", { class: "bshelfrow" }, ...enemies().filter(Boolean).map(e1 => { const c = h("canvas", { width: 64, height: 64 });
+          enemyImg(e1).then(img => { const g = c.getContext("2d"); if (!img) return; const s = Math.min(64 / img.width, 64 / img.height); g.drawImage(img, (64 - img.width * s) / 2, (64 - img.height * s) / 2, img.width * s, img.height * s); });
+          return h("div", { class: "bcard", draggable: "true", ondragstart: e => e.dataTransfer.setData("text/x-enemy", String(e1.id)), title: "HP " + e1.params[0] + " · ATK " + e1.params[2] + " · DEF " + e1.params[3] }, c, h("b", null, e1.name), h("small", null, "HP " + e1.params[0])); }))));
+    requestAnimationFrame(() => { const bw = view.clientWidth || 800, bh = Math.max(260, window.innerHeight - 420), s = Math.min(1.25, bw / W, bh / H); world.style.transform = "scale(" + s + ")"; view.style.height = Math.round(H * s) + "px"; world.style.marginLeft = Math.max(0, Math.round((bw - W * s) / 2)) + "px"; });
+  }
+  function paintOnMapRight() {
+    const m = S.project.byId[mapId]; if (!m) { right.replaceChildren(); return; }
+    const foes = B.foesOn(mapEvents(m)), G = B.groups(foes), f = foes.find(x => x.id === selFoe);
+    const tabs = h("div", { class: "btabs" }, ...[["foe", "Foe"], ["test", "Test fight"], ["map", "This map"]].map(([k, l]) => h("button", { class: otab === k ? "on" : "", onclick: () => { otab = k; paintOnMapRight(); } }, l)));
+    let body;
+    if (otab === "map") body = thisMapPanel(m, foes, G);
+    else if (!f) body = h("div", { class: "bpanel" }, h("p", { class: "muted" }, foes.length ? "Click a foe on the map." : "No foes on this map yet: drag a monster onto a tile."));
+    else if (otab === "test") { const gr = G[f.group || "#" + f.id], t = { members: gr.map(x => ({ enemyId: x.enemy, hidden: false })) }; body = testPanel(t);
+      body.prepend(h("p", { class: "muted", style: { margin: "0 0 4px", fontSize: "12px" } }, "The whole group " + (f.group ? "“" + f.group + "”" : "") + " (" + gr.length + " foe" + (gr.length === 1 ? "" : "s") + ") against your party. Moves and reach on the board are not simulated yet.")); }
+    else body = foePanel(m, f, G);
+    right.replaceChildren(tabs, body);
+  }
+  function foePanel(m, f, G) {
+    const en = enemies(), e0 = en[f.enemy] || { name: "enemy " + f.enemy }, C = JSON.parse(JSON.stringify(cfg())), sp = B.mbSpec(C, f.enemy);
+    const names = Object.keys(G).filter(n => !n.startsWith("#"));
+    const putCfg = (k, v, label) => { C.enemies = C.enemies || {}; C.enemies[f.enemy] = Object.assign({}, C.enemies[f.enemy] || {}, { [k]: v }); E().put("CQ_MapBattle", 0, C, label + " · " + e0.name); };
+    const t = { members: [{ enemyId: f.enemy }] };
+    return h("div", { class: "bpanel" },
+      h("div", { class: "bfoe" },
+        h("label", null, "Monster ", h("select", { class: "field", onchange: e => saveFoe(m, Object.assign({}, f, { enemy: +e.target.value }), "Changed monster") }, ...en.filter(Boolean).map(x => h("option", { value: x.id, selected: x.id === f.enemy }, x.name)))),
+        h("label", null, "Group ", h("input", { class: "field", list: "mb-groups", value: f.group, placeholder: "joins foes nearby", title: "Foes with the same group fight together. Without a group, the fight takes every foe within " + (cfg().fightRadius || 6) + " steps.", style: { width: "130px" }, onchange: e => { grp = e.target.value.trim(); saveFoe(m, Object.assign({}, f, { group: grp }), "Group"); } }),
+          h("datalist", { id: "mb-groups" }, ...names.map(n => h("option", { value: n })))),
+        h("label", { title: "Beaten once, gone for good (otherwise it is back when the map reloads)" }, h("input", { type: "checkbox", checked: f.once, onchange: e => saveFoe(m, Object.assign({}, f, { once: e.target.checked }), e.target.checked ? "Gone for good once beaten" : "Comes back") }), " gone for good once beaten"),
+        h("label", null, h("input", { type: "checkbox", checked: f.still, onchange: e => saveFoe(m, Object.assign({}, f, { still: e.target.checked }), e.target.checked ? "Stands still" : "Wanders") }), " stands still"),
+        h("button", { class: "btn small ghost", onclick: () => { E().put("Map", m.id, { events: B.removeFoe(mapEvents(m), f.id) }, "Removed " + e0.name + " · " + m.name); selFoe = 0; } }, "Remove from the map")),
+      h("div", { class: "sideh" }, "On the map board (all " + e0.name + "s)"),
+      h("div", { class: "bslide" }, h("span", null, "Moves"), h("input", { type: "range", min: 0, max: 8, value: sp.move, onchange: e => putCfg("move", +e.target.value, "Moves " + e.target.value) }), h("em", null, sp.move + " tiles")),
+      h("div", { class: "bslide" }, h("span", null, "Reach"), h("input", { type: "range", min: 1, max: 8, value: sp.range, onchange: e => putCfg("range", +e.target.value, "Reach " + e.target.value) }), h("em", null, sp.range + (sp.range === 1 ? " tile" : " tiles"))),
+      h("div", { class: "bslide" }, h("span", null, "Size"), h("input", { type: "range", min: 0.6, max: 3, step: 0.1, value: sp.size, onchange: e => putCfg("size", +e.target.value, "Size " + e.target.value) }), h("em", null, "× " + sp.size)),
+      h("div", { class: "bfoe" }, ...[["magic", "Magic"], ["shot", "Shoots from afar"], ["boss", "Boss"]].map(([k, l]) => h("label", null, h("input", { type: "checkbox", checked: sp[k], onchange: e => putCfg(k, e.target.checked, l + (e.target.checked ? " on" : " off")) }), " " + l))),
+      E().has("CQ_MapBattle", 0) ? h("p", { class: "muted", style: { fontSize: "12px", margin: 0 } }, "Board settings go to data/CQ_MapBattle.json in the game copy.") : null,
+      h("div", { class: "sideh" }, "Stats (all " + e0.name + "s, everywhere)"), tunePanel(t, f.enemy));
+  }
+  function thisMapPanel(m, foes, G) {
+    const P = party(), mem = partyMembers(P.level), box = h("div", { class: "bpanel" }, h("div", { class: "sideh" }, "Foe groups at level " + P.level));
+    if (!foes.length) box.append(h("p", { class: "muted" }, "No foes on this map yet."));
+    else if (!mem.length) box.append(h("p", { class: "muted" }, "Pick a party in a foe's Test fight."));
+    else Object.keys(G).forEach(n => { const gr = G[n], r = B.simulate({ party: mem, foes: gr.map(f => ({ name: (enemies()[f.enemy] || {}).name, enemy: enemies()[f.enemy], params: enemies()[f.enemy].params.slice() })).filter(x => x.enemy), skills: skills(), runs: 120, seed: 5 });
+      box.append(h("div", { class: "nrow", onclick: () => { selFoe = gr[0].id; otab = "test"; paintOnMap(); paintOnMapRight(); } }, h("span", { class: "chip v-" + r.verdict.key }, r.verdict.label), h("b", null, n.startsWith("#") ? (enemies()[gr[0].enemy] || {}).name + " alone" : n), h("span", { class: "w" }, gr.length + " foe" + (gr.length === 1 ? "" : "s")))); });
+    const raw = E().get("Map", m.id) || {}, rnd = (raw.encounterList || []).length, evb = m.events.filter(e => !e.mbFoe && e.pages.some(p => p.acc.battles.length)).length;
+    box.append(h("div", { class: "sideh" }, "Battle screen fights here"),
+      h("div", { class: "nrow", onclick: () => SW.views.battles.openMap(m.id) }, h("b", null, rnd ? rnd + " random fight" + (rnd === 1 ? "" : "s") : "No random fights"), h("span", { class: "w" }, evb ? evb + " event battle" + (evb === 1 ? "" : "s") : "")),
+      h("p", { class: "muted", style: { fontSize: "12px" } }, "The battle screen is for focused duels and old-style fights: troops in “Battle screen”, random fights in “Random”."));
+    return box;
   }
 
   /* ---------- map fights ---------- */

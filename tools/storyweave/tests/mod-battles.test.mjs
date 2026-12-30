@@ -41,3 +41,19 @@ test("layout helpers and encounter odds", () => {
   const odds3 = B.encounterOdds([{ troopId: 1, weight: 6, regionSet: [] }, { troopId: 2, weight: 2, regionSet: [3] }], 3);
   assert.equal(odds3[1].share, 0.25);
 });
+
+test("on-map foes: read, add, move, remove in the plugin's own shape", () => {
+  const evs = F.maps[4].events, foes = B.foesOn(evs);
+  assert.equal(foes.length, 4); assert.deepEqual(Object.keys(B.groups(foes)).sort(), ["rats", "reeds"]);
+  assert.equal(foes.find(f => f.id === 10).still, true);
+  const a = B.setFoe(evs, { enemy: 4, x: 2, y: 2, group: "boss" }); assert.equal(a.id, evs.length, "new foe takes the next free id");
+  assert.equal(a.events[a.id].id, a.id); assert.equal(a.events[a.id].pages[0].trigger, 2);
+  assert.equal(a.events[a.id].pages[0].list[0].parameters[0], "MapBattle start"); assert.equal(a.events[a.id].note, "<MB foe:4><MB group:boss>");
+  const b = B.setFoe(a.events, { id: 8, enemy: 3, x: 7, y: 5, group: "reeds" }); assert.equal(b.events[8].x, 7); assert.equal(b.events.length, a.events.length);
+  const c = B.removeFoe(b.events, a.id); assert.equal(c.length, evs.length, "removing the last foe trims the array");
+  assert.equal(B.removeFoe(evs, 1)[1], evs[1], "only foes can be removed here");
+  const o = B.setFoe(evs, { id: 7, enemy: 1, x: 4, y: 3, group: "reeds", once: true });
+  assert.equal(o.events[7].pages.length, 2); assert.equal(o.events[7].pages[1].conditions.selfSwitchValid, true); assert.equal(B.foeOf(o.events[7]).once, true);
+  assert.equal(B.foeOf(B.setFoe(o.events, { id: 7, enemy: 1, x: 4, y: 3, group: "reeds", once: false }).events[7]).once, false);
+  assert.equal(B.mbSpec(F.CQ_MapBattle, 4).boss, true); assert.equal(B.mbSpec(F.CQ_MapBattle, 99).move, 3);
+});

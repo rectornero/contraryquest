@@ -116,5 +116,38 @@
     const tot = ok.reduce((s, e) => s + (e.weight || 0), 0); return ok.map(e => ({ troopId: e.troopId, share: tot ? e.weight / tot : 0 }));
   }
 
-  SW.battle = { PARAMS, SHORT, rng, actorParams, actorSkills, damageOf, fight, simulate, verdict, arrange, mirror, encounterOdds };
+  /* ---------- on-map battles (CQ_MapBattle, PR 5): foes are map events with <MB foe:id><MB group:name> ---------- */
+  const FOE_RE = /<MB foe:\s*(\d+)\s*>/i, GROUP_RE = /<MB group:\s*([^>]+?)\s*>/i;
+  function foeOf(ev) { if (!ev) return null; const f = FOE_RE.exec(ev.note || ""); if (!f) return null; const g = GROUP_RE.exec(ev.note || "");
+    const pg = (ev.pages || [])[0] || {}; return { id: ev.id, enemy: +f[1], group: g ? g[1] : "", x: ev.x, y: ev.y, still: pg.moveType === 0,
+      once: (ev.pages || []).slice(1).some(q => q && q.conditions && q.conditions.selfSwitchValid && q.conditions.selfSwitchCh === "A") }; }
+  function foesOn(events) { return (events || []).map(foeOf).filter(Boolean); }
+  function groups(foes) { const g = {}; foes.forEach(f => { const k = f.group || "#" + f.id; (g[k] = g[k] || []).push(f); }); return g; }
+  /* exactly the event the plugin builds in MB.foeEventData */
+  function foeEvent(id, f) {
+    return { id, name: "MB foe " + id, note: "<MB foe:" + f.enemy + ">" + (f.group ? "<MB group:" + f.group + ">" : ""), x: f.x, y: f.y,
+      pages: [{ conditions: { actorId: 1, actorValid: false, itemId: 1, itemValid: false, selfSwitchCh: "A", selfSwitchValid: false, switch1Id: 1, switch1Valid: false, switch2Id: 1, switch2Valid: false, variableId: 1, variableValid: false, variableValue: 0 },
+        directionFix: false, image: { characterIndex: 0, characterName: "", direction: 2, pattern: 1, tileId: 0 },
+        list: [{ code: 356, indent: 0, parameters: ["MapBattle start"] }, { code: 0, indent: 0, parameters: [] }],
+        moveFrequency: 3, moveRoute: { list: [{ code: 0, parameters: [] }], repeat: true, skippable: false, wait: false },
+        moveSpeed: 3, moveType: f.still ? 0 : 1, priorityType: 1, stepAnime: false, through: false, trigger: 2, walkAnime: true }].concat(f.once ? [goneePage()] : []) };
+  }
+  /* "once": the plugin turns on self switch A of a beaten foe; this empty page then keeps it gone for good */
+  function goneePage() { return { conditions: { actorId: 1, actorValid: false, itemId: 1, itemValid: false, selfSwitchCh: "A", selfSwitchValid: true, switch1Id: 1, switch1Valid: false, switch2Id: 1, switch2Valid: false, variableId: 1, variableValid: false, variableValue: 0 },
+    directionFix: false, image: { characterIndex: 0, characterName: "", direction: 2, pattern: 0, tileId: 0 }, list: [{ code: 0, indent: 0, parameters: [] }],
+    moveFrequency: 3, moveRoute: { list: [{ code: 0, parameters: [] }], repeat: true, skippable: false, wait: false }, moveSpeed: 3, moveType: 0, priorityType: 0, stepAnime: false, through: true, trigger: 0, walkAnime: false }; }
+  /* add, move, change or remove a foe in a map's events array (MV keeps each event at the index of its id) */
+  function setFoe(events, f) {
+    const out = (events || [null]).slice(); if (!out.length) out.push(null);
+    let id = f.id; if (!id) { id = out.length; for (let i = 1; i < out.length; i++) if (!out[i]) { id = i; break; } }
+    const old = out[id], ev = foeEvent(id, f);
+    if (old && foeOf(old)) { ev.name = old.name || ev.name; ev.pages[0] = Object.assign({}, old.pages[0], { moveType: f.still ? 0 : 1 }); ev.pages.length = 1; if (f.once) ev.pages.push(goneePage()); ev.note = old.note.replace(FOE_RE, "").replace(GROUP_RE, "").trim(); ev.note = ("<MB foe:" + f.enemy + ">" + (f.group ? "<MB group:" + f.group + ">" : "") + (ev.note ? " " + ev.note : "")); }
+    while (out.length <= id) out.push(null); out[id] = ev; return { events: out, id };
+  }
+  function removeFoe(events, id) { const out = events.slice(); if (out[id] && foeOf(out[id])) out[id] = null; while (out.length > 1 && out[out.length - 1] == null) out.pop(); return out; }
+  function mbSpec(cfg, enemyId) { const d = (cfg && cfg.defaults) || {}, e = (cfg && cfg.enemies && cfg.enemies[enemyId]) || {};
+    return { move: e.move != null ? e.move : d.foeMove || 3, range: e.range != null ? e.range : d.foeRange || 1, size: e.size != null ? e.size : d.foeSize || 1.5,
+      fx: e.fx || d.foeFx || "impact", magic: !!e.magic, shot: !!e.shot, boss: !!e.boss }; }
+
+  SW.battle = { foeOf, foesOn, groups, foeEvent, setFoe, removeFoe, mbSpec, PARAMS, SHORT, rng, actorParams, actorSkills, damageOf, fight, simulate, verdict, arrange, mirror, encounterOdds };
 })(typeof window !== "undefined" ? window : globalThis);
