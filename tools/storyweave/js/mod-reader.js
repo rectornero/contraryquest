@@ -188,11 +188,32 @@
       return h("div", { class: "rd-win ch" }, h("div", { class: "tx" }, b.q || "The player picks:"), h("div", { class: "opts" }, ...b.options.map((o, i) => h("button", { class: "opt" + (k === i ? " on" : ""), onclick: e => { e.stopPropagation(); pick(b, i); } }, String.fromCharCode(65 + i) + ") " + (o.label || "option"))))); }
     if (b.kind === "fight") return h("div", { class: "rd-win fight", onclick: next }, h("div", { class: "fc" }, K.foePic(b.foe, 96)),
       h("div", { class: "tx" }, h("b", null, "Fight on the map: " + b.foe + (b.count > 1 ? " ×" + b.count : "")), h("div", { class: "sub" }, "You want it to feel " + (b.feel || "hard but fair") + (b.once ? ", once only" : "") + ".")),
-      h("div", { class: "fbtn" }, h("button", { class: "btn small solid", onclick: e => { e.stopPropagation(); simulate(b); } }, "Simulate with the party at this point")), h("div", { class: "pause" }, "▼ click or Enter to go on"));
+      b.sim ? simView(b) : null, h("div", { class: "fbtn" }, h("button", { class: "btn small solid", onclick: e => { e.stopPropagation(); simulate(b); } }, b.sim ? "Simulate again" : "Simulate with the party at this point")), h("div", { class: "pause" }, "▼ click or Enter to go on"));
     const t = b.kind === "give" ? "Received: " + b.item : b.kind === "take" ? "Handed over: " + b.item : b.kind === "go" ? "→ " + (b.to || b.text) : b.text;
     return h("div", { class: "rd-win act" + (b.kind === "detail" ? " det" : ""), onclick: next }, h("div", { class: "tx" }, t), h("div", { class: "pause" }, "▼"));
   }
-  function simulate(b) { if (SW.views.reader.onFight) return SW.views.reader.onFight(b, state()); SW.setView("battles"); SW.toast("Battles opened: pick " + b.foe + " to try the fight."); }
+  /* ---------- battles on the thread: simulate a FIGHT with the party at this point ---------- */
+  const FEEL = [["easy", /too easy|easy|trivial/], ["light", /light|gentle/], ["wall", /too hard|wall|impossible/], ["hard", /very hard|boss|tough/], ["fair", /fair|hard/]];
+  function feelKey(t) { t = String(t || "hard but fair").toLowerCase(); const f = FEEL.find(([, re]) => re.test(t)); return f ? f[0] : "fair"; }
+  function partyNow() { const p = S.project, B = SW.battle, E = SW.edit, A = (p.files.Actors || []), set = SW.store.get("battles:party:" + p.title, null);
+    const ids = set && set.ids && set.ids.length ? set.ids : A.filter(a => a && a.name).slice(0, 4).map(a => a.id), lv = set && set.level ? set.level : (A.find(a => a && a.id === ids[0]) || {}).initialLevel || 5;
+    const C = E ? E.list("Classes") : p.files.Classes || [], SK = E ? E.list("Skills") : p.files.Skills || [];
+    return { lv, members: ids.map(id => A[id]).filter(Boolean).map(a => { const c = C[a.classId]; return { name: a.name, level: lv, params: B.actorParams(a, c, lv), skills: B.actorSkills(c, lv, SK), actor: a }; }), skills: SK }; }
+  function simulate(b) { const B = SW.battle; if (!B) return SW.toast("The fight simulator is not loaded.");
+    const en = (SW.edit ? SW.edit.list("Enemies") : S.project.files.Enemies || []).find(e => e && e.name && e.name.toLowerCase() === String(b.foe).toLowerCase());
+    if (!en) { b.sim = { err: "No monster called “" + b.foe + "” in the game. Check the name in Monsters." }; return paintPlay(); }
+    const P = partyNow(), foes = n => Array.from({ length: n }, () => ({ name: en.name, enemy: en, params: en.params.slice() }));
+    const run = n => B.simulate({ party: P.members, foes: foes(n), skills: P.skills, runs: 200, seed: 7 });
+    const r = run(b.count), want = feelKey(b.feel), alt = [b.count - 1, b.count + 1].filter(n => n >= 1 && n <= 8).map(n => ({ n, r: run(n) }));
+    b.sim = { r, want, alt, party: P.members.map(m => m.name), lv: P.lv }; paintPlay(); }
+  function simView(b) { const S0 = b.sim; if (S0.err) return h("div", { class: "sim" }, S0.err);
+    const v = S0.r.verdict, ok = v.key === S0.want, better = !ok && S0.alt.find(a => a.r.verdict.key === S0.want);
+    return h("div", { class: "sim" + (ok ? " ok" : " off") },
+      h("div", null, h("b", null, v.label), " · wins " + Math.round(S0.r.winRate * 100) + "% of 200 tries, " + Math.round(S0.r.avgTurns) + " turns, " + Math.round(S0.r.avgHpLeft * 100) + "% HP left"),
+      h("div", { class: "sub" }, (ok ? "✓ It feels the way you wrote it." : "You wrote “" + (b.feel || "hard but fair") + "”." + (better ? " With " + better.n + " it would be " + better.r.verdict.label.toLowerCase() + ": change the FIGHT line to x" + better.n + "." : " Tune the monster in Battles.")) +
+        " Party: " + S0.party.join(", ") + " at level " + S0.lv + " (set it in Battles)."),
+      h("div", { class: "row" }, h("button", { class: "btn small", onclick: e => { e.stopPropagation(); SW.setView("battles"); } }, "Tune in Battles"),
+        nodes[at] && nodes[at].kind === "scene" ? h("button", { class: "btn small", onclick: e => { e.stopPropagation(); SW.setView("write"); SW.views.write.openScene(epKey, nodes[at].name); } }, "Change it in Write") : null)); }
 
   /* ---------- side panel: the scene as a script, and the player at this point ---------- */
   function side() {
@@ -222,10 +243,10 @@
   /* what the player has when they reach this point */
   function state() {
     const items = new Set(), chose = [], fights = [], party = new Set(), p = S.project;
-    const walk = (list, live) => { for (const b of list) { if (b.kind === "give") items.add(b.item); if (b.kind === "take") items.delete(b.item);
+    const walk = (list, live) => { for (const b of list) { if (live) { const fi = flat.indexOf(b); if (fi < 0 || fi >= pos) continue; } if (b.kind === "give") items.add(b.item); if (b.kind === "take") items.delete(b.item);
       if (b.kind === "fight") fights.push(b.foe); if (b.kind === "line" && b.who && p.actorByName[b.who.toLowerCase()]) party.add(b.who);
       if (b.kind === "choice") { const k = live && picks.has(b) ? picks.get(b) : 0; const o = b.options[k]; if (o) { chose.push(o.label); walk(o.body, live); } } } };
-    nodes.slice(0, at).forEach(nd => walk(nd.beats, false)); if (nodes[at]) walk(nodes[at].beats.filter(b => flat.indexOf(b) >= 0 && flat.indexOf(b) < pos), true);
+    nodes.slice(0, at).forEach(nd => walk(nd.beats, false)); if (nodes[at]) walk(nodes[at].beats, true);
     const lv = (p.files.Actors || []).filter(Boolean).find(a => a.name && party.has(a.name)), chips = [];
     if (src === "game" || (nodes[at] && nodes[at].kind === "page")) chips.push("story step " + S.step);
     items.forEach(i => chips.push("has " + i)); chose.slice(-3).forEach(c => chips.push("chose “" + c + "”")); fights.slice(-2).forEach(f => chips.push("fought " + f));

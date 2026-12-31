@@ -82,3 +82,8 @@
 .rd .tn.fn{flex:0 0 112px}.rd .tn.fn .dia{position:absolute;top:19px;left:calc(50% - 13px);right:auto;width:26px;height:26px}
 .rd .tn.fn b{color:var(--madder)}
 .rd .btn .ic{margin-right:4px}
+.rd-win.fight{flex-wrap:wrap;align-items:flex-start}.rd-win.fight .tx{flex:1 1 300px}
+.rd-win .sim{display:block;flex:1 1 100%;order:5;background:rgba(255,255,255,.07);border-left:4px solid #C9CFE6;padding:6px 10px;font-size:15.5px;cursor:default}
+.rd-win .sim.ok{border-left-color:#8FBF6A}.rd-win .sim.off{border-left-color:var(--saffron)}
+.rd-win .sim b{font-size:18px}.rd-win .sim .sub{color:#C9CFE6;margin:3px 0 6px}.rd-win .sim .row{display:flex;gap:6px}
+.rd-win .sim .btn{background:transparent;color:#F4EEDF;border-color:#6E7AB0}
