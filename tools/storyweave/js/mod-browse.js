@@ -6,7 +6,7 @@
 (function () {
   const SW = window.SW, S = SW.state, K = SW.kit, W = SW.wtext, { h } = SW.dom;
   const ic = n => h("i", { class: "ic", html: SW.iconSvg(n) });
-  let sec, person = null, mapId = null, low = "foes", q = "";
+  let sec, person = null, mapId = null, low = "items", q = "";
 
   SW.module({ name: "browse", label: "Cast & props", key: "j", icon: "people", title: "Cast & props: people, places, music and more for your scenes", shape: "4px",
     init(s) { sec = s; sec.classList.add("br");
@@ -89,7 +89,7 @@
   /* ---------- foes, items, sounds, pictures ---------- */
   function lower() {
     const p = S.project, f = p.files;
-    const tabs = h("div", { class: "br-ltabs" }, ...[["foes", "Foes"], ["items", "Items"], ["sounds", "Sounds"], ["pictures", "Pictures"]].map(([k, l]) => h("button", { class: low === k ? "on" : "", onclick: () => { low = k; paint(); } }, l)));
+    const tabs = h("div", { class: "br-ltabs" }, ...[["items", "Items"], ["foes", "Foes"], ["sounds", "Sounds"], ["pictures", "Pictures"]].map(([k, l]) => h("button", { class: low === k ? "on" : "", onclick: () => { low = k; paint(); } }, l)));
     let body;
     if (low === "foes") body = (f.Enemies || []).filter(e => e && e.name && hit(e.name)).map(e => h("button", { class: "lt", onclick: () => copy("FIGHT: " + e.name + " x2, hard but fair") }, K.foePic(e.name, 28), h("b", null, e.name), h("small", null, "HP " + e.params[0])));
     else if (low === "items") body = [].concat(f.Items || [], f.Weapons || [], f.Armors || []).filter(x => x && x.name && hit(x.name)).map(x => h("button", { class: "lt", onclick: () => copy("GIVE: " + x.name) }, h("b", null, x.name), h("small", null, x.price ? x.price + " gold" : "")));

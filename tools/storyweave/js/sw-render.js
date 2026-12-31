@@ -7,20 +7,45 @@
   const tint = s => { let n = 0; for (const c of String(s || "")) n = (n * 31 + c.charCodeAt(0)) >>> 0; return ["#B03A2E", "#D99A1E", "#3D6FA8", "#7C8C22", "#7A4E86", "#4E8C86", "#23305A"][n % 7]; };
 
   /* a face box: the real face when the project has one, else a coloured initial */
-  function face(faceName, index, who, size) {
+  /* A face sheet is 4 × 2 faces (576 × 288 in MV). A file with another shape (a single face, a "$" file or a Bust_
+     portrait) is drawn whole, its top square for tall pictures. A face slot that turns out empty falls back to the next
+     choice (the character's usual face, then their map sprite), so a face never draws blank. */
+  function drawFaceAny(g, img, name, index) {
+    const r = img.width / img.height, grid = !/^\$/.test(name) && !/^bust_/i.test(name) && Math.abs(r - 2) < .15;
+    g.clearRect(0, 0, 144, 144); g.imageSmoothingEnabled = true;
+    if (grid) { SW.tiles.drawFace(g, img, index | 0, 0, 0, 144); return; }
+    const sq = Math.min(img.width, img.height), sx = (img.width - sq) / 2;
+    g.drawImage(img, sx, 0, sq, sq, 0, 0, 144, 144);
+  }
+  function empty(g) { try { const d = g.getImageData(0, 0, 144, 144).data; for (let i = 3; i < d.length; i += 16) if (d[i] > 8) return false; return true; } catch (e) { return false; } }
+  function face(faceName, index, who, size, more) {
     const p = SW.state.project, box = h("div", { class: "face", title: who || faceName || "" });
     if (size) Object.assign(box.style, { width: size + "px", height: size + "px", fontSize: Math.round(size * .38) + "px" });
     box.style.background = tint(who || faceName); box.textContent = initials(who || faceName);
-    if (p && faceName) p.image("img/faces/" + faceName + ".png").then(img => { if (!img) return;
-      const c = h("canvas", { width: 144, height: 144 }); SW.tiles.drawFace(c.getContext("2d"), img, index | 0, 0, 0, 144); box.textContent = ""; box.style.background = "#EFE7D3"; box.appendChild(c); });
+    if (!p) return box;
+    const tries = [[faceName, index | 0]].concat(more || []).filter((t, i, a) => t[0] && a.findIndex(x => x[0] === t[0] && x[1] === t[1]) === i);
+    const c = h("canvas", { width: 144, height: 144 }), g = c.getContext("2d");
+    const next = k => { if (k >= tries.length) return spriteFallback(); const [n, ix] = tries[k];
+      p.image("img/faces/" + n + ".png").then(img => { if (!img) return next(k + 1); drawFaceAny(g, img, n, ix); if (empty(g)) return next(k + 1);
+        box.textContent = ""; box.style.background = "#EFE7D3"; box.appendChild(c); }, () => next(k + 1)); };
+    const spriteFallback = () => { const n = String(who || "").toLowerCase(), a0 = who && p.actorByName ? p.actorByName[n] : null;
+      let im = a0 && a0.characterName ? { characterName: a0.characterName, characterIndex: a0.characterIndex } : null;
+      if (!im && who) for (const m of p.maps) { const ev = m.events.find(e => (e.name || "").toLowerCase() === n), pg = ev && ev.pages.find(x => x.image && x.image.characterName); if (pg) { im = pg.image; break; } }
+      if (!im) return; const a = im;
+      p.image("img/characters/" + a.characterName + ".png").then(img => { if (!img) return; g.clearRect(0, 0, 144, 144);
+        SW.tiles.drawCharacter(g, img, { characterName: a.characterName, characterIndex: a.characterIndex, direction: 2, pattern: 1 }, 0, 10, 124); if (empty(g)) return;
+        box.textContent = ""; box.style.background = "#EFE7D3"; box.classList.add("sprite"); box.title = (who || "") + " · map sprite"; box.appendChild(c); }); };
+    next(0);
     return box;
   }
   /* face for a speaker name (proposals): the actor with that name, if any */
   function faceFor(who, size, mood) {
     const f = SW.cast && who ? SW.cast.face(who, mood) : null;
-    if (f && f.sheet) { const box = face(f.sheet, f.index, who, size); if (mood) box.title = who + " (" + mood + ")" + (f.how === "named" ? "" : f.how === "close" ? " · like " + f.via : " · usual face"); return box; }
+    const c0 = SW.cast && who ? SW.cast.get(who) : null, a0 = SW.state.project && who ? SW.state.project.actorByName[String(who).toLowerCase()] : null;
+    const more = [c0 && c0.sheet ? [c0.sheet, c0.index | 0] : null, a0 && a0.faceName ? [a0.faceName, a0.faceIndex | 0] : null].filter(Boolean);
+    if (f && f.sheet) { const box = face(f.sheet, f.index, who, size, more); if (mood) box.title = who + " (" + mood + ")" + (f.how === "named" ? "" : f.how === "close" ? " · like " + f.via : " · usual face"); return box; }
     const p = SW.state.project, a = p && who ? p.actorByName[String(who).toLowerCase()] : null;
-    return a && a.faceName ? face(a.faceName, a.faceIndex, who, size) : face("", 0, who, size);
+    return a && a.faceName ? face(a.faceName, a.faceIndex, who, size, more) : face("", 0, who, size, more);
   }
   /* an event's sprite (page image), drawn from img/characters or the tileset */
   function sprite(ev, page, size) {
