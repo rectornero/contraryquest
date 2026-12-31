@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CQ_MonsterMotion test bench</title>
+<!-- Test bench for mv/CQ_MonsterMotion.js. Loads the game's own pixi.js (v4.5.4, MV 1.6.1) from the project folder,
+     stands in a tiny Sprite_Enemy like MV's, then loads the real plugin file so its MV glue patches it. Monsters here
+     are drawn by code (placeholder shapes), so the bench can be shared and screenshotted. Open through a local server:
+     index.html?pixi=<url of js/libs/pixi.js> -->
+<style>
+  body{margin:0;background:#1C2647;color:#F4EEDF;font:15px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+  h1{font:700 20px Georgia,serif;margin:0}
+  .row{display:flex;gap:10px;align-items:center}
+  button{font:inherit;padding:5px 14px;border-radius:16px;border:1.5px solid #F4EEDF;background:transparent;color:inherit;cursor:pointer}
+  #log{font:12px Consolas,monospace;color:#AEB5D3;white-space:pre;max-width:816px;overflow:auto}
+</style>
+</head>
+<body>
+<h1>CQ_MonsterMotion · test bench</h1>
+<div class="row"><button id="hit">Hit them all</button><button id="pause">Pause</button><span id="fps"></span></div>
+<div id="stage"></div>
+<div id="log"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const pixiUrl = params.get("pixi") || "../../../RPGMaker/ContraryQuest/js/libs/pixi.js";
+const log = t => { document.getElementById("log").textContent += t + "\n"; };
+function load(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); }); }
+
+/* placeholder monsters: our own shapes, not pack art */
+function draw(kind) {
+  const c = document.createElement("canvas"); c.width = 160; c.height = 160; const g = c.getContext("2d");
+  const eye = (x, y, r) => { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "#1C2647"; g.beginPath(); g.arc(x + r * .2, y, r * .5, 0, 7); g.fill(); };
+  if (kind === "blob") { g.fillStyle = "#5B8FC7"; g.beginPath(); g.moveTo(20, 150); g.quadraticCurveTo(10, 60, 80, 55); g.quadraticCurveTo(150, 60, 140, 150); g.closePath(); g.fill(); eye(62, 100, 10); eye(98, 100, 10); }
+  if (kind === "ghost") { g.fillStyle = "rgba(230,236,255,.95)"; g.beginPath(); g.moveTo(30, 150); g.lineTo(30, 70); g.arc(80, 70, 50, Math.PI, 0); g.lineTo(130, 150); for (let x = 130; x > 30; x -= 20) g.quadraticCurveTo(x - 10, 130, x - 20, 150); g.fill(); eye(64, 80, 9); eye(96, 80, 9); }
+  if (kind === "bat") { g.fillStyle = "#5A3E6E"; g.beginPath(); g.moveTo(80, 70); g.quadraticCurveTo(30, 20, 5, 60); g.quadraticCurveTo(30, 70, 40, 100); g.quadraticCurveTo(60, 85, 80, 105); g.quadraticCurveTo(100, 85, 120, 100); g.quadraticCurveTo(130, 70, 155, 60); g.quadraticCurveTo(130, 20, 80, 70); g.fill(); g.beginPath(); g.arc(80, 90, 22, 0, 7); g.fill(); eye(72, 88, 6); eye(88, 88, 6); }
+  if (kind === "weed") { g.strokeStyle = "#5E7A1E"; g.lineWidth = 9; g.lineCap = "round"; [[80, 0], [55, -1], [105, 1]].forEach(([x, d]) => { g.beginPath(); g.moveTo(80, 156); g.quadraticCurveTo(x + d * 20, 90, x + d * 30, 20); g.stroke(); }); g.fillStyle = "#C0463A"; g.beginPath(); g.arc(80, 24, 16, 0, 7); g.fill(); eye(80, 24, 7); }
+  if (kind === "brute") { g.fillStyle = "#8C5A3C"; g.fillRect(40, 60, 80, 96); g.beginPath(); g.arc(80, 52, 28, 0, 7); g.fill(); g.fillRect(18, 70, 22, 60); g.fillRect(120, 70, 22, 60); eye(70, 50, 6); eye(90, 50, 6); }
+  if (kind === "core") { const gr = g.createRadialGradient(80, 90, 5, 80, 90, 60); gr.addColorStop(0, "#F2C14E"); gr.addColorStop(1, "rgba(176,58,46,0)"); g.fillStyle = gr; g.beginPath(); g.arc(80, 90, 62, 0, 7); g.fill(); g.fillStyle = "#B03A2E"; g.beginPath(); g.arc(80, 90, 26, 0, 7); g.fill(); eye(80, 90, 10); }
+  return c;
+}
+
+(async () => {
+  await load(pixiUrl); log("PIXI " + PIXI.VERSION);
+  PIXI.utils.skipHello && PIXI.utils.skipHello();
+  /* the smallest stand-in for MV 1.6.1: a Sprite_Enemy that MV puts back at home every frame */
+  window.PluginManager = { parameters: () => ({}) };
+  window.Sprite_Enemy = function (battler, home) { PIXI.Sprite.call(this, PIXI.Texture.fromCanvas(battler.pic)); this.anchor.set(0.5, 1); this._home = home; this.setBattler(battler); };
+  Sprite_Enemy.prototype = Object.create(PIXI.Sprite.prototype); Sprite_Enemy.prototype.constructor = Sprite_Enemy;
+  Sprite_Enemy.prototype.setBattler = function (b) { this._battler = b; };
+  Sprite_Enemy.prototype.update = function () { this.x = this._home[0]; this.y = this._home[1]; };
+  Sprite_Enemy.prototype.startBlink = function () { };
+  Sprite_Enemy.prototype._renderWebGL = PIXI.Sprite.prototype._renderWebGL;
+  Sprite_Enemy.prototype._renderCanvas = PIXI.Sprite.prototype._renderCanvas;
+  await load("../mv/CQ_MonsterMotion.js"); log("plugin loaded: " + !!Imported.CQ_MonsterMotion);
+
+  const app = new PIXI.Application({ width: 816, height: 624, backgroundColor: 0xEDE4CF, antialias: true });
+  document.getElementById("stage").appendChild(app.view);
+  const floor = new PIXI.Graphics(); floor.beginFill(0xD9CCAE); floor.drawRect(0, 430, 816, 194); floor.endFill(); app.stage.addChild(floor);
+  const cast = [
+    ["blob", "<CQ Idle: hop>\n<CQ Idle: jelly>"], ["ghost", "<CQ Idle: float>\n<CQ Idle: flicker>"], ["bat", "<CQ Idle: flutter>"],
+    ["weed", "<CQ Idle: bend, amount 45>"], ["brute", "<CQ Idle: breathe>\n<CQ Idle: lean>\n<CQ Hit: squash>"], ["core", "<CQ Idle: pulse>\n<CQ Idle: float, amount 20>"]];
+  const sprites = cast.map(([kind, note], i) => {
+    const b = { pic: draw(kind), enemy: () => ({ note }), index: () => i, isDead: () => false };
+    const s = new Sprite_Enemy(b, [80 + (i % 3) * 270 + 50, i < 3 ? 280 : 560]); app.stage.addChild(s);
+    const t = new PIXI.Text(note, { fontFamily: "Consolas", fontSize: 12, fill: 0x23305A, align: "center" }); t.anchor.set(0.5, 0); t.x = s._home[0]; t.y = s._home[1] + 6; app.stage.addChild(t);
+    return s; });
+  log("specs: " + sprites.map(s => s._cq ? s._cq.idle.map(o => o.kind).join("+") : "none").join(" | "));
+  let paused = false;
+  app.ticker.add(() => { if (!paused) sprites.forEach(s => s.update()); document.getElementById("fps").textContent = Math.round(app.ticker.FPS) + " fps"; });
+  document.getElementById("hit").onclick = () => sprites.forEach(s => s.startBlink());
+  document.getElementById("pause").onclick = () => { paused = !paused; };
+  window.__bench = { app, sprites };
+})().catch(e => log("ERROR " + e.message));
+</script>
+</body>
+</html>

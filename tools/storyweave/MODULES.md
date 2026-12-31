@@ -24,7 +24,7 @@ build at once without clashing.
 SW.module({
   name: "battles",            // view id: <section id="v-battles">, SW.setView("battles"), ?demo&view=battles
   label: "Battles",           // rail button text
-  key: "f",                   // one-letter shortcut (taken: m w s p e c n f x g v k d b r u t, / ? [ ] , .)
+  key: "f",                   // one-letter shortcut (taken: m w s p e c n f x g v k d b r u t l o, / ? [ ] , .)
   title: "Battle editor",     // tooltip
   icon: "battles",            // a key of SW.icons (Lucide, js/sw-icons.js); add yours there. Never ChatGPT (Nero 30 Dec)
   shape: "50% 50% 8px 8px",   // drawn shape used only when there is no icon
@@ -33,7 +33,7 @@ SW.module({
 });
 ```
 
-Shortcut letters taken so far: `f` fights (battles); map thread: `x` explorer, `g` map editor, `v` events, `k` cutscenes; database thread: `d` database, `b` bonds, `r` route, `u` sounds, `t` text. Claim yours in your PR description.
+Shortcut letters taken so far: `f` fights (battles); map thread: `x` explorer, `g` map editor, `v` events, `k` cutscenes; database thread: `d` database, `b` bonds, `r` route, `u` sounds, `t` text; music thread: `l` music; monster thread: `o` monsters. Claim yours in your PR description.
 
 ## Data
 

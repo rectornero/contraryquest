@@ -1,0 +1,76 @@
+/* TZERØ StoryWeave · Monsters: the shelf of monster pictures, rigs and code motion. Core tokens only. */
+.mo .mo-side{width:clamp(220px,19vw,290px)}
+.mo-intro{margin:4px 0 10px;font-size:13px}
+.mo-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 16px 0}
+.mo-top{display:flex;align-items:baseline;gap:12px;padding:0 4px 10px;flex-wrap:wrap}
+.mo-top h3{font-size:20px}
+.mo-sort{margin-left:auto;font-size:13px}
+.mo-sort select{font-size:13px;padding:2px 6px}
+.mo-gridwrap{flex:1;overflow:auto;padding:2px 4px 40px}
+.mo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:12px}
+.mo-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 8px 9px;border:1.5px solid var(--rule);border-radius:14px;background:var(--panel2);text-align:left;transition:transform .12s,box-shadow .12s,border-color .12s}
+.mo-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--ink3)}
+.mo-card.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.mo-card.rig{background:linear-gradient(180deg,#EEF3FA,var(--panel2) 60%)}
+.mo-thumb{width:100%;height:auto;aspect-ratio:1;border-radius:9px;background:
+  radial-gradient(ellipse at 50% 96%,rgba(35,48,90,.12) 0 22%,transparent 23%),
+  repeating-conic-gradient(#F1EADA 0 25%,#F8F3E6 0 50%) 0 0/16px 16px}
+.mo-card .nm{font:600 13px/1.2 "Alegreya Sans";display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:31px}
+.mo-card .bd{display:flex;flex-wrap:wrap;gap:4px}
+.mo-card .bd i,.mo-badge{font:700 10.5px "Alegreya Sans";letter-spacing:.05em;text-transform:uppercase;font-style:normal;padding:1px 7px;border-radius:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-rig{background:var(--woad);color:#fff}
+.b-rig.q{background:#fff;color:var(--woad);box-shadow:inset 0 0 0 1.5px var(--woad)}
+.b-use{background:var(--weld);color:#fff;text-transform:none!important;letter-spacing:0!important}
+.b-boss{background:#F4DCD7;color:var(--madder)}
+.b-dlc{background:#EFE7F2;color:var(--plum);text-transform:none!important;letter-spacing:0!important}
+.mo-more{display:flex;justify-content:center;padding:18px}
+.mo-opt{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;border:1.5px solid transparent;background:transparent;border-radius:12px;padding:6px 10px;margin:2px 0}
+.mo-opt:hover{background:rgba(35,48,90,.06)}
+.mo-opt.on{background:var(--ink);color:var(--paper)}
+.mo-opt b{font-weight:700;font-size:14px}
+.mo-opt small{grid-column:1;font-size:12px;color:var(--ink3)}
+.mo-opt.on small{color:#C9CDE0}
+.mo-opt .n{grid-row:1/3;grid-column:2;align-self:center;font:700 13px "Alegreya Sans";color:var(--ink2)}
+.mo-opt.on .n{color:var(--saffron)}
+.mo-sizes{display:flex;gap:6px;flex-wrap:wrap}
+.mo .chip{cursor:pointer}
+.mo .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mo-facts{font-size:13.5px;color:var(--ink2)}
+.mo-facts p{margin:0 0 6px}
+.mo-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.mo-scan{padding:16px 6px}
+.mo-scan .progress{height:6px;border-radius:3px;background:var(--rule2);overflow:hidden}
+.mo-scan .progress i{display:block;height:100%;width:40%;background:var(--saffron);border-radius:3px;animation:mo-slide 1.2s ease-in-out infinite}
+@keyframes mo-slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.mo-right{width:clamp(330px,31vw,460px);flex:none;overflow:auto;padding:14px 14px 40px 0}
+.mo-detail{padding:16px 16px 14px}
+.mo-detail h2{font-size:22px;line-height:1.15}
+.mo-sub{margin:2px 0 8px;font-size:13px}
+.mo-note{font-size:13px;color:var(--woad);margin:0 0 8px}
+.mo-used{font-size:13.5px;margin:0 0 8px;color:var(--weld)}
+.mo-used b{color:var(--ink)}
+.mo-tabs{display:flex;gap:6px;margin:6px 0 10px}
+.mo-stagewrap{border:1.5px solid var(--rule);border-radius:12px;overflow:hidden;background:
+  linear-gradient(180deg,#FFFCF3 0%,#F4EEDF 100%)}
+.mo-stage{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.mo-rigbox{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.mo-rigph{text-align:center;padding:20px}
+.mo-anims{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.mo-motions{display:flex;flex-direction:column;gap:8px;margin:6px 0 8px}
+.mo-mo{border:1px solid var(--rule);border-radius:12px;padding:6px 10px 8px;background:var(--panel2)}
+.mo-mo .mo-row{margin:0 0 2px}
+.mo-mo .mo-row .muted{font-size:12.5px;flex:1}
+.mo-sl{display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:8px;font-size:13px}
+.mo-sl input{width:100%;accent-color:var(--ink)}
+.mo-sl small{color:var(--ink2);text-align:right}
+.mo-tags{width:100%;font:500 13px ui-monospace,Consolas,monospace;resize:vertical;background:var(--panel2)}
+.mo-fine{font-size:12px;margin:6px 0 0}
+.mo-conf b{text-transform:capitalize}
+.mo-conf.c-guess b,.mo-conf.c-likely b{color:var(--saffron)}
+.mo-conf.c-sure b,.mo-conf.c-setbyyou b{color:var(--weld)}
+.mo-warn{color:var(--madder);font-size:13px}
+.mo-files{display:flex;flex-direction:column;gap:8px}
+.mo-file{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--rule2);padding-bottom:8px}
+.mo-file small{display:block;font-size:12px;word-break:break-all}
+.mo-file .mo-thumb{width:56px}
+.mo-rigicon{width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--woad);border:1.5px dashed var(--woad);border-radius:9px}
