@@ -5,7 +5,10 @@
    prose. Each scene has a place, music (the map's own unless he picks one) and a time. It saves as plain text, one
    file per episode, in the story folder (write/<episode>.txt), readable in Notepad. Text model: js/sw-write-model.js. */
 (function () {
-  const SW = window.SW, S = SW.state, W = SW.wtext, { h, $, $$ } = SW.dom;
+  const SW = window.SW, S = SW.state, W = SW.wtext, { h, $, $$ } = SW.dom, K = SW.kit;
+  const { castNames, mapNames, mapByName, musicNames, foeNames, itemNames, foeByName, avatar, foePic } = K;
+  const playMusic = n => K.playMusic(n), stopMusic = () => K.stopMusic();
+  const playingNow = () => K.playing();
   const ic = (n, cls) => h("i", { class: "ic" + (cls ? " " + cls : ""), html: SW.iconSvg(n) });
   const CE = (() => { try { const d = document.createElement("div"); d.contentEditable = "plaintext-only"; return d.contentEditable === "plaintext-only" ? "plaintext-only" : "true"; } catch (e) { return "true"; } })();
   const TIMES = ["morning", "noon", "afternoon", "evening", "night", "dawn"];
@@ -13,13 +16,12 @@
   let sec, bind, ed, doc, insp, dock, fmt, tabsEl;
   let epKey = null, ep = null, sceneId = null, open = [], itab = "scene", dtab = "thread", notes = [], ix = {};
   let saveT = 0, folderT = 0, savedAt = "", savedWhere = "", dirty = false, lastFocus = null, loadedFromFolder = {};
-  let player = null, playing = "";
 
   SW.module({ name: "write", label: "Write", key: "i", icon: "write", title: "Write: names turn into bubbles, saves as plain text", shape: "4px",
     init(s) { sec = s; sec.classList.add("wr");
       sec.append(bind = h("aside", { class: "wr-bind" }), ed = h("div", { class: "wr-ed" }), insp = h("aside", { class: "wr-insp" }), dock = h("div", { class: "wr-dock" }));
       SW.on((w, d) => { if (w === "project") { ep = null; epKey = null; open = []; loadedFromFolder = {}; }
-        if (w === "escape") stopMusic();
+        if (w === "escape") stopMusic(); if (w === "music" && S.view === "write" && ep) { paintDoc(); paintInspector(); }
         if ((w === "cast" || w === "edit") && S.view === "write" && ep) paintAll(); }); },
     show() { if (!ep) loadEpisode(SW.store.get(key("ep"), "P")); else paintAll(); chromeTools(); }
   });
@@ -75,40 +77,7 @@
     catch (e) { SW.toast("Not saved: " + e.message); }
   }
 
-  /* ---------- what the game knows: people, places, music, foes, items ---------- */
-  function castNames() { const p = S.project; if (!p) return [];
-    const n = new Set(); (SW.cast ? SW.cast.list() : []).forEach(c => n.add(c.name)); (p.files.Actors || []).forEach(a => { if (a && a.name) n.add(a.name); });
-    p.maps.forEach(m => m.events.forEach(e => { if (e.name && /^[A-ZÀ-Þ]/.test(e.name) && !/^(EV\d+|MB foe)/i.test(e.name) && e.pages.some(pg => pg.image && pg.image.characterName)) n.add(e.name); }));
-    return [...n]; }
-  function mapNames() { const p = S.project; return p ? p.maps.map(m => m.name).concat(p.maps.map(m => m.displayName).filter(Boolean)) : []; }
-  function mapByName(name) { const p = S.project, n = String(name || "").toLowerCase().trim(); return p && n ? p.maps.find(m => m.name.toLowerCase() === n || (m.displayName || "").toLowerCase() === n) : null; }
-  function musicNames() { const p = S.project, n = new Set(); if (!p) return [];
-    p.maps.forEach(m => { if (m.bgm && m.bgm.name) n.add(m.bgm.name); }); const sys = p.files.System || {}; ["titleBgm", "battleBgm"].forEach(k => { if (sys[k] && sys[k].name) n.add(sys[k].name); });
-    if (window.SW_MUSIC) (window.SW_MUSIC.catalog.tracks || []).forEach(t => { if (t.kind === "bgm" && (t.file || t.name)) n.add(String(t.file || t.name).replace(/\.(ogg|m4a)$/i, "")); });
-    return [...n].sort((a, b) => a.localeCompare(b)); }
-  const foeNames = () => ((S.project && S.project.files.Enemies) || []).filter(e => e && e.name).map(e => e.name);
-  const itemNames = () => { const f = S.project ? S.project.files : {}; return [].concat(f.Items || [], f.Weapons || [], f.Armors || []).filter(x => x && x.name).map(x => x.name); };
-  const foeByName = n => { n = String(n || "").toLowerCase(); return ((S.project && S.project.files.Enemies) || []).find(e => e && e.name && (e.name.toLowerCase() === n || e.name.toLowerCase() === n.replace(/s$/, ""))); };
   function runChecks() { notes = ep ? W.check(ep, { cast: castNames(), maps: mapNames(), music: musicNames(), foes: foeNames(), items: itemNames() }) : []; if (SW.checks) SW.checks.set("write", notes); }
-
-  /* a face where the character has one, the map sprite where not (Nero 31 Dec), else an initial */
-  function avatar(who, mood, size) {
-    const c = SW.cast && SW.cast.get(who);
-    if (c && c.sheet) return SW.render.faceFor(who, size, mood);
-    const p = S.project, n = String(who || "").toLowerCase();
-    let ev = null; if (p) for (const m of p.maps) { ev = m.events.find(e => (e.name || "").toLowerCase() === n && e.pages.some(pg => pg.image && (pg.image.characterName || pg.image.tileId))); if (ev) break; }
-    if (ev) { const box = h("div", { class: "face sprite", title: who + " · map sprite" }); box.appendChild(SW.render.sprite(ev, ev.pages.find(pg => pg.image && (pg.image.characterName || pg.image.tileId)), size)); return box; }
-    const a = p && p.actorByName[n]; if (a && a.characterName) { const box = h("div", { class: "face sprite", title: who + " · map sprite" }), cv = h("canvas", { width: size, height: size }); box.appendChild(cv);
-      p.image("img/characters/" + a.characterName + ".png").then(img => { if (img) SW.tiles.drawCharacter(cv.getContext("2d"), img, { characterName: a.characterName, characterIndex: a.characterIndex, direction: 2, pattern: 1 }, 0, size * .06, size * .88); }); return box; }
-    return SW.render.face("", 0, who, size);
-  }
-  function foePic(name, size) {
-    const e = foeByName(name), box = h("span", { class: "foepic" }); if (!e || !e.battlerName || !S.project) { box.appendChild(ic("foe")); return box; }
-    S.project.image("img/enemies/" + e.battlerName + ".png").then(img => { if (!img) { box.appendChild(ic("foe")); return; }
-      const c = h("canvas", { width: size * 1.5, height: size }), g = c.getContext("2d"), r = Math.min(c.width / img.width, c.height / img.height);
-      g.imageSmoothingEnabled = false; g.drawImage(img, (c.width - img.width * r) / 2, (c.height - img.height * r) / 2, img.width * r, img.height * r); box.appendChild(c); });
-    return box;
-  }
 
   /* ---------- painting ---------- */
   const scene = () => ep && (ep.scenes.find(s => s.id === sceneId) || ep.scenes[0]);
@@ -180,7 +149,7 @@
         h("select", { onchange: e => { sc.music = e.target.value; changed(); paintDoc(); paintInspector(); } },
           h("option", { value: "" }, mapMusic ? mapMusic + " · map's music" : "map's own music"), ...musicOpts.map(n => h("option", { value: n, selected: sc.music === n ? "" : null }, n)),
           sc.music && !musicOpts.includes(sc.music) ? h("option", { value: sc.music, selected: "" }, sc.music + " (not found)") : null),
-        h("button", { class: "pl", title: playing ? "Stop" : "Listen", onclick: e => { e.preventDefault(); playing ? stopMusic() : playMusic(sc.music || mapMusic); } }, ic(playing ? "stop" : "play"))),
+        h("button", { class: "pl", title: playingNow() ? "Stop" : "Listen", onclick: e => { e.preventDefault(); playingNow() ? stopMusic() : playMusic(sc.music || mapMusic); } }, ic(playingNow() ? "stop" : "play"))),
       h("label", { class: "chip2 time", title: "Time of day" }, ic("time"), h("span", { class: "k" }, "when"), h("input", { list: "wr-times", value: sc.time, placeholder: "any", size: 9, onchange: e => { sc.time = e.target.value.trim(); changed(); } }),
         h("datalist", { id: "wr-times" }, ...TIMES.map(t => h("option", { value: t })))),
       h("div", { class: "who" }, ...who.map(n => h("span", { class: "wf", title: n + (sc.who.includes(n) ? "" : " (speaks)") }, avatar(n, "", 26))),
@@ -401,7 +370,7 @@
       body.append(...[
         sect("Place", mp ? h("a", { class: "lnk", onclick: () => SW.go({ mapId: mp.id }) }, "Visit ▸") : null, mp ? mini : h("p", { class: "muted" }, sc.place ? "No map called “" + pl.map + "” yet." : "Pick a map in the scene's “where”."),
           h("dl", null, h("dt", null, "map"), h("dd", null, pl.map || "–"), h("dt", null, "spot"), h("dd", null, pl.spot || "–"))),
-        sect("Music", null, h("div", { class: "mus" }, h("button", { class: "pl", onclick: () => playing ? stopMusic() : playMusic(sc.music || mm) }, ic(playing ? "stop" : "play")),
+        sect("Music", null, h("div", { class: "mus" }, h("button", { class: "pl", onclick: () => playingNow() ? stopMusic() : playMusic(sc.music || mm) }, ic(playingNow() ? "stop" : "play")),
           h("div", null, h("b", null, sc.music || mm || "No music"), h("small", { class: "muted" }, sc.music ? "picked for this scene" : mm ? "the map's own music" : "the map has none")), !sc.music && mm ? h("span", { class: "tag" }, "default") : null)),
         sect("In this scene", h("a", { class: "lnk", onclick: e => addWho(e.currentTarget) }, "+ Add"), ...W.cast(sc).map(n => h("div", { class: "pe" }, avatar(n, "", 28), h("b", null, n),
           h("small", null, cnt[n] ? cnt[n] + (cnt[n] === 1 ? " line" : " lines") : "here, silent"), sc.who.includes(n) && !cnt[n] ? h("button", { class: "x", title: "Not in this scene", onclick: () => { sc.who = sc.who.filter(x => x !== n); changed(); paintDoc(); paintInspector(); } }, "×") : null))),
@@ -458,16 +427,6 @@
       { text: savedAt ? "Saved " + savedAt + (dirty ? " · changed since" : "") : dirty ? "Kept in this browser · Ctrl+S saves to the story folder" : "" }]);
   }
 
-  /* ---------- music: play from the game's audio folder, in this browser only ---------- */
-  async function playMusic(name) {
-    stopMusic(); if (!name) { SW.toast("No music to play here."); return; }
-    const p = S.project; let file = null;
-    const tryDir = async (dir, path) => { try { let d = dir; const parts = path.split("/"); for (const x of parts.slice(0, -1)) d = await d.getDirectoryHandle(x); return await (await d.getFileHandle(parts[parts.length - 1])).getFile(); } catch (e) { return null; } };
-    if (p && p.src.handle) for (const ext of [".ogg", ".m4a"]) { file = await tryDir(p.src.handle, "audio/bgm/" + name + ext); if (file) break; }
-    if (!file) { SW.toast(p && p.src.kind === "demo" ? "The demo village has no music files. On your game, ▶ plays the piece." : "Couldn't find " + name + " in the game's audio/bgm folder."); return; }
-    player = new Audio(URL.createObjectURL(file)); player.loop = true; player.volume = .6; player.play().catch(() => {}); playing = name; paintDoc(); paintInspector();
-  }
-  function stopMusic() { if (player) { player.pause(); URL.revokeObjectURL(player.src); player = null; } if (playing) { playing = ""; if (S.view === "write" && ep) { paintInspector(); } } }
 
   SW.views.write.openScene = (k, name) => { if (k && k !== epKey) loadEpisode(k); const s = ep && ep.scenes.find(x => x.name === name); SW.setView("write"); if (s) openScene(s.id); };
   SW.views.write.episode = k => { const t = textOf(k || epKey); return W.parse(t, { cast: castNames() }); };
