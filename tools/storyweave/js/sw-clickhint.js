@@ -16,7 +16,8 @@
     notes: ["Notes update by themselves when the story changes.", null, null],
     route: ["The route test updates by itself when the story changes.", null, null],
     explorer: ["The explorer links things together.", "Edit maps", "mapedit"],
-    music: ["Pieces are named and tagged with the boxes on the right.", null, null]
+    music: ["Pieces are named and tagged with the boxes on the right.", null, null],
+    write: null      /* the writer is all editable: no notes */
   };
   const ACTIVE = "button,a,input,select,textarea,label,option,summary,[contenteditable],[draggable=true],canvas,svg,[role=button],[tabindex]";
   let tip = null, lastAt = 0;
@@ -75,6 +76,7 @@
       lastAt = Date.now();
       const mark = t.closest("[data-edit]");
       if (mark) return show(x, y, mark.dataset.editText || "This is changed somewhere else.", mark.dataset.editLabel || "Go there", mark.dataset.edit);
+      if (HINTS[name] === null) return;
       const h = HINTS[name] || ["This part can't be changed here.", null, null];
       show(x, y, h[0], h[1], h[2]);
     }, 260);

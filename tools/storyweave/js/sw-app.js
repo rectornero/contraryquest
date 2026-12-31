@@ -284,7 +284,7 @@
     idb.get("project").then(dir => { if (dir) { const b = $("#w-reopen"); b.classList.remove("hidden"); $("b", b).textContent = "Reopen " + dir.name; b.addEventListener("click", reopen); } }).catch(() => {});
     if (!window.showDirectoryPicker) $("#w-open span").textContent = "Your browser will ask to upload the folder: nothing leaves this computer. Chrome or Edge make this smoother.";
     document.addEventListener("keydown", e => {
-      const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+      const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); palette(true); return; }
       if (e.key === "Escape") { palette(false); help(false); $("#modal").classList.add("hidden"); SW.emit("escape"); return; }
       if (typing || !S.project || e.ctrlKey || e.metaKey || e.altKey) return;
