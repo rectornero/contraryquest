@@ -11,9 +11,9 @@
     { id: "write", label: "Write", icon: "write", views: ["write", "scenes"], title: "Write scenes: names turn into bubbles" },
     { id: "props", label: "Cast & props", icon: "people", views: ["browse", "cast"], title: "People, places, music and more to use in scenes" },
     { id: "battles", label: "Battles", icon: "battles", views: ["battles"], title: "Fights on the map, and how hard they are" },
-    { id: "chars", label: "Characters & skills", icon: "database", views: ["database"], open: () => SW.views.database && SW.views.database.open && SW.views.database.open("actors"), title: "Characters, classes and skills" },
+    { id: "chars", label: "Characters & skills", icon: "database", views: ["database"], open: () => dbOpen("characters", "actors"), title: "Characters, classes and skills" },
     { id: "monsters", label: "Monsters", icon: "monsters", views: ["monsters"], title: "Every monster picture and its moves" },
-    { id: "items", label: "Items", icon: "items", views: ["database"], open: () => SW.views.database && SW.views.database.open && SW.views.database.open("items"), title: "Items, weapons and armour" },
+    { id: "items", label: "Items", icon: "items", views: ["database"], open: () => dbOpen("items", "items"), title: "Items, weapons and armour" },
     { id: "checks", label: "Checks", icon: "checks", views: ["checks", "notes"], title: "Things to look at: names not found, dead ends, steps with no hint" }
   ];
   /* views each tab lights up for (so a tab stays lit inside its screen) */
@@ -21,6 +21,8 @@
   const MORE = [["Map", "map"], ["Storylines", "weave2"], ["Map editor", "mapedit"], ["Explorer", "explorer"], ["Music", "music"], ["Sound", "sound"], ["Text and translation", "text"], ["Bonds", "bonds"], ["Database (all)", "database"]];
   const REPLACED = { scenes: "write", props: "write", events: "reader", cutscene: "reader", route: "checks", weave: "weave2" };
   let bar, status, menu;
+  /* database tabs open the readable page family when the pages thread's openGroup is there */
+  function dbOpen(g, kind) { const D = SW.views.database; if (!D) return; if (D.openGroup) D.openGroup(g); else if (D.open) D.open(kind); }
 
   function first(views) { return views.find(v => SW.views[v]) || views[views.length - 1]; }
   function go(t) {
@@ -36,7 +38,7 @@
     const t = TABS.find(t => (OWN[t.id] || []).includes(v)) || TABS.find(t => first(t.views) === v); return t ? t.id : null;
   }
   function paint() {
-    if (!bar) return; const on = which() || lit;
+    if (!bar) return; const tt = $("#tabtools"); if (tt && tt.dataset.view && tt.dataset.view !== S.view) { tt.replaceChildren(); tt.dataset.view = ""; } const on = which() || lit;
     $$(".ct", bar).forEach(b => b.classList.toggle("on", b.dataset.tab === on));
     const m = $(".ct.more", bar); if (m) m.classList.toggle("on", !on);
     const nn = S.project ? S.project.notes.reduce((n, x) => n + x.items.length, 0) + (SW.checks ? SW.checks.count() : 0) : 0;
@@ -88,7 +90,7 @@
     /* a screen puts its own bits in the status bar (Ln 7, Col 28 · every name found) */
     status(items) { this.extra = items || []; paintStatus(); },
     /* a screen puts its buttons at the right end of the tab bar (Play from here, Build into a game copy) */
-    tools(...els) { const t = $("#tabtools"); if (t) t.replaceChildren(...els.flat().filter(Boolean)); },
+    tools(...els) { const t = $("#tabtools"); if (t) { t.replaceChildren(...els.flat().filter(Boolean)); t.dataset.view = S.view || ""; } },
     paint() { watchNew(); paint(); }
   };
   document.addEventListener("DOMContentLoaded", () => setTimeout(() => { build(); watchNew(); }, 0));
