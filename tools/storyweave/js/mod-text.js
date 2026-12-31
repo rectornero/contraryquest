@@ -14,7 +14,7 @@
   const measure = t => { if (!measureCtx) { measureCtx = document.createElement("canvas").getContext("2d"); measureCtx.font = "28px 'M+ 1m', 'Alegreya Sans', sans-serif"; } return measureCtx.measureText(t).width; };
 
   SW.module({ name: "text", label: "Text", key: "t", title: "Text and translation sheet", shape: "4px 4px 14px 4px",
-    init(s) { sec = s; sec.classList.add("tk"); sec.append(main = h("div", { class: "tk-main tk-textmain" }), right = h("aside", { class: "tk-right tk-textright" }));
+    init(s) { sec = s; sec.classList.add("tk", "rwp", "rwp-txt"); sec.append(main = h("div", { class: "tk-main tk-textmain" }), right = h("aside", { class: "tk-right tk-textright" }));
       SW.on(w => { if (w === "project") { cache = null; selKey = null; page = 0; } if (w === "edit") { cache = null; if (S.view === "text") paint(); } }); },
     show() { paint(); } });
 

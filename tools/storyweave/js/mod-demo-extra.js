@@ -51,6 +51,12 @@
       { id: 4, name: "Sticky", message1: " is covered in honey.", message2: " gets sticky!", message3: "", message4: " is clean.", restriction: 0, priority: 40, minTurns: 3, maxTurns: 3, autoRemovalTiming: 1, removeAtBattleEnd: true, traits: [{ code: 21, dataId: 6, value: 0.5 }], iconIndex: 9 }]);
     /* Skills, Classes, Enemies and Troops come from sw-demo.js (battle samples); nothing added here. */
     f.Actors = (f.Actors || []).map((a, i) => a ? Object.assign({ classId: [0, 1, 2, 2, 1, 1, 1][i] || 1, initialLevel: [0, 3, 6, 4, 5, 1, 9][i] || 1, maxLevel: 99, nickname: "", profile: "", equips: [[1, 4, 0, 3], [1, 1, 2, 0], [0, 1, 0, 0], [2, 0, 0, 3], [3, 0, 2, 0], [0, 4, 0, 0]][i - 1] || [0, 0, 0, 0] }, a) : a);
+    /* readable pages (31 Dec): a faceless party member (map sprite only), sample profiles, and words for skills that have none */
+    if (!f.Actors[7]) f.Actors[7] = { id: 7, name: "Ugo", faceName: "", faceIndex: 0, characterName: "DemoPeople", characterIndex: 3, classId: 1, initialLevel: 4, maxLevel: 99, nickname: "the ferryman", profile: "Rows when asked. Asks a lot.", equips: [0, 0, 0, 3] };
+    const say = ["", "It could fetch itself. If it believed.", "Bread first. Then you can be clever.", "Likes a chat. Counts the change twice.", "Planks! Easy. You hold, I hammer.", "Two of them, one opinion.", "Has seen this before. Will say so."];
+    f.Actors.forEach((a, i) => { if (a && !a.profile && say[i]) a.profile = say[i]; });
+    const words = { 1: "Hits one foe. Plain, but it never lets you down.", 2: "Takes half the damage until the next turn.", 3: "A small bolt of light on one foe. 5 MP.", 4: "Fresh bread for the whole party. Heals.", 5: "A quick bite on one foe.", 6: "Water on one foe. Cold, wet, rude." };
+    (f.Skills || []).forEach(x => { if (x && !x.description && words[x.id]) x.description = words[x.id]; });
     f.CommonEvents = fill(f.CommonEvents, [
       { id: 1, name: "Doze off", trigger: 0, switchId: 1, list: [{ code: 250, indent: 0, parameters: [{ name: "Yawn", volume: 80, pitch: 100, pan: 0 }] }, { code: 101, indent: 0, parameters: ["", 0, 0, 2] }, { code: 401, indent: 0, parameters: ["Nero's eyelids feel heavy."] }, { code: 0, indent: 0, parameters: [] }] }]);
     /* map music for the sound tool (only where a map has none) */

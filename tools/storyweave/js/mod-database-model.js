@@ -85,8 +85,8 @@
       case "items": return [ITYPES[x.itypeId] || "", x.price ? x.price + " gold" : "not sold", x.consumable === false ? "keeps" : "", (x.effects || []).slice(0, 2).map(e => effectText(e, f)).join(", ")].filter(Boolean).join(" · ");
       case "weapons": return [typeName(sys, "weaponTypes", x.wtypeId, "type"), statLine(x.params), x.price ? x.price + " gold" : ""].filter(Boolean).join(" · ");
       case "armors": return [typeName(sys, "armorTypes", x.atypeId, "type"), typeName(sys, "equipTypes", x.etypeId, "slot"), statLine(x.params)].filter(Boolean).join(" · ");
-      case "skills": return [typeName(sys, "skillTypes", x.stypeId, "type"), x.mpCost ? x.mpCost + " MP" : "", x.tpCost ? x.tpCost + " TP" : "", SCOPES[x.scope] || "", x.damage && x.damage.type ? DAMAGE[x.damage.type] : ""].filter(Boolean).join(" · ");
-      case "classes": return "Lv 1 → 99 · HP " + classParam(x, 0, 1) + " → " + classParam(x, 0, 99) + " · " + (x.learnings || []).length + " skills";
+      case "skills": return [x.stypeId ? typeName(sys, "skillTypes", x.stypeId, "type") : "", x.mpCost ? x.mpCost + " MP" : "", x.tpCost ? x.tpCost + " TP" : "", SCOPES[x.scope] || "", x.damage && x.damage.type ? DAMAGE[x.damage.type] : ""].filter(Boolean).join(" · ");
+      case "classes": return "Lv 1 → 99 · HP " + classParam(x, 0, 1) + " → " + classParam(x, 0, 99) + " · " + (x.learnings || []).length + ((x.learnings || []).length === 1 ? " skill" : " skills");
       case "enemies": return "HP " + (x.params ? x.params[0] : 0) + " · ATK " + (x.params ? x.params[2] : 0) + " · " + (x.exp || 0) + " EXP · " + (x.gold || 0) + " gold";
       case "states": return [x.restriction ? ["", "attacks enemies", "attacks anyone", "attacks allies", "can't move"][x.restriction] : "", x.autoRemovalTiming ? "lasts " + x.minTurns + "–" + x.maxTurns + " turns" : "", x.removeAtBattleEnd ? "ends after battle" : ""].filter(Boolean).join(" · ");
       case "actors": return [nm(f.Classes, x.classId, "class"), "starts at Lv " + (x.initialLevel || 1), x.nickname || ""].filter(Boolean).join(" · ");
@@ -120,6 +120,14 @@
       (e.dropItems || []).forEach(d => { const kind = ["", "items", "weapons", "armors"][d.kind]; if (kind && d.dataId) add(kind, d.dataId, { how: "dropped", enemyId: e.id, enemyName: e.name, chance: d.denominator ? 1 / d.denominator : 0 }); });
       (e.actions || []).forEach(a => add("skills", a.skillId, { how: "used by", enemyId: e.id, enemyName: e.name })); });
     (f.Classes || []).forEach(c => { if (!c) return; (c.learnings || []).forEach(l => add("skills", l.skillId, { how: "learned", classId: c.id, className: c.name, level: l.level })); });
+    // Who speaks where: a message with an actor's face (or, in MV 1.6+, their name in the speaker box) counts as a line of theirs.
+    const byFace = {}, byName = {};
+    (f.Actors || []).forEach(a => { if (!a) return; if (a.faceName) byFace[a.faceName + "#" + (a.faceIndex | 0)] = a.id; if (a.name) byName[a.name.toLowerCase()] = a.id; });
+    const talk = (cmds, where) => { const seen = new Set(); (cmds || []).forEach(c => { if (c.code !== 101) return; const p = c.parameters || [];
+      const id = (p[0] && byFace[p[0] + "#" + (p[1] | 0)]) || (p[4] && byName[String(p[4]).toLowerCase()]); if (!id || seen.has(id)) return; seen.add(id);
+      add("actors", id, Object.assign({ how: "speaks" }, where)); }); };
+    (maps || []).forEach(m => ((m.raw || m).events || []).forEach(ev => ev && (ev.pages || []).forEach((pg, i) => talk(pg.list, { mapId: m.id, mapName: m.name, eventId: ev.id, eventName: ev.name, page: i + 1 }))));
+    (f.CommonEvents || []).forEach(ce => ce && talk(ce.list, { commonId: ce.id, mapName: "Common event", eventName: ce.name }));
     (f.Actors || []).forEach(a => { if (!a) return; add("classes", a.classId, { how: "class of", actorId: a.id, actorName: a.name });
       (a.equips || []).forEach((eq, slot) => { if (eq) add(slot === 0 ? "weapons" : "armors", eq, { how: "starts with", actorId: a.id, actorName: a.name }); }); });
     [...(f.Items || []), ...(f.Skills || [])].forEach(x => x && (x.effects || []).forEach(e => { if (e.code === 43) add("skills", e.dataId, { how: "taught by", fromName: x.name }); if (e.code === 21) add("states", e.dataId, { how: "added by", fromName: x.name }); }));
@@ -135,6 +143,7 @@
       case "starts with": return w.actorName + " starts with it";
       case "taught by": case "added by": return (w.how === "taught by" ? "Taught by " : "Added by ") + w.fromName;
       case "roams": return "Roams " + w.mapName;
+      case "speaks": return (w.eventName || "Someone") + ", " + (w.mapName || "");
       default: return w.how[0].toUpperCase() + w.how.slice(1) + " · " + (w.mapName || "") + (w.eventName ? " · " + w.eventName : "");
     }
   }

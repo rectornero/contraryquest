@@ -40,3 +40,14 @@ test("gentle notes and blanks", () => {
   const e = M.blank("enemies", 9); assert.equal(e.params.length, 8); assert.equal(e.id, 9);
   const o = {}; M.setPath(o, "params.2", 7); assert.equal(o.params[2], 7); assert.equal(M.getPath(o, "params.2"), 7);
 });
+test("readable pages: who speaks where, and skills without a type read cleanly", () => {
+  const u = M.usage(files, maps);
+  const agata = files.Actors.find(a => a && a.name === "Agata");
+  const lines = u["actors:" + agata.id] || [];
+  assert.ok(lines.length >= 1 && lines.every(w => w.how === "speaks"), "a message with Agata's face counts as hers");
+  assert.match(M.usedText(lines[0]), /, /);
+  assert.equal(new Set(lines.map(w => w.mapId + ":" + w.eventId + ":" + w.page)).size, lines.length, "one entry per event page");
+  const sk = Object.assign({}, files.Skills[3], { stypeId: 0 });
+  assert.doesNotMatch(M.summary("skills", sk, files), /undefined|type 0/);
+  assert.ok(files.Actors.some(a => a && !a.faceName && a.characterName), "the demo has a party member with only a map sprite");
+});
