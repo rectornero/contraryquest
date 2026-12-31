@@ -11,7 +11,7 @@
   const savePlaced = l => { SW.store.set(key(), l); paint(); };
 
   SW.module({ name: "sound", label: "Sound", key: "u", title: "Sound placer: music and sounds on maps", shape: "50% 50% 12px 50%",
-    init(s) { sec = s; sec.classList.add("tk"); sec.append(side = h("aside", { class: "side" }), main = h("div", { class: "tk-main" }), right = h("aside", { class: "tk-right" }));
+    init(s) { sec = s; sec.classList.add("tk", "rwp", "rwp-snd"); sec.append(side = h("aside", { class: "side" }), main = h("div", { class: "tk-main" }), right = h("aside", { class: "tk-right" }));
       SW.on(w => { if (w === "project") { library = null; mapId = null; sel = null; stop(); } if ((w === "edit" || w === "step") && S.view === "sound") paint(); if (w === "escape") stop(); }); },
     show() { if (!library) loadLibrary().then(paint); else paint(); } });
 

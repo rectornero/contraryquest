@@ -10,12 +10,14 @@
   let mapId = null, sheet = "A2", brush = { w: 1, h: 1, ids: [[0]] }, tool = "pen", layer = "auto", region = 1;
   let stroke = null, hoverT = null, rectFrom = null, palSel = null;
   const SHEETS = ["A1", "A2", "A3", "A4", "A5", "B", "C", "D", "E"];
+  const TICON = { pen: "pencil", rect: "square", fill: "paint-bucket", erase: "eraser", pick: "pipette", region: "hash", shadow: "contrast" };
+  const ic = name => h("span", { class: "rwp-ic", html: SW.iconSvg ? SW.iconSvg(name) : "" });
   const TOOLS = [["pen", "✎", "Pen: paint tiles (drag)"], ["rect", "▭", "Rectangle: drag a box"], ["fill", "◪", "Fill: the whole area of that tile"], ["erase", "⌫", "Eraser: the top object, or the chosen layer"], ["pick", "◉", "Picker: take the tile under the cursor (or hold Alt)"], ["region", "R", "Regions: paint region numbers"], ["shadow", "◩", "Shadows: click a quarter of a tile"]];
 
   const M = {
     name: "mapedit", label: "Map editor", key: "g", title: "Map editor: paint maps with your tiles", shape: "4px 4px 14px 4px",
     init(section) {
-      sec = section; sec.classList.add("mk-editor");
+      sec = section; sec.classList.add("mk-editor", "rwp", "rwp-me");
       list = h("div", { class: "mk-maplist" });
       sheetsBar = h("div", { class: "mk-sheets" }); pal = h("div", { class: "mk-pal" }); cur = h("div", { class: "mk-cur" });
       const side = h("aside", { class: "side mk-side" }, h("div", { class: "head" }, h("h2", null, "Map editor"), list), sheetsBar, pal, cur);
@@ -123,13 +125,13 @@
   function paintTools() {
     const lay = [["auto", "Auto"], [0, "1"], [1, "2"], [2, "3"], [3, "4"]];
     toolsBar.replaceChildren(...[
-      h("div", { class: "grp" }, ...TOOLS.map(([k, ic, tip]) => h("button", { class: tool === k ? "on" : "", title: tip, onclick: () => { tool = k; paintTools(); st.drawOver(); } }, ic, " ", ({ pen: "Pen", rect: "Box", fill: "Fill", erase: "Erase", pick: "Pick", region: "Region", shadow: "Shadow" })[k]))),
-      h("div", { class: "grp", title: "Layer. Auto: ground on layer 1, objects on 3, or 4 when 3 is taken" }, h("button", { disabled: true, style: { opacity: .7 } }, "Layer"), ...lay.map(([k, l]) => h("button", { class: layer === k ? "on" : "", onclick: () => { layer = k; paintTools(); } }, l))),
+      h("div", { class: "grp" }, ...TOOLS.map(([k, , tip]) => h("button", { class: tool === k ? "on" : "", title: tip, onclick: () => { tool = k; paintTools(); st.drawOver(); } }, ic(TICON[k]), ({ pen: "Pen", rect: "Box", fill: "Fill", erase: "Erase", pick: "Pick", region: "Region", shadow: "Shadow" })[k]))),
+      h("div", { class: "grp", title: "Layer. Auto: ground on layer 1, objects on 3, or 4 when 3 is taken" }, h("button", { disabled: true, style: { opacity: .7 } }, ic("layers"), "Layer"), ...lay.map(([k, l]) => h("button", { class: layer === k ? "on" : "", onclick: () => { layer = k; paintTools(); } }, l))),
       tool === "region" ? h("div", { class: "grp" }, h("button", { disabled: true }, "Region"), h("input", { type: "number", min: 0, max: 255, value: region, class: "field", style: { width: "64px", border: 0 }, oninput: e => { region = Math.max(0, Math.min(255, +e.target.value || 0)); } })) : null,
-      h("div", { class: "grp" }, ...[["grid", "Grid"], ["passage", "Passage"], ["regions", "Regions"]].map(([k, l]) => h("button", { class: st[k] ? "on" : "", onclick: () => { st[k] = !st[k]; st.drawBase(); paintTools(); } }, l)),
-        h("button", { class: st.showEvents === false ? "" : "on", title: "Show events", onclick: () => { st.showEvents = st.showEvents === false; st.drawOver(); paintTools(); } }, "Events")),
-      h("div", { class: "grp" }, h("button", { title: "Undo (Ctrl Z)", onclick: () => SW.edit.undo() }, "↶"), h("button", { title: "Redo (Ctrl Y)", onclick: () => SW.edit.redo() }, "↷")),
-      h("div", { class: "grp" }, h("button", { onclick: () => st.zoomAt(st.host.clientWidth / 2, st.host.clientHeight / 2, 1 / 1.25) }, "−"), h("button", { onclick: () => st.fit() }, "Fit"), h("button", { onclick: () => st.zoomAt(st.host.clientWidth / 2, st.host.clientHeight / 2, 1.25) }, "+"))].filter(Boolean));
+      h("div", { class: "grp" }, ...[["grid", "Grid", "grid"], ["passage", "Passage", "footprints"], ["regions", "Regions", "hash"]].map(([k, l, i]) => h("button", { class: st[k] ? "on" : "", onclick: () => { st[k] = !st[k]; st.drawBase(); paintTools(); } }, ic(i), l)),
+        h("button", { class: st.showEvents === false ? "" : "on", title: "Show events", onclick: () => { st.showEvents = st.showEvents === false; st.drawOver(); paintTools(); } }, ic("users"), "Events")),
+      h("div", { class: "grp" }, h("button", { title: "Undo (Ctrl Z)", onclick: () => SW.edit.undo() }, ic("undo")), h("button", { title: "Redo (Ctrl Y)", onclick: () => SW.edit.redo() }, ic("redo"))),
+      h("div", { class: "grp" }, h("button", { title: "Zoom out", onclick: () => st.zoomAt(st.host.clientWidth / 2, st.host.clientHeight / 2, 1 / 1.25) }, ic("zoom-out")), h("button", { title: "Fit the map", onclick: () => st.fit() }, ic("maximize"), "Fit"), h("button", { title: "Zoom in", onclick: () => st.zoomAt(st.host.clientWidth / 2, st.host.clientHeight / 2, 1.25) }, ic("zoom-in")))].filter(Boolean));
     stageHost.title = "Middle or right button, or Space + drag: move the map. Wheel: zoom.";
   }
 

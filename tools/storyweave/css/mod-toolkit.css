@@ -184,3 +184,283 @@
 .tk-gl .field{width:120px}
 .tk-main>.tk-sheetwrap{flex:none;overflow:visible}
 .tk-main>.tk-sheetwrap .tk-sheet th{top:-16px;z-index:2}
+
+/* ===== RPG Weaver "pro" look (31 Dec 2026, Nero: squared, readable, no wasted space). Scoped to sections with .rwp:
+   Database, Map editor, Music, Sound, Text. Squared menus, tabs and buttons (3-4px), 16-17px text, dark-ink labels. ===== */
+.rwp{font-size:16px}
+.rwp .panel{border-radius:4px;box-shadow:0 1px 0 rgba(35,48,90,.05),0 4px 14px rgba(35,48,90,.06)}
+.rwp .btn{border-radius:4px;font-size:15px;padding:5px 12px;display:inline-flex;align-items:center;gap:6px}
+.rwp .btn.small{font-size:14px;padding:3px 10px}
+.rwp .chip{border-radius:3px;font-size:14px;padding:3px 10px}
+.rwp input.field,.rwp select.field,.rwp textarea.field{border-radius:3px;font-size:15px;padding:6px 9px}
+.rwp .muted{color:var(--ink2)}
+.rwp .side{background:#EFE8D6}
+.rwp .side .head h2{font-size:21px}
+.rwp .sideh{font-size:13px;color:var(--ink)}
+.rwp .plist .pi{border-radius:3px}
+.rwp .plist .pi b{font-size:16px}
+.rwp .plist .pi small{font-size:13.5px;color:var(--ink2)}
+.rwp .nrow{border-radius:3px;font-size:15px}
+.rwp .nrow .w{font-size:13px;color:var(--ink2)}
+.rwp h3{font-size:20px}
+.rwp .tk-group h3{font-size:20px}
+.rwp .tk-group h4{color:var(--ink2)}
+.rwp .tk-f{font-size:14.5px;color:var(--ink)}
+.rwp .tk-tag{border-radius:3px}
+.rwp .face{border-radius:4px}
+.rwp-ic{display:inline-flex;width:18px;height:18px;flex:none;vertical-align:-3px}
+.rwp-ic svg{width:100%;height:100%}
+.rwp-ib{width:34px;height:34px;flex:none;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel2);display:grid;place-items:center;color:var(--ink);padding:0}
+.rwp-ib:hover{border-color:var(--ink)}
+.rwp-ib.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.rwp-ib .rwp-ic{width:17px;height:17px}
+.rwp-none{color:var(--ink3);font:italic 16px Alegreya;margin:4px 0}
+.rwp-foot{font-size:14px;color:var(--ink2);margin:12px 0 0}
+.rwp-link{border:0;background:transparent;padding:0;color:var(--woad);text-decoration:underline;font:inherit;cursor:pointer}
+.rwp-link.strong{color:var(--ink);text-decoration:none;font-weight:700}
+.rwp-link.strong:hover{text-decoration:underline}
+.rwp-link.big{font:800 18px Alegreya}
+
+/* database: left side */
+.rwp-db .side{width:320px}
+.rwp-fam{display:flex;gap:0;margin:12px 12px 10px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.rwp-famb{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-right:1.5px solid var(--ink);background:var(--panel2);padding:6px 4px;font:600 13px "Alegreya Sans";color:var(--ink);white-space:nowrap;min-width:0}
+.rwp-famb:last-child{border-right:0}
+.rwp-famb span{overflow:hidden;text-overflow:ellipsis}
+.rwp-famb .rwp-ic{width:15px;height:15px}
+.rwp-famb.on{background:var(--ink);color:var(--paper)}
+.rwp-famb:not(.on):hover{background:#fff}
+.rwp-tabs{display:flex;gap:6px;padding:0 12px 10px}
+.rwp-tab{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel2);padding:6px 8px;font:700 15px "Alegreya Sans";color:var(--ink)}
+.rwp-tab small{font-weight:500;color:var(--ink3);font-size:13px}
+.rwp-tab:hover{border-color:var(--ink3)}
+.rwp-tab.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.rwp-tab.on small{color:#C9CDE0}
+.rwp-tools{display:flex;gap:6px;padding:0 12px 10px}
+.rwp-find{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel2);padding:0 9px;height:34px;color:var(--ink3);cursor:text}
+.rwp-find:focus-within{border-color:var(--woad)}
+.rwp-find input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:15px;color:var(--ink)}
+.rwp-find .rwp-ic{width:16px;height:16px}
+.rwp-db .side .scroll{padding:0 8px 16px}
+.rwp-list{display:flex;flex-direction:column;gap:2px}
+.rwp-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:4px;background:transparent;color:var(--ink)}
+.rwp-li:hover{background:rgba(35,48,90,.06)}
+.rwp-li.on{background:var(--ink);color:var(--paper)}
+.rwp-li.on small{color:#C9CDE0}
+.rwp-li.on .rwp-pic{box-shadow:0 0 0 2px var(--paper)}
+.rwp-lt{min-width:0;display:flex;flex-direction:column}
+.rwp-lt b{font:700 17px Alegreya;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwp-lt small{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwp-dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--saffron);margin-left:7px;vertical-align:middle}
+.rwp-pic{flex:none;position:relative;border-radius:4px;display:grid;place-items:center;color:#fff;overflow:hidden;box-shadow:0 0 0 1.5px var(--rule)}
+.rwp-pic>svg{width:54%;height:54%}
+.rwp-pic canvas{width:100%;height:100%;display:block}
+.rwp-pic.drawn{background:#F3ECDA}
+.rwp-pic.sprite canvas,.rwp-pic.drawn canvas{image-rendering:pixelated}
+.rwp-pic.monster{background:#F3ECDA}
+.rwp-pic.monster canvas{image-rendering:auto}
+.rwp-pic.face-in{box-shadow:none}
+.rwp-pic.face-in .face{width:100%!important;height:100%!important;border-radius:4px;border-width:2px}
+.rwp-pic.face-in .face canvas{width:100%;height:100%}
+
+/* database: the page */
+.rwp-main{padding:18px 22px 48px;gap:16px}
+.rwp-head{display:flex;gap:22px;align-items:center;padding:18px 22px}
+.rwp-head>.rwp-pic{box-shadow:0 0 0 3px var(--panel2),0 0 0 4.5px var(--rule)}
+.rwp-hmain{flex:1;min-width:0}
+.rwp-name{display:block;font:800 38px/1.1 Alegreya;border:0;background:transparent;color:var(--ink);width:100%;outline:none;border-bottom:2px dashed transparent;padding:0}
+.rwp-name:hover,.rwp-name:focus{border-bottom-color:var(--rule)}
+.rwp-quote{font:italic 19px/1.35 Alegreya;color:var(--ink2);margin-top:6px}
+.rwp-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rwp-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:3px;background:#EFE7D3;border:1px solid var(--rule2);font:600 14.5px "Alegreya Sans";color:var(--ink)}
+.rwp-tag .rwp-ic{width:15px;height:15px}
+.rwp-tag.link{cursor:pointer}
+.rwp-tag.link:hover{background:#fff;border-color:var(--ink3)}
+.rwp-tag.woad{background:#E6EEF7;border-color:#B7CBE3}
+.rwp-tag.saffron{background:#FBEFD3;border-color:#E9C987}
+.rwp-tag.madder{background:#F5DED9;border-color:#E3B3AB;color:var(--madder)}
+.rwp-changed{margin-top:10px;font-size:14.5px;color:#7A4E00;background:#FBEFD3;border:1px solid #E9C987;border-radius:3px;padding:3px 4px 3px 10px;display:inline-flex;gap:8px;align-items:center}
+.rwp-level{flex:none;width:250px;display:flex;flex-direction:column;align-items:center;gap:2px;padding-left:16px;border-left:1px solid var(--rule2)}
+.rwp-level>span{font:600 15px "Alegreya Sans";color:var(--ink2)}
+.rwp-level b{font:800 42px/1 Alegreya;color:var(--ink)}
+.rwp-level input{width:100%;accent-color:var(--woad);margin:8px 0 2px}
+.rwp-level small{font-size:13px;color:var(--ink2)}
+.rwp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:16px;align-items:start}
+.rwp-grid .span2{grid-column:1/-1}
+.rwp-panel{padding:16px 20px 18px}
+.rwp-panel>header{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.rwp-panel>header h3{font:800 21px Alegreya}
+.rwp-sub{font-size:14.5px;color:var(--ink2)}
+.rwp-h4{font:700 12.5px "Alegreya Sans";text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);margin:14px 0 4px}
+.rwp-meters{display:flex;flex-direction:column}
+.rwp-meter{display:grid;grid-template-columns:112px 1fr 66px;gap:14px;align-items:center;padding:4px 0}
+.rwp-meter>span:first-child{font-size:16px;color:var(--ink)}
+.rwp-bar{height:12px;border-radius:2px;background:#EAE1CB;overflow:hidden}
+.rwp-bar i{display:block;height:100%;border-radius:2px}
+.rwp-n{font:800 20px Alegreya;color:var(--ink);text-align:right;border:0;background:transparent;padding:0 4px;border-bottom:1.5px dashed transparent;justify-self:end}
+button.rwp-n:hover{border-bottom-color:var(--ink3)}
+.rwp-n.ro{padding-right:4px}
+.rwp-numin{width:66px;text-align:right;padding:3px 6px!important}
+.rwp-kvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 24px}
+.rwp-kv{display:grid;grid-template-columns:120px 1fr;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule2);min-width:0}
+.rwp-kv.wide{grid-column:1/-1}
+.rwp-k{font:600 15px "Alegreya Sans";color:var(--ink2)}
+.rwp-v{text-align:left;border:0;background:transparent;padding:2px 6px;margin-left:-6px;border-radius:3px;font:16px/1.4 "Alegreya Sans";color:var(--ink);cursor:text;min-width:0;overflow-wrap:anywhere}
+button.rwp-v:hover{background:rgba(35,48,90,.06);box-shadow:inset 0 0 0 1px var(--rule)}
+.rwp-v.empty{font:italic 16px Alegreya;color:var(--ink3)}
+.rwp-v.para{white-space:pre-wrap}
+.rwp-v.num{font-weight:700}
+.rwp-v small{color:var(--ink2);font-weight:400}
+.rwp-v.ro{cursor:default}
+.rwp-tog{display:inline-flex;gap:9px;align-items:center;cursor:pointer;white-space:nowrap}
+.rwp-tog i{position:relative;width:32px;height:18px;border-radius:3px;background:var(--rule);flex:none;transition:background .12s}
+.rwp-tog i::after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:2px;background:#fff;transition:left .12s}
+.rwp-tog.on i{background:var(--weld)}
+.rwp-tog.on i::after{left:17px}
+.rwp-in{font-size:15px}
+.rwp-kv .rwp-in{width:100%}
+.rwp-skills{display:flex;flex-direction:column}
+.rwp-skill{display:grid;grid-template-columns:40px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule2)}
+.rwp-skill p{margin:2px 0 0;font-size:15px;color:var(--ink2)}
+.rwp-skill.later{opacity:.5}
+.rwp-when{font:600 14.5px "Alegreya Sans";color:var(--ink2);white-space:nowrap}
+.rwp-add{border:0;background:transparent;color:var(--ink2);font:600 15px "Alegreya Sans";display:inline-flex;gap:6px;align-items:center;padding:12px 0 0}
+.rwp-add:hover{color:var(--ink)}
+.rwp-addrow,.rwp-editrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0}
+.rwp-editrow{border-bottom:1px solid var(--rule2)}
+.rwp-hint{flex-basis:100%;font-size:13.5px;color:var(--ink2)}
+.rwp-slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rwp-slot{text-align:left;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel2);padding:10px 14px;display:flex;flex-direction:column;gap:5px;min-height:74px;color:var(--ink);cursor:pointer}
+.rwp-slot:hover,.rwp-slot.on{border-color:var(--ink3)}
+.rwp-slot small{font:700 12.5px "Alegreya Sans";text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}
+.rwp-slot b{font:800 18px Alegreya}
+.rwp-slot em{font:italic 18px Alegreya;color:var(--ink3)}
+.rwp-slotv{display:flex;gap:9px;align-items:center}
+.rwp-story{margin:0;padding-left:20px}
+.rwp-story li{font-size:16px;margin:7px 0}
+.rwp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rwp-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:3px;background:#EFE7D3;border:1px solid var(--rule);font-size:15px;color:var(--ink)}
+.rwp-chip:has(.rwp-x){padding-right:4px}
+.rwp-chip small{color:var(--ink2)}
+.rwp-chip.link{cursor:pointer}
+.rwp-chip.link:hover{background:#fff}
+.rwp-chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rwp-chip.on small{color:#C9CDE0}
+.rwp-x{border:0;background:transparent;width:22px;height:22px;padding:3px;color:var(--ink3);display:grid;place-items:center;border-radius:2px}
+.rwp-x:hover{color:var(--madder);background:rgba(176,58,46,.08)}
+.rwp-x .rwp-ic{width:14px;height:14px}
+.rwp-addsel{margin-top:10px}
+.rwp-rows{display:flex;flex-direction:column;gap:6px}
+.rwp-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 12px 7px 8px;border:1.5px solid var(--rule2);border-radius:4px;background:var(--panel2);font-size:16px;color:var(--ink)}
+.rwp-row:hover{border-color:var(--ink3)}
+.rwp-row b{flex:1;font:700 17px Alegreya}
+.rwp-row.empty b{font:italic 400 16px Alegreya;color:var(--ink3)}
+.rwp-slotdot{width:32px;height:32px;border:1.5px dashed var(--rule);border-radius:4px;flex:none}
+.rwp-pips{display:flex;gap:3px}
+.rwp-pips i{width:10px;height:10px;border-radius:2px;border:1.5px solid var(--ink3)}
+.rwp-pips i.on{background:var(--ink);border-color:var(--ink)}
+.rwp-duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.rwp-duel>div{background:var(--panel2);border:1.5px solid var(--rule2);border-radius:4px;padding:10px 14px;display:flex;flex-direction:column}
+.rwp-duel small{font-size:14px;color:var(--ink2)}
+.rwp-duel b{font:800 26px Alegreya}
+.rwp-try{margin-top:12px;border-top:1px dashed var(--rule);padding-top:6px}
+.rwp-tryrow{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:15.5px}
+.rwp-tryrow b{min-width:120px}
+.rwp-expline{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.rwp-expline>span{background:var(--panel2);border:1px solid var(--rule2);border-radius:4px;padding:7px 12px;display:flex;flex-direction:column;min-width:92px}
+.rwp-expline small{font-size:13px;color:var(--ink2)}
+.rwp-expline b{font:800 20px Alegreya}
+.rwp-people{display:flex;flex-wrap:wrap;gap:10px}
+.rwp-person{display:flex;align-items:center;gap:10px;border:1.5px solid var(--rule2);border-radius:4px;padding:6px 14px 6px 6px;background:var(--panel2);font:700 17px Alegreya;color:var(--ink)}
+.rwp-person:hover{border-color:var(--ink3)}
+.rwp-statpick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:8px}
+.rwp-sp{text-align:left;border:1.5px solid var(--rule2);border-top:4px solid var(--c);border-radius:3px;background:var(--panel2);padding:5px 8px;color:var(--ink);min-width:0}
+.rwp-sp small{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwp-sp b{font:800 19px Alegreya}
+.rwp-sp.on{border-color:var(--ink);border-top-color:var(--c);box-shadow:inset 0 0 0 1px var(--ink)}
+.rwp-chart{max-width:none}
+.rwp-chart text{font-size:13px;fill:var(--ink2)}
+.rwp-fold summary{cursor:pointer;color:var(--woad);font-weight:700;font-size:15px;margin-top:6px}
+.rwp-uses{display:flex;flex-direction:column}
+.rwp-use{display:flex;gap:10px;align-items:center;border:0;background:transparent;text-align:left;padding:7px 6px;border-radius:3px;font-size:15.5px;color:var(--ink)}
+.rwp-use:hover{background:rgba(35,48,90,.06)}
+.rwp-use .rwp-ic{color:var(--ink3);width:16px;height:16px}
+.rwp-note{margin-bottom:10px}
+.rwp-note b{display:flex;gap:6px;align-items:center;font-size:16px}
+.rwp-note b .rwp-ic{color:var(--saffron)}
+.rwp-note p{font-size:14.5px;color:var(--ink2);margin:2px 0 8px}
+.rwp-details>summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none;font:800 18px Alegreya;color:var(--ink)}
+.rwp-details>summary::-webkit-details-marker{display:none}
+.rwp-details>summary small{font:400 14px "Alegreya Sans";color:var(--ink2)}
+.rwp-details[open]>summary .rwp-ic{transform:rotate(90deg)}
+.rwp-details>.rwp-kvs{margin-top:12px}
+.rwp-emptypage{margin:auto;text-align:center;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:8px}
+.rwp-ic.big{width:48px;height:48px;color:var(--ink3)}
+.rwp-sheetp{padding:0}
+.rwp-sheetp>header{padding:14px 18px 4px;margin:0}
+.rwp-sheet{font-size:15px}
+.rwp-sheet th{font-size:14px;color:var(--ink2)}
+.rwp-sheet .cell{border-radius:3px;font-size:15px}
+.rwp-sheetpic{cursor:pointer;width:44px;padding:4px 8px!important}
+@media (max-width:1300px){.rwp-level{width:200px}.rwp-statpick{grid-template-columns:repeat(4,1fr)}}
+
+/* sister screens with the same look: Map editor, Music, Sound, Text */
+.rwp .side .head p,.rwp .side .head .muted{font-size:14.5px;line-height:1.4;color:var(--ink2)}
+.rwp .sideh{font:700 12.5px "Alegreya Sans";letter-spacing:.08em;color:var(--ink);border-top:1px solid var(--rule2);padding-top:12px;margin:16px 0 8px}
+.rwp .tools .grp{border-radius:4px;box-shadow:0 1px 0 rgba(35,48,90,.05),0 3px 10px rgba(35,48,90,.07)}
+.rwp .tools button{font-size:14.5px;color:var(--ink);padding:6px 11px}
+.rwp .tools button .rwp-ic{width:16px;height:16px}
+.rwp .tools button.on{color:var(--paper)}
+.rwp .mk-sheets button,.rwp .mk-layers button,.rwp .mk-anchor button{border-radius:3px;font-size:14px}
+.rwp .mk-sheets button{padding:3px 11px}
+.rwp .mk-cur{font-size:14.5px}
+.rwp .mk-cur canvas,.rwp .mk-pal canvas{border-radius:3px}
+.rwp .mk-props{font-size:15px;padding:16px 18px}
+.rwp .mk-props h3{font-size:23px}
+.rwp .mk-props>.muted{font-size:14.5px!important}
+.rwp .mk-row{font-size:15px}
+.rwp .mk-row label{color:var(--ink);min-width:86px}
+.rwp .mk-hint{font-size:14px;color:var(--ink2)}
+.rwp .mk-warn{border-radius:3px;font-size:14px}
+.rwp .mk-stage .coord{border-radius:3px;font-size:14px}
+/* music */
+.rwp-mu .mu-row{border-radius:4px;padding:9px 14px}
+.rwp-mu .mu-pack{border-radius:3px;font-size:15px}
+.rwp-mu .mu-pack small{color:var(--ink2)}
+.rwp-mu .mu-run{border-radius:3px}
+.rwp-mu .mu-names b{font-size:17px}
+.rwp-mu .mu-names small{font-size:13.5px;color:var(--ink2)}
+.rwp-mu .mu-mean{font-size:15px}
+.rwp-mu .mu-facts{font-size:14px;color:var(--ink)}
+.rwp-mu .mu-scrub{border-radius:3px}
+.rwp-mu .mu-fact{font-size:15px}
+.rwp-mu .mu-fact span:first-child{color:var(--ink2)}
+.rwp-mu .mu-warn{border-radius:3px}
+.rwp-mu .mu-arc i,.rwp-mu .mu-wave i{border-radius:1px 1px 0 0}
+/* sound */
+.rwp-snd .tk-snd{border-radius:4px;border-color:var(--rule2)}
+.rwp-snd .tk-snd:hover{border-color:var(--ink3)}
+.rwp-snd .tk-snd b{font-size:15.5px}
+.rwp-snd .tk-snd small{font-size:13.5px;color:var(--ink2)}
+.rwp-snd .tk-stage,.rwp-snd .tk-map{border-radius:3px}
+.rwp-snd .tk-cuepin{border-radius:3px}
+.rwp-snd .tk-maphead{font-size:15px}
+/* text */
+.rwp-txt .tk-sheet{font-size:15.5px}
+.rwp-txt .tk-sheet th{font-size:14px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.rwp-txt .tk-where small{font-size:13.5px;color:var(--ink2)}
+.rwp-txt .tk-who{font-size:14.5px}
+.rwp-txt .tk-src{font-size:16px}
+.rwp-txt .tk-tr{border-radius:3px;font-size:15.5px}
+.rwp-txt .tk-status{border-radius:3px;font-size:13.5px}
+.rwp-txt .tk-mvwin{border-radius:4px}
+.rwp-txt .tk-mvname{border-radius:3px 3px 0 0}
+.rwp-txt .tk-prog{border-radius:2px}
+.rwp-txt .tk-prow{font-size:15px}
+.rwp-txt .tk-hello{font-size:15px}
+.rwp .tk-sumrow,.rwp .tk-duelrow{font-size:15px}
+.rwp .tk-tag{font-size:11.5px}
+.rwp .side .muted,.rwp .tk-right .muted{font-size:14px;line-height:1.4}
+.rwp .tk-foot{font-size:13.5px;color:var(--ink2)}
+.rwp-me .mk-props{width:340px}
+.rwp-me .mk-row input[type=number].field{max-width:74px}
