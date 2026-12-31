@@ -132,8 +132,29 @@ MB.makeSkill = function(spec) {
         requiredWtypeId2: 0, scope: heal ? 7 : 1, speed: 0, stypeId: 0, successRate: 100, tpCost: spec.tp || 0,
         tpGain: spec.tpGain != null ? spec.tpGain : (spec.tp ? 0 : 10)
     };
+    MB.fillMissing(s, $dataSkills);
     $dataSkills.push(s);
     return s.id;
+};
+
+// Plugins that read notetags at load (Yanfly's skill cost, cooldown, action sequence...) put extra fields on every
+// skill. Moves made here come after that pass, and those plugins then fail on them (seen on the real CQRPG project,
+// 31 Dec: YEP_X_SkillCostItems). Give each move the missing fields of a skill with an empty note, whose values are
+// those plugins' plain defaults, so nothing of that skill's own setup carries over.
+MB.fillMissing = function(obj, table) {
+    var t = null, first = null;
+    for (var i = 1; i < table.length && !t; i++) {
+        if (!table[i]) continue;
+        first = first || table[i];
+        if (!String(table[i].note || '').trim()) t = table[i];
+    }
+    t = t || first;
+    if (!t) return;
+    Object.keys(t).forEach(function(k) {
+        if (k in obj) return;
+        var v = t[k];
+        obj[k] = (v && typeof v === 'object') ? JsonEx.makeDeepCopy(v) : v;
+    });
 };
 
 MB.injectSkills = function() {
@@ -416,6 +437,9 @@ if (TITLE_CMD) {
         DataManager.setupNewGame();
         if (t.party) {
             $gameParty._actors = t.party.slice();
+            // YEP_PartySystem keeps its own list of who fights; refill it from the new party.
+            if ($gameParty.initializeBattleMembers) $gameParty.initializeBattleMembers();
+            $gamePlayer.refresh();
             $gameParty.members().forEach(function(a) { a.recoverAll(); });
         }
         var s = t.start || [$dataSystem.startX, $dataSystem.startY, 2];
