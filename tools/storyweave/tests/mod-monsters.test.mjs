@@ -54,7 +54,8 @@ test("filters", () => {
 });
 test("DragonBones note tags", () => {
   const t = M.dragonBoneTags(rig("Cyberwolf", "CyberWolf", [100, 100], ["Idle", "Attack A", "Damage", "IdleWeak", "Dead"]));
-  assert.match(t, /^<DragonBone: CyberWolf>/); assert.match(t, /Ani Wait: Idle>/); assert.match(t, /Ani Attack: Attack A>/); assert.match(t, /Ani Dying: IdleWeak>/); assert.match(t, /Ani Dead: Dead>/);
+  assert.match(t, /^<DragonBone: CyberWolf>/); assert.match(t, /Ani Wait: Idle>/); assert.match(t, /Ani Walk: Idle>/); assert.ok(!/Scale/.test(t), "no size line without a picture height");
+  assert.match(M.dragonBoneTags(rig("Ghost", "Ghost", [200, 200], ["Idle"]), 235), /ScaleX: 1\.18>\n<DragonBone ScaleY: 1\.18>/); assert.match(t, /Ani Attack: Attack A>/); assert.match(t, /Ani Dying: IdleWeak>/); assert.match(t, /Ani Dead: Dead>/);
 });
 test("motion: note tags round-trip, poses don't drift, suggestions fit the name", () => {
   assert.ok(C, "motion math loaded");

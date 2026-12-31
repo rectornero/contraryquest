@@ -182,14 +182,18 @@
   };
 
   /* ---------- note tags to put on an enemy ---------- */
-  M.dragonBoneTags = function (rig) {
+  /* picH: height of the enemy's picture. The rig is then scaled to stand as tall as the picture it replaces
+     (the plugin's own default is half size). Tried in a copy of the game with KELYEP_DragonBones. */
+  M.dragonBoneTags = function (rig, picH) {
     if (!rig) return "";
     const a = rig.armatures[0] || { animations: [] }, names = a.animations.map(x => x.name), pick = re => names.find(n => re.test(n));
     /* the plugin uses one name for the files and the armature: when they differ only in capitals, the armature's
        spelling works on Windows (file names ignore case there) */
     const nm = a.name && a.name.toLowerCase() === rig.key.toLowerCase() ? a.name : rig.key;
     const lines = ["<DragonBone: " + nm + ">"], idle = pick(/^idle$/i) || pick(/idle/i), dmg = pick(/damage/i), atk = pick(/^attack( a)?$/i) || pick(/attack/i), dead = pick(/dead/i), weak = pick(/idle ?weak|weak ?idle/i);
-    if (idle) lines.push("<DragonBone Ani Wait: " + idle + ">");
+    if (picH && a.aabb && a.aabb[1]) { const s = Math.round(picH / a.aabb[1] * 100) / 100; lines.push("<DragonBone ScaleX: " + s + ">", "<DragonBone ScaleY: " + s + ">"); }
+    /* the plugin plays "walk" when a battle starts, so it gets the idle too, or the rig stands still */
+    if (idle) lines.push("<DragonBone Ani Wait: " + idle + ">", "<DragonBone Ani Walk: " + idle + ">");
     if (atk) lines.push("<DragonBone Ani Attack: " + atk + ">");
     if (dmg) lines.push("<DragonBone Ani Damage: " + dmg + ">");
     if (weak) lines.push("<DragonBone Ani Dying: " + weak + ">");

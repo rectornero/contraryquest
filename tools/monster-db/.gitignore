@@ -1,3 +1,5 @@
 dist/
 catalog/
+gametest/
+captures/
 dev/index.html

@@ -172,6 +172,8 @@ Imported.CQ_MonsterMotion = true;
   var _setBattler = Sprite_Enemy.prototype.setBattler;
   Sprite_Enemy.prototype.setBattler = function (battler) {
     _setBattler.call(this, battler);
+    if (battler && battler === this._cqFor) return; /* some plugins call setBattler every frame: keep the clock */
+    this._cqFor = battler;
     var spec = battler && battler.enemy ? M.parseNote(battler.enemy().note) : null;
     this._cq = spec && spec.idle.length && !spec.dragonBone ? spec : null;
     if (this._cq) {
@@ -193,20 +195,34 @@ Imported.CQ_MonsterMotion = true;
     if (this._cq) this.cqUpdateMotion();
   };
 
+  /* a monster with <CQ Idle> doesn't also take Yanfly's breathing (YEP_X_AnimatedSVEnemies breathes every enemy) */
+  if (typeof Game_Enemy !== "undefined" && Game_Enemy.prototype.isBreathing) {
+    var _isBreathing = Game_Enemy.prototype.isBreathing;
+    Game_Enemy.prototype.isBreathing = function () {
+      if (this._cqIdle === undefined) { var s = M.parseNote(this.enemy().note); this._cqIdle = s.idle.length > 0 && !s.dragonBone; }
+      return this._cqIdle ? false : _isBreathing.call(this);
+    };
+  }
+
   Sprite_Enemy.prototype.cqUpdateMotion = function () {
-    var c = this._cq, L = this._cqLast;
+    var c = this._cq, L = this._cqLast, W = this._cqWrote;
     if (!this._battler || this._battler.isDead() && this._effectType !== "collapse" && this._effectType !== "bossCollapse") return;
     this._cqT++;
     if (this._cqHit > 0) this._cqHit = Math.max(0, this._cqHit - 1 / 18);
     var P = M.pose(c.idle, this._cqT, this._cqSeed, this._cqHit, c.hit || "flinch");
-    /* undo last frame's change, then apply this frame's (other plugins may scale too) */
-    this.scale.x = this.scale.x / L.sx * P.sx;
-    this.scale.y = this.scale.y / L.sy * P.sy;
-    this.rotation += P.rot - L.rot;
-    if (this.skew) this.skew.x += P.skx - L.skx;
-    if (L.alpha > 0.04) this.alpha = this.alpha / L.alpha * P.alpha;
+    /* the base is what the game and other plugins set this frame: if a value is still the one we wrote, take our
+       last change out of it; if someone else wrote it fresh (Yanfly sets scale every frame), it is the base itself */
+    var bx = W && this.scale.x === W.sx ? this.scale.x / L.sx : this.scale.x;
+    var by = W && this.scale.y === W.sy ? this.scale.y / L.sy : this.scale.y;
+    var br = W && this.rotation === W.rot ? this.rotation - L.rot : this.rotation;
+    var bk = this.skew ? (W && this.skew.x === W.skx ? this.skew.x - L.skx : this.skew.x) : 0;
+    var ba = W && this.alpha === W.alpha && L.alpha > 0.04 ? this.alpha / L.alpha : this.alpha;
+    this.scale.x = bx * P.sx; this.scale.y = by * P.sy; this.rotation = br + P.rot;
+    if (this.skew) this.skew.x = bk + P.skx;
+    this.alpha = Math.max(0, Math.min(1, ba * P.alpha));
     this.x += P.x; this.y += P.y; /* MV puts x/y back at home every frame */
     this._cqLast = { sx: P.sx, sy: P.sy, rot: P.rot, skx: P.skx, alpha: P.alpha };
+    this._cqWrote = { sx: this.scale.x, sy: this.scale.y, rot: this.rotation, skx: this.skew ? this.skew.x : 0, alpha: this.alpha };
     this.cqUpdateBend(P.bend);
   };
 

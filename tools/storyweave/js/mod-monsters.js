@@ -266,7 +266,7 @@
     const r = m.rig, a = r.armatures[0] || { animations: [] }, box = h("div", { class: "mo-stagewrap mo-rigbox" }, h("div", { class: "mo-rigph" }, h("button", { class: "btn solid", onclick: () => play(m, r, box, anims, a.animations[0] && (a.animations.find(x => /^idle$/i.test(x.name)) || a.animations[0]).name) }, "▶ Play the rig"),
       h("p", { class: "muted" }, "Uses the DragonBones player from your game's js/libs folder.")));
     const anims = h("div", { class: "mo-anims" });
-    const tags = h("textarea", { class: "field mo-tags", readonly: true, rows: 4 }, M.dragonBoneTags(r));
+    const tags = h("textarea", { class: "field mo-tags", readonly: true, rows: 6 }, M.dragonBoneTags(r, m.pic && m.pic.h));
     const others = m.rigs.slice(1);
     const caseOnly = r.nameMismatch && a.name && a.name.toLowerCase() === r.key.toLowerCase();
     const worry = [r.nameMismatch ? (caseOnly ? "The armature inside is spelled “" + a.name + "” and the files “" + r.key + "”. The tag below uses the armature's spelling, which works on Windows; for a web build, rename the three files in the game copy to match."
@@ -282,7 +282,7 @@
       h("div", { class: "sideh" }, "Note tags for the enemy"), tags,
       h("div", { class: "mo-row" }, h("button", { class: "btn small", onclick: () => copy(tags.value) }, "Copy"),
         ...m.usedBy.filter(u => u.id).map(u => h("button", { class: "btn small solid", onclick: () => putTags(u.id, tags.value, /<DragonBone[^>]*>\s*/gi, "Skeleton") }, "Put on " + u.label))),
-      h("p", { class: "muted mo-fine" }, "With KELYEP_DragonBones the rig is drawn over the enemy's picture, so the enemy picture should be a blank image (see the plugin's help), and the rig goes in the plugin's Preload list."));
+      h("p", { class: "muted mo-fine" }, "In this game KELYEP_DragonBones swaps the enemy's picture for the rig and loads rigs by itself, so these tags are all it needs. The size line makes the rig as tall as the picture."));
   }
   function fixer(m, r) {
     if (S.project.src.kind === "demo") return null;

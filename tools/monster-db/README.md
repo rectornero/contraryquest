@@ -62,3 +62,11 @@ Known limit: while a monster *bends*, MV's white hit flash follows the mesh only
 - dlc folder: 365 more monsters from other packs (RPG Maker FES 248, DS Resource Pack 36, MV RTP 35, Popular Fantasy
   Character Pack 18, samples). No skeleton files there. The only layered sources are the Popular Fantasy Character
   Pack PSDs (36, characters, not monsters): good for a cut-out rig of the cast later.
+
+## Tried in a copy of the game (2026-12-31)
+
+Done in `monster-db/gametest`, my own copy (the real project was not touched). `tools/gametest_setup.py` makes the changes again from scratch.
+
+- **Rigs:** Ghost, Living Armor, Mythical Stag and Trangor play their idle in battle, attack, flinch and go back to idle. With this game's KELYEP settings (Replace Battler Sprite and Auto-Preload on) the note tags alone are enough. Two things the plugin's help doesn't say: it plays "walk" when a battle starts, so `<DragonBone Ani Walk: Idle>` is needed or the rig stands still; and its default size is half, so `<DragonBone ScaleX/ScaleY>` = picture height / rig height. The Monsters module now writes both.
+- **Code motion:** Slime (hop + jelly), Bat (flutter) and a Ghost copy (float + flicker) move in battle and flinch when hit, with no drift over thousands of frames. YEP_X_AnimatedSVEnemies already "breathes" every enemy and sets the size every frame; the plugin now switches that off for enemies with a CQ tag and works with it for the rest.
+- Captures are in `monster-db/captures/` (rigs-*.png, motion-*.png).
