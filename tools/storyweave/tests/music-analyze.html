@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RPG Weaver · music analysis test</title>
+<style>
+  body { font: 13px/1.45 ui-monospace, Consolas, monospace; margin: 16px; background: #faf8f3; color: #222; }
+  h1 { font-size: 16px; } h2 { font-size: 14px; margin-top: 20px; }
+  .pass { color: #176c2c; } .fail { color: #b3261e; font-weight: bold; }
+  pre { white-space: pre-wrap; margin: 0; }
+  table { border-collapse: collapse; } td, th { border-bottom: 1px solid #ddd; padding: 3px 8px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1>Music analysis test (mod-music-analyze.js)</h1>
+<div id="summary">running...</div>
+<h2>Synthetic checks</h2>
+<pre id="syn"></pre>
+<h2>Real tracks (direct and through the worker)</h2>
+<pre id="real"></pre>
+<script src="../js/mod-music-analyze.js"></script>
+<script>
+(async function () {
+  const MA = SW.musicAnalyze, SR = 22050;
+  const syn = document.getElementById("syn"), real = document.getElementById("real"), sum = document.getElementById("summary");
+  const out = (el, s) => { el.textContent += s + "\n"; };
+  let pass = 0, fail = 0;
+  const check = (label, ok, detail) => { ok ? pass++ : fail++; out(syn, (ok ? "PASS " : "FAIL ") + label + (detail ? "  [" + detail + "]" : "")); };
+
+  /* ---- synthetic signals (seeded noise so runs repeat) ---- */
+  let seed = 12345; const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 * 2 - 1; };
+  function click(bpm, secs, off) {
+    const n = Math.round(secs * SR), x = new Float32Array(n), per = 60 / bpm;
+    const hit = (t0, amp, hi) => {
+      const s0 = Math.round(t0 * SR), len = Math.round(0.06 * SR); let lp = 0;
+      for (let i = 0; i < len && s0 + i < n; i++) {
+        const env = Math.exp(-i / (SR * (hi ? 0.006 : 0.012))), r = rand();
+        lp = hi ? r - lp * 0.0 : lp + 0.3 * (r - lp);
+        const tone = hi ? 0 : Math.sin(2 * Math.PI * 180 * i / SR) * Math.exp(-i / (SR * 0.03));
+        x[s0 + i] += amp * (env * (hi ? r : lp) * 0.7 + tone * 0.6);
+      }
+    };
+    for (let t = 0.1; t < secs; t += per) { hit(t, 0.6, false); if (off) hit(t + per / 2, 0.08, true); }
+    return x;
+  }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function chords(prog, secs) {
+    const n = Math.round(secs * SR), x = new Float32Array(n), dur = 1.0, cn = Math.round(dur * SR);
+    for (let c = 0, t = 0; t + cn <= n; c++, t += cn) {
+      const notes = prog[c % prog.length];
+      notes.forEach((m, j) => { const f = mtof(m), amp = j === 0 ? 0.12 : 0.08;
+        for (let i = 0; i < cn; i++) { const env = Math.min(1, i / 400) * Math.exp(-i / (SR * 0.9)); let v = 0;
+          for (let h = 1; h <= 6; h++) v += Math.sin(2 * Math.PI * f * h * i / SR) / h;
+          x[t + i] += amp * env * v; } });
+    }
+    return x;
+  }
+  // C major: C F G C (with bass), A minor: Am Dm E Am
+  const CMAJ = [[36, 60, 64, 67], [41, 60, 65, 69], [43, 59, 62, 67], [36, 60, 64, 67], [33, 60, 64, 69], [41, 60, 65, 69], [43, 59, 62, 65], [36, 60, 64, 67]];
+  const AMIN = [[33, 57, 60, 64], [38, 57, 62, 65], [40, 56, 59, 64], [33, 57, 60, 64], [41, 57, 60, 65], [38, 57, 62, 65], [40, 56, 59, 62], [33, 57, 60, 64]];
+
+  const time = fn => { const t = performance.now(); const r = fn(); return [r, performance.now() - t]; };
+  const near = (a, b, tol) => a != null && Math.abs(a - b) <= tol;
+  const fmt = f => `bpm ${f.bpm} (${f.bpmConfidence}) key ${f.key} (${f.keyConfidence}) loud ${f.loudness} peak ${f.peak} E ${f.energy} B ${f.brightness} Dyn ${f.dynamics} Den ${f.density} (${f.onsetRate}/s) cent ${f.centroid}Hz`;
+
+  for (const [bpm, off] of [[90, 0], [120, 0], [150, 0], [90, 1], [120, 1], [150, 1], [72, 1], [170, 0]]) {
+    const [f, ms] = time(() => MA.analyse(click(bpm, 30, off), SR, { debug: true }));
+    check(`click ${bpm} BPM${off ? " + soft off-beats" : ""} -> ${f.bpm} (conf ${f.bpmConfidence}, ${ms.toFixed(0)} ms)`, near(f.bpm, bpm, 2) && f.bpmConfidence >= 0.5, JSON.stringify(f._tempo));
+    if (bpm === 120 && !off) check(`click 120 onset rate about 2/s -> ${f.onsetRate}`, near(f.onsetRate, 2, 0.4));
+  }
+  { const [f, ms] = time(() => MA.analyse(chords(CMAJ, 24), SR, { debug: true }));
+    check(`C major progression -> ${f.key} (conf ${f.keyConfidence}, ${ms.toFixed(0)} ms)`, f.key === "C major" && f.keyConfidence > 0.1, JSON.stringify(f._key)); }
+  { const [f, ms] = time(() => MA.analyse(chords(AMIN, 24), SR, { debug: true }));
+    check(`A minor progression -> ${f.key} (conf ${f.keyConfidence}, ${ms.toFixed(0)} ms)`, f.key === "A minor" && f.keyConfidence > 0.1, JSON.stringify(f._key)); }
+  { const f = MA.analyse(new Float32Array(SR * 10), SR);
+    check(`silence -> bpm ${f.bpm}, key ${f.key}, loud ${f.loudness}, energy ${f.energy}`, f.bpm === null && f.key === null && f.loudness <= -100 && f.energy === 0 && f.arc.every(v => v === 0)); }
+  { const x = new Float32Array(SR * 90); for (let i = 0; i < x.length; i++) x[i] = rand() * 0.3;
+    const [f, ms] = time(() => MA.analyse(x, SR, { debug: true }));
+    check(`white noise 90 s -> ${fmt(f)}`, f.bpmConfidence < 0.35 && (f.key === null || f.keyConfidence < 0.25) && f.brightness > 0.7, JSON.stringify([f._tempo, f._key]));
+    check(`90 s clip analyses in under 1 s -> ${ms.toFixed(0)} ms`, ms < 1000);
+    const s = MA.suggest(f, { name: "Noise", kind: "bgm" }); out(syn, "     noise suggestion: " + JSON.stringify(s)); }
+  { const f = MA.analyse(click(120, 20, 1), SR, { kind: "bgs" });
+    out(syn, "     click as bgs: bpm " + f.bpm + " key " + f.key); }
+
+  /* name words and name based tags */
+  const W = (n, e) => { const w = MA.words(n).join(" "); check(`words("${n}") -> "${w}"`, w === e); };
+  W("fsm04_Town01", "fsm town"); W("VictoryLoop1", "victory loop"); W("03_A_Hero's_Return", "a hero return"); W("04 Enemy_s territory_MV", "enemy territory mv"); W("FSM_Desert_Field", "fsm desert field");
+  const T = (name, kind, want) => { const s = MA.suggest({}, { name, kind }); const ok = want.every(t => s.tags.includes(t) || s.mood.includes(t));
+    check(`suggest name "${name}" (${kind}) -> ${JSON.stringify(s.tags)} ${JSON.stringify(s.mood)} why ${JSON.stringify(s.why)}`, ok); };
+  T("Battle2", "bgm", ["battle"]); T("03_Battle_Against_the_Demon", "bgm", ["boss"]); T("Gameover1", "me", ["game over", "jingle"]);
+  T("fsm04_Town01", "bgm", ["town"]); T("03_Sorrow", "bgm", ["sad scene", "sad"]); T("Rain1", "bgs", ["ambient", "rain"]); T("machinami", "bgm", ["town"]);
+  T("22 Cave where demon lives", "bgm", ["dungeon"]); T("Fanfare1", "me", ["victory"]); T("Inn1", "me", ["inn"]);
+
+  /* worker round trip */
+  const src = MA.workerSource(), url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  const worker = new Worker(url); let nextId = 1; const pending = {};
+  worker.onmessage = e => { const p = pending[e.data.id]; delete pending[e.data.id]; p(e.data); };
+  worker.onerror = e => out(syn, "worker error: " + e.message);
+  const viaWorker = (samples, kind, track) => new Promise(res => { const id = nextId++; pending[id] = res; const copy = samples.slice(); worker.postMessage({ id, samples: copy, sampleRate: SR, kind, track }, [copy.buffer]); });
+  { const x = click(120, 20, 1), d = MA.analyse(x, SR); const w = await viaWorker(x, "bgm", { name: "Battle9", kind: "bgm" });
+    const strip = f => { const c = Object.assign({}, f); delete c.ms; return JSON.stringify(c); };
+    check(`worker gives the same features as direct (${w.features && w.features.bpm} BPM) + suggestion ${JSON.stringify(w.suggestion && w.suggestion.tags)}`, !w.error && strip(w.features) === strip(d), w.error || "");
+    out(syn, `     worker source: ${src.length} chars`); }
+  sum.innerHTML = `<b class="${fail ? "fail" : "pass"}">Synthetic: ${pass} passed, ${fail} failed</b> · real tracks loading...`;
+
+  /* ---- real tracks ---- */
+  const B = "/RPGMaker/dlc/";
+  const TRACKS = [
+    ["BaseResource_Compressed/audio/bgm/Battle1.ogg", "bgm"], ["BaseResource_Compressed/audio/bgm/Town1.ogg", "bgm"],
+    ["BaseResource_Compressed/audio/bgm/Dungeon1.ogg", "bgm"], ["BaseResource_Compressed/audio/bgm/Theme1.ogg", "bgm"],
+    ["BaseResource_Compressed/audio/bgm/Field1.ogg", "bgm"], ["BaseResource_Compressed/audio/bgm/Ship1.ogg", "bgm"],
+    ["BaseResource/audio/bgm/Battle4.ogg", "bgm"], ["BaseResource/audio/bgm/Town5.ogg", "bgm"],
+    ["BaseResource/audio/bgm/03_Sorrow.ogg", "bgm"], ["BaseResource/audio/bgm/03_The_Final_Battle.ogg", "bgm"],
+    ["BaseResource/audio/bgm/03_Creeping_Darkness.ogg", "bgm"], ["BaseResource/audio/bgm/03_Snow_Town.ogg", "bgm"],
+    ["BaseResource/audio/bgm/03_Blessed_Waltz.ogg", "bgm"], ["BaseResource/audio/bgm/Scene3.ogg", "bgm"],
+    ["BaseResource_Compressed/audio/me/Victory1.ogg", "me"], ["BaseResource_Compressed/audio/me/Gameover1.ogg", "me"],
+    ["BaseResource/audio/bgs/Rain1.ogg", "bgs"], ["BaseResource/audio/bgs/Clock.ogg", "bgs"],
+    ["DS Resource Pack/Bgm/01 First battle_MV.ogg", "bgm"], ["DS Resource Pack/Bgm/11 Peaceful world_MV.ogg", "bgm"], ["DS Resource Pack/Bgm/12 Bourg of rest_MV.ogg", "bgm"],
+    ["FSM - Desert Town and Ruins Tiles/FSM - English Content/FSM_sample04_EN/audio/bgm/fsm04_Town01.ogg", "bgm"],
+    ["FSM - Desert Town and Ruins Tiles/FSM - English Content/FSM_sample04_EN/audio/bgm/fsm04_Dungeon01.ogg", "bgm"],
+    ["FSM - Desert Town and Ruins Tiles/FSM - English Content/FSM_sample04_EN/audio/bgm/fsm04_Field01.ogg", "bgm"],
+    ["Castle and Town/FSM_sample03_EN/audio/bgm/22 Cave where demon lives.ogg", "bgm"], ["Castle and Town/FSM_sample03_EN/audio/bgm/machinami.ogg", "bgm"]
+  ];
+  const results = []; window.RESULTS = results;
+  let totalA = 0, totalW = 0, mism = 0;
+  for (const [path, kind] of TRACKS) {
+    const name = path.split("/").pop().replace(/\.ogg$/i, "");
+    try {
+      const t0 = performance.now();
+      const buf = await (await fetch(B + path.split("/").map(encodeURIComponent).join("/"))).arrayBuffer();
+      const ctx = new OfflineAudioContext(1, 1, SR);
+      const ab = await ctx.decodeAudioData(buf);
+      const n = Math.min(ab.length, SR * 90), x = new Float32Array(n);
+      for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) x[i] += d[i] / ab.numberOfChannels; }
+      const tDec = performance.now() - t0;
+      const [f, tA] = time(() => MA.analyse(x, SR, { kind, debug: true }));
+      const s = MA.suggest(f, { name, kind });
+      const tw0 = performance.now(); const w = await viaWorker(x, kind, { name, kind }); const tW = performance.now() - tw0;
+      const same = !w.error && w.features.bpm === f.bpm && w.features.key === f.key && w.features.energy === f.energy;
+      if (!same) mism++;
+      totalA += tA; totalW += tW;
+      results.push({ name, kind, f, s, tDec, tA, tW });
+      out(real, `${name} [${kind}, ${(ab.duration).toFixed(0)} s]  decode ${tDec.toFixed(0)} ms, analyse ${tA.toFixed(0)} ms, worker ${tW.toFixed(0)} ms${same ? "" : "  WORKER MISMATCH " + (w.error || "")}\n  ${fmt(f)}\n  arc ${f.arc.join(" ")}\n  key dbg ${JSON.stringify(f._key)} tempo dbg ${JSON.stringify(f._tempo)}\n  tags ${JSON.stringify(s.tags)} mood ${JSON.stringify(s.mood)}\n  why ${JSON.stringify(s.why)}\n`);
+    } catch (e) { out(real, `${name}: ERROR ${e && e.message || e}\n`); }
+  }
+  sum.innerHTML = `<b class="${fail ? "fail" : "pass"}">Synthetic: ${pass} passed, ${fail} failed</b> · real tracks: ${results.length}/${TRACKS.length}, avg analyse ${(totalA / Math.max(1, results.length)).toFixed(0)} ms direct, ${(totalW / Math.max(1, results.length)).toFixed(0)} ms worker round trip, worker mismatches ${mism} · DONE`;
+})().catch(e => { document.getElementById("summary").textContent = "CRASH " + (e && e.stack || e); });
+</script>
+</body>
+</html>

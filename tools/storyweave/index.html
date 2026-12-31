@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TZERØ StoryWeave</title>
-<!-- TZERØ StoryWeave: a story editor for Contrary Quest (RPG Maker MV). Runs from disk in Chrome or Edge, no server,
+<title>TZERØ RPG Weaver</title>
+<!-- TZERØ RPG Weaver (formerly StoryWeave): a story editor for Contrary Quest (RPG Maker MV). Runs from disk in Chrome or Edge, no server,
      no network. Reads the MV project folder only (never writes to it). Faces, tiles and sprites are drawn from that
      folder in this browser and are never copied anywhere. -->
 <link rel="stylesheet" href="css/storyweave.css">
@@ -12,11 +12,12 @@
 <link rel="stylesheet" href="css/mod-mapkit.css">
 <link rel="stylesheet" href="css/mod-battles.css">
 <link rel="stylesheet" href="css/mod-toolkit.css">
+<link rel="stylesheet" href="css/mod-music.css">
 </head>
 <body>
 <div id="app">
   <header id="loom">
-    <div class="brand"><span class="knot"></span>StoryWeave <small>TZERØ</small></div>
+    <div class="brand"><span class="knot"></span>RPG Weaver <small>TZERØ</small></div>
     <div id="proj"></div>
     <div id="find" title="Find anything (Ctrl+K)"><span>Find a map, event, line, flag or step…</span><kbd>Ctrl K</kbd></div>
     <div id="stepper">
@@ -54,16 +55,16 @@
 <div class="overlay" id="welcome">
   <div class="panel welcome">
     <svg class="threads" viewBox="0 0 260 160"><path d="M0 40 C80 10 140 110 260 60" stroke="#B03A2E" stroke-width="5" fill="none"/><path d="M0 80 C90 50 150 140 260 100" stroke="#D99A1E" stroke-width="5" fill="none"/><path d="M0 120 C70 90 160 40 260 140" stroke="#3D6FA8" stroke-width="5" fill="none"/><path d="M20 160 C60 60 200 120 240 0" stroke="#7C8C22" stroke-width="5" fill="none"/></svg>
-    <h1>TZERØ StoryWeave</h1>
+    <h1>TZERØ RPG Weaver</h1>
     <p class="lead">See your maps, where every event happens, and how they weave into the story. Explore proposals beside the canon.</p>
     <div class="choices">
-      <button class="choice main" id="w-open"><b>Open my MV project</b><span>Pick the Contrary Quest folder (the one with Game.rpgproject). StoryWeave only reads it.</span></button>
+      <button class="choice main" id="w-open"><b>Open my MV project</b><span>Pick the Contrary Quest folder (the one with Game.rpgproject). RPG Weaver only reads it.</span></button>
       <button class="choice" id="w-demo"><b>Try the demo village</b><span>A tiny made-up project with sample lines and placeholder art, to learn the tool.</span></button>
       <button class="choice hidden" id="w-reopen" style="grid-column:1/-1"><b>Reopen</b><span>Same folder as last time. Your step, map and notes come back.</span></button>
     </div>
     <div class="progress hidden"><i></i></div>
     <div class="status muted" style="margin-top:8px;min-height:20px"></div>
-    <p class="small">Nothing leaves this computer: no server, no upload, no network. Faces, tiles and sprites are drawn from your project in this browser only. StoryWeave never writes to the MV project; drafts and notes go to a story folder you choose.</p>
+    <p class="small">Nothing leaves this computer: no server, no upload, no network. Faces, tiles and sprites are drawn from your project in this browser only. RPG Weaver never writes to the MV project; drafts and notes go to a story folder you choose.</p>
     <input type="file" id="folderInput" webkitdirectory multiple class="hidden">
   </div>
 </div>
@@ -126,5 +127,6 @@
 <script src="js/mod-sound.js"></script>
 <script src="js/mod-text-model.js"></script>
 <script src="js/mod-text.js"></script>
+<script src="js/mod-music-analyze.js"></script><script src="js/mod-music.js"></script>
 </body>
 </html>

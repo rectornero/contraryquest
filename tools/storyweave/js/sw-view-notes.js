@@ -57,7 +57,7 @@
   }
   async function exportNotes() {
     const p = S.project, mine = SW.notes.all();
-    const lines = ["# StoryWeave notes · " + p.title + " · " + new Date().toISOString().slice(0, 10), ""];
+    const lines = ["# RPG Weaver notes · " + p.title + " · " + new Date().toISOString().slice(0, 10), ""];
     Object.keys(mine).forEach(k => { const [mid, eid] = k.split(":").map(Number); const m = p.byId[mid]; const ev = m && m.events.find(e => e.id === eid);
       lines.push("## " + (m ? m.name : "map " + mid) + " · " + (ev ? ev.name : "event " + eid) + (ev ? " (x" + ev.x + " y" + ev.y + ")" : ""), mine[k], ""); });
     try { const where = await SW.writeStoryFile("notes/storyweave-notes.md", lines.join("\n")); SW.toast(where === "downloaded" ? "Saved to your downloads" : "Saved: " + where); } catch (e) { SW.toast("Could not save: " + e.message); }

@@ -81,7 +81,7 @@
       if (!list.length) { SW.toast("Nothing to write: no changes yet."); return false; }
       if (!window.showDirectoryPicker) { SW.toast("This browser can't write folders: use Chrome or Edge."); return false; }
       let dir; try { dir = await window.showDirectoryPicker({ id: "sw-testcopy", mode: "readwrite" }); } catch (e) { return false; }
-      if (p.src && p.src.handle && await dir.isSameEntry(p.src.handle)) { SW.toast("That is the project folder itself. Pick a copy of it (for now StoryWeave writes only into copies)."); return false; }
+      if (p.src && p.src.handle && await dir.isSameEntry(p.src.handle)) { SW.toast("That is the project folder itself. Pick a copy of it (for now RPG Weaver writes only into copies)."); return false; }
       try { await dir.getFileHandle("Game.rpgproject"); } catch (e) { try { await (await dir.getDirectoryHandle("data")).getFileHandle("System.json"); } catch (e2) { SW.toast("That folder is not an RPG Maker MV project copy (no Game.rpgproject or data/System.json)."); return false; } }
       const files = [...new Set(list.map(c => this.fileName(c.file, c.id)))];
       const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
@@ -118,7 +118,7 @@
     const { h } = SW.dom, list = SW.edit.changes(), old = document.getElementById("changespanel"); if (old) { old.remove(); return; }
     const box = h("div", { id: "changespanel", class: "panel" },
       h("div", { class: "fphead" }, h("b", null, "Changes, not in the game yet"), h("button", { class: "x", onclick: () => box.remove() }, "×")),
-      h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13px" } }, "They show everywhere in StoryWeave. “Write to a game copy” asks for a copy of your project folder, saves the old files there in backup-<date>, then writes. Your real project is never touched."),
+      h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13px" } }, "They show everywhere in RPG Weaver. “Write to a game copy” asks for a copy of your project folder, saves the old files there in backup-<date>, then writes. Your real project is never touched."),
       ...list.map(c => h("div", { class: "chrow" }, h("span", { class: "chip" }, c.file === "Map" ? "Map" : c.file.replace(/s$/, "")), h("b", null, SW.edit.nameOf(c.file, c.id)), h("span", { class: "muted" }, c.label || ""),
         h("button", { class: "btn small ghost", onclick: () => { SW.edit.revert(c.file, c.id); box.remove(); panel(); } }, "Undo"))),
       h("div", { style: { display: "flex", gap: "8px", justifyContent: "space-between", marginTop: "10px" } },

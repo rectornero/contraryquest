@@ -71,7 +71,7 @@
   /* scene -> text */
   function serialize(scene) {
     const out = [], meta = scene.meta || {};
-    out.push("# " + (meta.title || meta.scene) + " · made in TZERØ StoryWeave. Office drafts stay drafts until Nero accepts them.");
+    out.push("# " + (meta.title || meta.scene) + " · made in TZERØ RPG Weaver. Office drafts stay drafts until Nero accepts them.");
     ["scene", "title", "step", "map", "spot", "from", "status"].forEach(k => { if (meta[k] != null && String(meta[k]).trim() !== "") out.push("@" + k + " " + String(meta[k]).trim()); });
     Object.keys(meta).forEach(k => { if (!["scene", "title", "step", "map", "spot", "from", "status"].includes(k) && String(meta[k]).trim() !== "") out.push("@" + k + " " + meta[k]); });
     out.push("");
