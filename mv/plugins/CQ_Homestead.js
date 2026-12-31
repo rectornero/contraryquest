@@ -134,9 +134,31 @@ HS.inject = function() {
         var table = e.kind === 'weapon' ? $dataWeapons : e.kind === 'armor' ? $dataArmors : $dataItems;
         var obj = (e.kind === 'weapon' || e.kind === 'armor') ? baseGear(e, table.length) : baseItem(e, table.length);
         DataManager.extractMetadata(obj);
+        fillMissing(obj, table);
+        if (ICON_SHEET === 'IconSet' && e.icon !== undefined && !e.iconSet) obj.iconIndex = e.icon;
         table.push(obj);
     });
 };
+
+// Plugins that read notetags at load (YEP_ItemCore's maxItem, categories, durability...) put extra fields on every
+// database entry. Entries made here after that pass lack them, and the game then can't count or hold them (seen on
+// the real CQRPG project, 31 Dec). Give each new entry the missing fields of an entry with an empty note: its
+// fields are those plugins' plain defaults (default action sequences, max 99...), so nothing of its own carries over.
+function fillMissing(obj, table) {
+    var t = null, first = null;
+    for (var i = 1; i < table.length && !t; i++) {
+        if (!table[i]) continue;
+        first = first || table[i];
+        if (!String(table[i].note || '').trim()) t = table[i];
+    }
+    t = t || first;
+    if (!t) return;
+    Object.keys(t).forEach(function(k) {
+        if (k in obj) return;
+        var v = t[k];
+        obj[k] = (v && typeof v === 'object') ? JsonEx.makeDeepCopy(v) : v;
+    });
+}
 
 HS.item = function(name) {
     if (!name) return null;
