@@ -79,9 +79,17 @@
     async writeToGame() {
       const p = S.project, list = this.changes();
       if (!list.length) { SW.toast("Nothing to write: no changes yet."); return false; }
-      if (!window.showDirectoryPicker) { SW.toast("This browser can't write folders: use Chrome or Edge."); return false; }
-      let dir; try { dir = await window.showDirectoryPicker({ id: "sw-testcopy", mode: "readwrite" }); } catch (e) { return false; }
-      if (p.src && p.src.handle && await dir.isSameEntry(p.src.handle)) { SW.toast("That is the project folder itself. Pick a copy of it (for now RPG Weaver writes only into copies)."); return false; }
+      let dir = null;
+      if (SW.http && SW.http.on) { /* served by weaver_server.py: the copies folder, no picking; the server refuses the project */
+        const list = await SW.http.copies();
+        if (!list.length) { SW.modal("No game copy yet", "Copy the game folder into\n" + "Desktop\\Claude\\ContraryQuest\\weaver-copies\\\n(or the copies folder in weaver-folders.ini), then press Write again.\n\nRPG Weaver never writes into the game itself.", []); return false; }
+        dir = list.length === 1 ? list[0] : await new Promise(res => SW.modal("Write into which copy?", list.map(d => d.name).join("\n"), list.map(d => ({ label: d.name, run: ov => { ov.classList.add("hidden"); res(d); } }))));
+        if (!dir) return false;
+      } else {
+        if (!window.showDirectoryPicker) { SW.toast("This browser can't write folders: use Chrome or Edge."); return false; }
+        try { dir = await window.showDirectoryPicker({ id: "sw-testcopy", mode: "readwrite" }); } catch (e) { return false; }
+      }
+      if (p.src && p.src.handle && !p.src.handle.http && await dir.isSameEntry(p.src.handle)) { SW.toast("That is the project folder itself. Pick a copy of it (for now RPG Weaver writes only into copies)."); return false; }
       try { await dir.getFileHandle("Game.rpgproject"); } catch (e) { try { await (await dir.getDirectoryHandle("data")).getFileHandle("System.json"); } catch (e2) { SW.toast("That folder is not an RPG Maker MV project copy (no Game.rpgproject or data/System.json)."); return false; } }
       const files = [...new Set(list.map(c => this.fileName(c.file, c.id)))];
       const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");

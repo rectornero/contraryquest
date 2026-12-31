@@ -71,7 +71,7 @@
       if (p.src.kind === "demo") input = demoInput();
       else if (p.src.handle) input = await readProject(p.src.handle);
       else { input = null; scanMsg = "This view needs the project opened with “Open” in Chrome or Edge (a folder it can list)."; }
-      if (input) { dlcDir = dlcDir || window.__devDlc || await SW.idb.get("monster-dlc").catch(() => null);
+      if (input) { dlcDir = dlcDir || window.__devDlc || (SW.http && SW.http.roots.dlc) || await SW.idb.get("monster-dlc").catch(() => null);
         if (dlcDir && (await dlcDir.queryPermission({ mode: "read" })) === "granted") input.dlc = await readDlc(dlcDir); }
     } catch (e) { console.error(e); scanMsg = "Couldn't read the folders: " + (e.message || e); }
     scanning = false; rebuild(); paint();

@@ -28,7 +28,8 @@
     D = { packs: M.catalog.packs || [], tracks: M.catalog.tracks || [], licences: (M.licences && M.licences.packs) || {}, seed: M.analysis || {}, generated: M.catalog.generated };
     byId = Object.fromEntries(D.tracks.map(t => [t.id, t]));
     const kinds = Object.keys(KINDS).filter(k => D.tracks.some(t => t.kind === k)); if (kinds.length && !kinds.includes(tab)) tab = kinds[0];
-    const saved = await SW.idb.get(ROOT_KEY).catch(() => null); if (saved) root = saved;
+    const served = SW.http && await SW.http.ready && SW.http.roots.rpgmaker;
+    const saved = served || await SW.idb.get(ROOT_KEY).catch(() => null); if (saved) root = saved;
     if (/^https?:$/.test(location.protocol)) base = new URL(SW.store.get("music:base", "../../RPGMaker/"), location.href).href;
   }
   const lib = () => SW.store.get(LIB, {});

@@ -119,13 +119,14 @@
     } else $("#folderInput").click();
   }
   async function reopen() {
+    if (SW.http && SW.http.on) return open(handleSource(SW.http.roots.project));
     const dir = await idb.get("project").catch(() => null); if (!dir) return pickProject();
     const ok = (await dir.queryPermission({ mode: "read" })) === "granted" || (await dir.requestPermission({ mode: "read" })) === "granted";
     if (ok) open(handleSource(dir)); else toast("Permission not given. Pick the folder again.");
   }
   /* story folder: where StoryWeave writes (drafts, notes). Never the MV project. */
   SW.storyFolder = async function (ask) {
-    let dir = S.storyDir || await idb.get("story").catch(() => null);
+    let dir = S.storyDir || (SW.http && SW.http.roots.story) || await idb.get("story").catch(() => null);
     if (dir && (await dir.queryPermission({ mode: "readwrite" })) !== "granted") { if (!ask || (await dir.requestPermission({ mode: "readwrite" })) !== "granted") dir = null; }
     if (!dir && ask && window.showDirectoryPicker) { try { dir = await showDirectoryPicker({ id: "storyweave-story", mode: "readwrite" }); await idb.put("story", dir); } catch (e) { dir = null; } }
     S.storyDir = dir || null; return S.storyDir;
@@ -299,6 +300,10 @@
     modules.forEach(mount); S.booted = true; railIcons();
     const q = new URLSearchParams(location.search);
     if (q.has("demo")) { open(demoSource()).then(() => { if (q.get("view")) setView(q.get("view"), true); }); }
+    else if (SW.http) SW.http.ready.then(on => { /* started from "PLAY RPG Weaver.bat": no folder to pick */
+      if (on) { $("#w-open span").textContent = "Opening " + SW.http.roots.project.name + "…"; open(handleSource(SW.http.roots.project)); }
+      else if (SW.http.config && SW.http.config.roots && SW.http.config.roots.project && !SW.http.config.roots.project.ok)
+        toast("The game folder in weaver-folders.ini isn't there. Fix the path and start RPG Weaver again, or pick the folder."); });
   }
   SW.demoSource = demoSource;
   document.addEventListener("DOMContentLoaded", boot);

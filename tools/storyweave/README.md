@@ -4,10 +4,15 @@ A visual story editor for Contrary Quest (RPG Maker MV). Nero reads and traces t
 without opening map events. One page that runs from disk in Chrome or Edge on the PC: no server, no network, no cost.
 
 ## Open it
-Double-click `index.html` (Chrome or Edge). Then pick **Open my MV project** and choose the folder that holds
-`Game.rpgproject`, or **Try the demo village** to learn the tool. Next time, **Reopen** brings back the same folder,
-the step, the map and your notes. StoryWeave only *reads* the MV project. Drafts and notes go to a story folder you
-choose (default plan: `Desktop\Claude\ContraryQuest\story`).
+On the PC: double-click **`PLAY RPG Weaver.bat`**. It opens RPG Weaver in the browser straight onto the game
+(`Desktop\Claude\RPGMaker\ContraryQuest`), with nothing to pick. Keep its black window open while you work; close it to
+stop. It needs Python (the PC has it) and runs only on this computer (`127.0.0.1`, port 8787, or up to 8792 if busy).
+- The game is only *read*. Notes and drafts go to `Desktop\Claude\ContraryQuest\story`; music and dlc monsters are read
+  from `Desktop\Claude\RPGMaker`. "Write to a game copy" writes into a copy you put in
+  `Desktop\Claude\ContraryQuest\weaver-copies` (backup first, as before). The server refuses any write into the game.
+- Different folders: copy `weaver-folders.example.ini` to `weaver-folders.ini` and write the paths there.
+- Without the .bat: double-click `index.html` (Chrome or Edge), then **Open my MV project** and pick the folder;
+  **Reopen** brings it back next time (the browser asks for permission again each visit).
 
 ## What it does now (30 Dec 2026)
 - **Map**: every map drawn from the project's own tiles (autotiles included), NPC sprites from `img/characters`, a pin

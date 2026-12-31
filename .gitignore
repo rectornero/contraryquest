@@ -1,1 +1,3 @@
 __pycache__/
+tools/storyweave/weaver-folders.ini
+*.weaver-tmp
