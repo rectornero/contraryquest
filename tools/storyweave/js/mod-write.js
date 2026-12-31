@@ -429,5 +429,7 @@
 
 
   SW.views.write.openScene = (k, name) => { if (k && k !== epKey) loadEpisode(k); const s = ep && ep.scenes.find(x => x.name === name); SW.setView("write"); if (s) openScene(s.id); };
+  /* the Checks screen's "Use …" button: open the scene and apply the same fix as the note under the row */
+  SW.views.write.fix = (k, n) => { SW.views.write.openScene(k, n.sceneName); runChecks(); const m = notes.find(x => x.sceneName === n.sceneName && x.kind === n.kind && x.text === n.text); if (m && m.fix) applyFix(m); };
   SW.views.write.episode = k => { const t = textOf(k || epKey); return W.parse(t, { cast: castNames() }); };
 })();

@@ -1,0 +1,17 @@
+/* RPG Weaver · Checks (31 Dec 2026) */
+.ck.on{display:flex;flex-direction:column;background:var(--paper);min-height:0}
+.ck .ic{display:inline-flex;width:15px;height:15px;flex:none}.ck .ic svg{width:100%;height:100%}
+.ck-top{display:flex;align-items:baseline;gap:14px;padding:12px 18px 8px;border-bottom:1px solid var(--rule);background:var(--panel)}
+.ck-top h1{font-size:26px}
+.ck-f{margin-left:auto;display:flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.ck-f button{border:0;background:#fff;font:700 13px "Alegreya Sans";padding:4px 11px;color:var(--ink)}.ck-f button.on{background:var(--loom);color:#fff}
+.ck-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;min-height:0;flex:1}.ck-cols.one{grid-template-columns:1fr}
+.ck-col{background:var(--panel2);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;overflow:auto;min-height:0}
+.ck-col h2{font-size:19px;display:flex;gap:8px;align-items:center;margin-bottom:6px}.ck-col h2.mt{margin-top:18px}
+.ck .sh{font:700 11.5px "Alegreya Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:10px 0 4px}
+.ck-row{display:flex;align-items:center;gap:9px;padding:6px 8px;border:1px solid var(--rule2);border-radius:3px;background:#fff;margin-bottom:4px;font-size:14.5px;cursor:pointer}
+.ck-row:hover{border-color:var(--ink3)}
+.ck-row b{flex:none}.ck-row b.lnk{color:var(--woad)}.ck-row span{flex:1;min-width:0}.ck-row .go{flex:none;color:var(--woad);font-size:13px}
+.ck-row.k-name .ic,.ck-row.k-fight .ic{color:var(--madder)}.ck-row.k-place .ic,.ck-row.k-music .ic{color:var(--woad)}
+.ck-row.dr{border-style:dashed}.ck-row.dr .ic{color:#A2661B}
+.ck .ok{color:#4E7A2E;display:flex;gap:6px;align-items:center}.ck .small{font-size:13px}

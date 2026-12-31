@@ -23,7 +23,8 @@
 
   /* ---------- the thread: what can be played ---------- */
   const EPS = () => (SW.CQ && SW.CQ.episodes) || [];
-  function writtenEp(k) { return SW.views.write && SW.views.write.episode ? SW.views.write.episode(k) : null; }
+  function writtenEp(k) { const ep = SW.views.write && SW.views.write.episode ? SW.views.write.episode(k) : null;
+    return ep && !(ep.scenes.length === 1 && !ep.scenes[0].place && !ep.scenes[0].body.some(b => b.text || b.t !== "act")) ? ep : null; }
   function load() {
     const p = S.project; if (!p) return;
     if (src === "write") { const ep = writtenEp(epKey);
