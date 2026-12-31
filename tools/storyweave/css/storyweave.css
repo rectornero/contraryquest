@@ -446,3 +446,8 @@ input.field:focus,textarea.field:focus{border-color:var(--woad)}
 
 /* Lucide rail icons */
 .ri.has-svg i{border:0;border-radius:0;color:var(--ink2)}.ri.has-svg i svg{width:100%;height:100%;display:block}.ri.has-svg:hover i{color:inherit}.ri.on.has-svg i{color:var(--saffron)}
+
+/* note shown when a click lands on something that can't be changed here (js/sw-clickhint.js) */
+.sw-clickhint{position:fixed;z-index:70;display:flex;align-items:center;gap:10px;max-width:380px;background:var(--loom);color:#F4EEDF;padding:8px 10px 8px 12px;border-radius:4px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:swch .14s ease-out}
+.sw-clickhint .btn{white-space:nowrap}
+@keyframes swch{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
