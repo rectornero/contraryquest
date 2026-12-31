@@ -21,6 +21,10 @@
   const MORE = [["Map", "map"], ["Storylines", "weave2"], ["Map editor", "mapedit"], ["Explorer", "explorer"], ["Music", "music"], ["Sound", "sound"], ["Text and translation", "text"], ["Bonds", "bonds"], ["Database (all)", "database"]];
   const REPLACED = { scenes: "write", props: "write", events: "reader", cutscene: "reader", route: "checks", weave: "weave2" };
   let bar, status, menu;
+  /* W-5a: the old one-letter shortcuts open the screens that replaced them (old code kept, still in More where useful) */
+  const KEYS = { s: "reader", w: "weave2", e: "write", p: "write" };
+  document.addEventListener("keydown", e => { const a = document.activeElement, typing = /INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable;
+    if (typing || e.ctrlKey || e.metaKey || e.altKey || !S.project) return; const v = KEYS[e.key]; if (v && SW.views[v]) { e.preventDefault(); e.stopImmediatePropagation(); SW.setView(v); } }, true);
   /* database tabs open the readable page family when the pages thread's openGroup is there */
   function dbOpen(g, kind) { const D = SW.views.database; if (!D) return; if (D.openGroup) D.openGroup(g); else if (D.open) D.open(kind); }
 

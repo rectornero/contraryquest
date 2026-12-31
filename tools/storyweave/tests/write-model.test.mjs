@@ -5,7 +5,7 @@ const { SW, files, plain } = load(["sw-write-model.js"]); const W = SW.wtext;
 test("the sample episode reads into scenes with headers, lines, a choice with lanes, a fight and a go", () => {
   const ep = W.parse(W.SAMPLE);
   assert.equal(ep.title, "Prologue");
-  assert.deepEqual(plain(ep.scenes.map(s => s.name)), ["Agata wakes Nero", "The bread morning", "Marco's bridge", "The fallen oak"]);
+  assert.deepEqual(plain(ep.scenes.map(s => s.name)), ["Agata wakes Nero", "The bread morning", "Marco's bridge", "The fallen oak", "Marco owes you", "The long way"]);
   const sc = ep.scenes[2];
   assert.equal(sc.place, "Riverside, by the bridge"); assert.equal(sc.time, "afternoon"); assert.deepEqual(plain(sc.who), ["Nero", "Agata", "Marco"]);
   assert.deepEqual(plain(sc.body.map(b => b.t)), ["act", "say", "say", "say", "choice", "note"]);
@@ -72,4 +72,10 @@ test("steps play a scene like the game: a choice waits for a pick, go ends it", 
   assert.ok(a.some(x => x.t === "fight")); assert.equal(b.at(-1).t, "go");
   assert.deepEqual(plain(W.cast(sc)), ["Nero", "Agata", "Marco"]);
   assert.equal(W.stats(sc).choices, 1);
+});
+
+test("STORYLINE names the thread a scene sits on, and survives a save", () => {
+  const ep = W.parse("SCENE: Helps Marco\nAFTER: Marco's bridge\nSTORYLINE: Marco — help him or not; he remembers\nPLACE: Riverside\n\nMarco: Thanks.\n");
+  assert.equal(ep.scenes[0].storyline, "Marco — help him or not; he remembers");
+  assert.match(W.serialize(ep), /AFTER: Marco's bridge\nSTORYLINE: Marco — help him or not; he remembers\nPLACE: Riverside/);
 });

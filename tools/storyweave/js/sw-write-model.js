@@ -22,7 +22,7 @@
    Only SCENE and PLACE are needed. Pure data, no DOM: tested in Node (tests/write-model.test.mjs). */
 (function (root) {
   const SW = root.SW = root.SW || {};
-  const HEAD = ["EPISODE", "SCENE", "AFTER", "PLACE", "TIME", "MUSIC", "WHO"];
+  const HEAD = ["EPISODE", "SCENE", "AFTER", "STORYLINE", "PLACE", "TIME", "MUSIC", "WHO"];
   const ITEM = ["FIGHT", "GO", "GIVE", "TAKE", "NOTE"];
   const FEELS = ["too easy", "easy", "light", "hard but fair", "fair", "hard", "very hard", "too hard"];
   let uid = 0; const nid = () => "w" + (++uid).toString(36);
@@ -64,7 +64,7 @@
     return { foe: foe.trim(), count, feel, once };
   }
 
-  function blankScene(name) { return { id: nid(), name: name || "New scene", after: "", place: "", time: "", music: "", who: [], body: [] }; }
+  function blankScene(name) { return { id: nid(), name: name || "New scene", after: "", storyline: "", place: "", time: "", music: "", who: [], body: [] }; }
 
   /* text -> { title, scenes } */
   function parse(text, opts) {
@@ -75,7 +75,7 @@
     for (const raw of lines) {
       const s = raw.trim(); if (!s || /^#/.test(s)) continue;
       const ind = raw.match(/^ */)[0].length;
-      const hm = ind === 0 || !frames || frames.length === 1 ? s.match(/^(EPISODE|SCENE|AFTER|PLACE|TIME|MUSIC|WHO)\s*:\s*(.*)$/i) : null;
+      const hm = ind === 0 || !frames || frames.length === 1 ? s.match(/^(EPISODE|SCENE|AFTER|STORYLINE|PLACE|TIME|MUSIC|WHO)\s*:\s*(.*)$/i) : null;
       if (hm) { const k = hm[1].toUpperCase(); let v = hm[2].replace(/\s{2,}\(leave (it )?out[^)]*\)\s*$/i, "").trim();
         if (k === "EPISODE") { ep.title = v; continue; }
         if (k === "SCENE") { sc = blankScene(v); ep.scenes.push(sc); frames = [{ kind: "root", list: sc.body, th: -1 }]; continue; }
@@ -107,7 +107,7 @@
     (ep.scenes || []).forEach((sc, i) => {
       if (i) out.push("", "");
       out.push("SCENE: " + one(sc.name || "Untitled scene"));
-      ["after", "place", "time", "music"].forEach(k => { if (sc[k]) out.push(k.toUpperCase() + ": " + one(sc[k])); });
+      ["after", "storyline", "place", "time", "music"].forEach(k => { if (sc[k]) out.push(k.toUpperCase() + ": " + one(sc[k])); });
       if (sc.who && sc.who.length) out.push("WHO: " + sc.who.join(", "));
       out.push("");
       body(sc.body || [], 0, out);
@@ -219,7 +219,15 @@
     "     Marco (pouting): Fine. Go look at your tree.",
     "     GO: The fallen oak",
     "NOTE: Marco is overconfident but likeable. Keep it to 6 to 10 lines.", "", "",
-    "SCENE: The fallen oak", "AFTER: Marco's bridge", "PLACE: Riverside, the fallen oak", "", "Nero: ...", ""
+    "SCENE: The fallen oak", "AFTER: Marco's bridge", "PLACE: Riverside, the fallen oak", "", "Nero: ...", "", "",
+    "SCENE: Marco owes you", "AFTER: Marco's bridge", "STORYLINE: Marco — help him or not; he remembers", "PLACE: Fourleaves Square", "TIME: evening", "",
+    "Marco (happy): You held the plank. I owe you one, and I don't forget.",
+    "NOTE: Comes back in Episode 1 at Marco's workshop.", "", "",
+    "SCENE: The long way", "AFTER: The bread morning", "STORYLINE: Hidden ways — skips you can find", "PLACE: Riverside", "",
+    "[A deer path behind the bakery. It skips the bridge altogether.]",
+    "Nero (thinking): Nobody said I had to use the bridge.",
+    "TAKE: Warm Loaf",
+    "GO: The fallen oak", ""
   ].join("\n");
 
   SW.wtext = { parse, serialize, item, typed, sayOf, fightOf, blankScene, walk, speakers, cast, stats, placeOf, check, closest, steps, newId: nid, FEELS, SAMPLE };

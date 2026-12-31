@@ -152,6 +152,10 @@
         h("button", { class: "pl", title: playingNow() ? "Stop" : "Listen", onclick: e => { e.preventDefault(); playingNow() ? stopMusic() : playMusic(sc.music || mapMusic); } }, ic(playingNow() ? "stop" : "play"))),
       h("label", { class: "chip2 time", title: "Time of day" }, ic("time"), h("span", { class: "k" }, "when"), h("input", { list: "wr-times", value: sc.time, placeholder: "any", size: 9, onchange: e => { sc.time = e.target.value.trim(); changed(); } }),
         h("datalist", { id: "wr-times" }, ...TIMES.map(t => h("option", { value: t })))),
+      h("label", { class: "chip2 time", title: "Storyline: the thread this scene sits on in Storylines (leave empty for the main story)" }, ic("threads"), h("span", { class: "k" }, "line"),
+        h("input", { list: "wr-lines", value: (sc.storyline || "").split(/\s+[—–-]\s+/)[0], placeholder: "main", size: 9, onchange: e => { const v = e.target.value.trim(), old = sc.storyline || "", rest = old.includes(" — ") ? old.slice(old.indexOf(" — ")) : "";
+          const known = ep.scenes.map(x => x.storyline || "").find(x => x.split(" — ")[0] === v && x.includes(" — ")); sc.storyline = v ? (known || v + (v === old.split(" — ")[0] ? rest : "")) : ""; changed(); } }),
+        h("datalist", { id: "wr-lines" }, ...[...new Set(ep.scenes.map(x => (x.storyline || "").split(" — ")[0]).filter(Boolean))].map(t => h("option", { value: t })))),
       h("div", { class: "who" }, ...who.map(n => h("span", { class: "wf", title: n + (sc.who.includes(n) ? "" : " (speaks)") }, avatar(n, "", 26))),
         h("button", { class: "add", title: "Add someone who is here but doesn't speak", onclick: e => addWho(e.currentTarget) }, ic("plus")))));
     const rows = [head, ...sceneNotes.filter(n => n.kind !== "draft").map(n => noteRow(n))];

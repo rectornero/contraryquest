@@ -8,9 +8,13 @@
 (function () {
   "use strict";
   const HINTS = {
+    reader: ["The story reader plays the story as written.", "Change it in Write", "write"],
+    weave2: ["Storylines are drawn from your scenes.", "Change them in Write", "write"],
+    browse: ["Cast & props shows what the game has. Click a name to copy it.", "Characters & skills", "database"],
+    checks: null,
     map: ["The map view shows the game as it is.", "Edit this map", "mapedit"],
-    weave: ["The weave is an overview of the story.", "Write scenes", "scenes"],
-    story: ["Story in order is an overview.", "Write scenes", "scenes"],
+    weave: ["The weave is an overview of the story.", "Write scenes", "write"],
+    story: ["Story in order is an overview.", "Write scenes", "write"],
     props: ["Proposals change with ✎ next to a line, or Write my version.", null, null],
     cast: ["Characters are changed in the Database.", "Open the Database", "database"],
     notes: ["Notes update by themselves when the story changes.", null, null],
