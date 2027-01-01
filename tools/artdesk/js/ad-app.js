@@ -83,7 +83,7 @@
     try { localStorage.setItem("artdesk.room", id); } catch (e) {}
   }
   document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showRoom(t.dataset.tab)));
-  window.addEventListener("load", () => showRoom((() => { try { return localStorage.getItem("artdesk.room"); } catch (e) { return null; } })() === "board" ? "board" : "maker"));
+  window.addEventListener("load", () => { const r = (() => { try { return localStorage.getItem("artdesk.room"); } catch (e) { return null; } })(); showRoom(rooms[r] ? r : "maker"); });
 
   AD.app = { $, el, toast, rgbaToCanvas, downloadCanvas, downloadRGBA, downloadText, pickFile, readImage, imageToRGBA, dialog, idb, registerRoom, showRoom };
 })();
