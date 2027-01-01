@@ -14,7 +14,7 @@ const W = 1280, H = 720;
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const t0 = Date.now();
-  await page.goto(base + '/index.html?map=3&x=14&y=9&party=1,5,6,7');
+  await page.goto(base + '/index.html?map=3&x=14&y=9&party=1,5,6,7' + (process.env.LENIENT ? '&lenient=1' : ''));
   await page.waitForFunction(() => window.SceneManager && SceneManager._scene instanceof Scene_Map && SceneManager._scene.isReady() && $gameMap.mapId() === 3, null, { timeout: 90000 });
   const ev = (f, a) => page.evaluate(f, a);
   const frames = async (n) => { const f0 = await ev(() => Graphics.frameCount); await page.waitForFunction((t) => Graphics.frameCount >= t, f0 + n, { timeout: 120000, polling: 16 }); };

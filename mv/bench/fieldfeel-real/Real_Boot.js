@@ -12,6 +12,19 @@
         $gamePlayer.refresh();
         SceneManager.goto(Scene_Map);
     };
+    // ?lenient=1: a picture the cloud copy lacks loads as a blank bitmap (and is listed in __missing)
+    // instead of stopping the game, for checks where that picture isn't on screen.
+    window.__missing = [];
+    if (q.get('lenient')) {
+        Bitmap.prototype._onError = function() {
+            window.__missing.push(this._url);
+            this.initialize(1, 1);
+            this._loadingState = 'loaded';
+            if (this._callLoadListeners) this._callLoadListeners();
+        };
+        // the loader's retry-then-stop path (ResourceHandler) goes straight to the blank bitmap too
+        if (window.ResourceHandler) ResourceHandler.createLoader = function(url, retry, onError) { return function() { onError(); }; };
+    }
     window.__se = [];
     var _playSe = AudioManager.playSe;
     AudioManager.playSe = function(se) {
