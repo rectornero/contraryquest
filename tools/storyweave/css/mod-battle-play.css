@@ -1,0 +1,39 @@
+/* RPG Weaver · play a fight yourself (1 Jan 2027): our own window style, never MV's stock windows */
+.bp-back{position:fixed;inset:0;z-index:60;background:rgba(12,16,34,.62);display:flex;align-items:center;justify-content:center;padding:24px}
+.bp{width:min(1180px,100%);height:min(820px,100%);display:grid;grid-template-rows:auto minmax(0,1fr) 210px;background:#141B36;border:2px solid #C9A86A;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:#F4EEDF;overflow:hidden}
+.bp .ic{display:inline-flex;width:16px;height:16px}.bp .ic svg{width:100%;height:100%}
+.bp-top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#1C2647;border-bottom:1px solid #2E3A66;font-size:15px}
+.bp-top b{font:700 18px Alegreya}.bp-top .grow{flex:1}.bp-top .muted{color:#AEB5D3}.bp-top .small{font-size:12.5px}
+.bp-top .x{border:0;background:transparent;color:#F4EEDF;font-size:24px;line-height:1;padding:0 6px}
+.bp-stage{display:flex;flex-direction:column;justify-content:space-between;padding:18px 24px;background:radial-gradient(ellipse at 50% 40%,#2B3A72,#141B36 70%)}
+.bp-foes{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
+.bp-foe{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:150px;border:1px solid transparent;background:transparent;color:#F4EEDF;padding:6px;border-radius:3px}
+.bp-foe .pic{width:120px;height:120px;display:flex;align-items:flex-end;justify-content:center}
+.bp-foe .pic>*{max-width:120px;max-height:120px}
+.bp-foe b{font-size:14px}.bp-foe.down{opacity:.25;filter:grayscale(1)}
+.bp-foe.pick{border-color:#F6C453;box-shadow:0 0 0 2px rgba(246,196,83,.35);cursor:crosshair}.bp-foe.pick:hover{background:rgba(246,196,83,.12)}
+.bp-party{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.bp-mem{position:relative;display:flex;gap:10px;align-items:center;width:250px;text-align:left;border:1px solid #3A4778;background:rgba(20,27,54,.8);color:#F4EEDF;padding:7px;border-radius:3px}
+.bp-mem .face{width:64px;height:64px;border-radius:3px;flex:none}
+.bp-mem .mi{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.bp-mem .mi b{font-size:15px}.bp-mem .mi small{font-size:12px;color:#C9CDE0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-mem.on{border-color:#F6C453;box-shadow:0 0 0 2px rgba(246,196,83,.35)}.bp-mem.set{border-color:#7C8C22}
+.bp-mem.down{opacity:.4}.bp-mem.pick{border-color:#8FD18A;cursor:crosshair}
+.bp-bar{position:relative;height:13px;width:100%;background:#0B1026;border:1px solid #3A4778;border-radius:2px;overflow:hidden}
+.bp-bar b{position:absolute;left:0;top:0;bottom:0;transition:width .35s}.bp-bar.hp b{background:linear-gradient(90deg,#B03A2E,#E8674B)}.bp-bar.mp b{background:linear-gradient(90deg,#2F5F9A,#5B8FD0)}
+.bp-bar span{position:relative;display:block;text-align:center;font:700 10px/13px "Alegreya Sans";color:#fff;text-shadow:0 1px 1px #000}
+.bp-pop{position:absolute;left:50%;top:20%;transform:translateX(-50%);font:800 26px Alegreya;color:#fff;text-shadow:0 2px 0 #000,0 0 8px #000;animation:bpPop .9s ease-out forwards;pointer-events:none}
+.bp-pop.heal{color:#8FD18A}.bp-pop.miss,.bp-pop.g{color:#C9CDE0;font-size:18px}
+@keyframes bpPop{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1;transform:translate(-50%,-6px)}100%{opacity:0;transform:translate(-50%,-30px)}}
+.bp-low{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;border-top:2px solid #C9A86A;background:#1C2647}
+.bp-cmd{padding:12px 16px;overflow:auto;border-right:1px solid #2E3A66;display:flex;flex-direction:column;gap:8px}
+.bp-cmd p{font-size:15px}.bp-cmd .muted{color:#AEB5D3}
+.bp-cmd .acts{display:flex;gap:8px}
+.bp-cmd .act,.bp-cmd .sk{display:flex;align-items:center;gap:7px;border:1px solid #4A5890;background:#24305C;color:#F4EEDF;border-radius:3px;padding:6px 14px;font:700 14px "Alegreya Sans"}
+.bp-cmd .act:hover,.bp-cmd .sk:hover:not([disabled]){border-color:#F6C453;background:#2E3B6E}
+.bp-cmd .sks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.bp-cmd .sk{justify-content:space-between;padding:5px 10px}.bp-cmd .sk small{color:#9DB8E6}.bp-cmd .sk[disabled]{opacity:.4}
+.bp-cmd.end h3{font:700 24px Alegreya;color:#F6C453}.bp-cmd .row{display:flex;gap:8px}
+.bp .btn{border-radius:3px}
+.bp-log{padding:10px 14px;overflow:auto;font-size:13.5px;color:#C9CDE0;display:flex;flex-direction:column;gap:3px}
+.bp-log .new{color:#fff}
+.bplay{margin:6px 0}

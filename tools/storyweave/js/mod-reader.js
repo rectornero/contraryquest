@@ -198,7 +198,7 @@
       return h("div", { class: "rd-win ch" }, h("div", { class: "tx" }, b.q || "The player picks:"), h("div", { class: "opts" }, ...b.options.map((o, i) => h("button", { class: "opt" + (k === i ? " on" : ""), onclick: e => { e.stopPropagation(); pick(b, i); } }, String.fromCharCode(65 + i) + ") " + (o.label || "option"))))); }
     if (b.kind === "fight") return h("div", { class: "rd-win fight", onclick: next }, h("div", { class: "fc" }, K.foePic(b.foe, 96)),
       h("div", { class: "tx" }, h("b", null, "Fight on the map: " + b.foe + (b.count > 1 ? " ×" + b.count : "")), h("div", { class: "sub" }, "You want it to feel " + (b.feel || "hard but fair") + (b.once ? ", once only" : "") + ".")),
-      b.sim ? simView(b) : null, h("div", { class: "fbtn" }, h("button", { class: "btn small solid", onclick: e => { e.stopPropagation(); simulate(b); } }, b.sim ? "Simulate again" : "Simulate with the party at this point")), h("div", { class: "pause" }, "▼ click or Enter to go on"));
+      b.sim ? simView(b) : null, h("div", { class: "fbtn" }, h("button", { class: "btn small solid", onclick: e => { e.stopPropagation(); playItYourself(b); } }, ic("swords"), "Play it"), h("button", { class: "btn small", onclick: e => { e.stopPropagation(); simulate(b); } }, b.sim ? "Simulate again" : "Simulate with the party at this point")), h("div", { class: "pause" }, "▼ click or Enter to go on"));
     const t = b.kind === "give" ? "Received: " + b.item : b.kind === "take" ? "Handed over: " + b.item : b.kind === "go" ? "→ " + (b.to || b.text) : b.text;
     const tx = h("div", { class: "tx" }, t);
     return h("div", { class: "rd-win act" + (b.kind === "detail" ? " det" : ""), onclick: () => { if (!tx.isContentEditable) next(); } }, tx, b.kind === "act" ? editBtn(b, tx, "text") : null, h("div", { class: "pause" }, "▼"));
@@ -230,6 +230,10 @@
     const run = n => B.simulate({ party: P.members, foes: foes(n), skills: P.skills, runs: 200, seed: 7 });
     const r = run(b.count), want = feelKey(b.feel), alt = [b.count - 1, b.count + 1].filter(n => n >= 1 && n <= 8).map(n => ({ n, r: run(n) }));
     b.sim = { r, want, alt, party: P.members.map(m => m.name), lv: P.lv }; paintPlay(); }
+  /* play the fight yourself, with the party as it is at this point of the story */
+  function playItYourself(b) { const en = (SW.edit ? SW.edit.list("Enemies") : S.project.files.Enemies || []).find(e => e && e.name && e.name.toLowerCase() === String(b.foe).toLowerCase());
+    if (!en) return SW.toast("No monster called “" + b.foe + "” in the game."); if (!SW.battlePlay) return; const P = partyNow(); stopAuto();
+    SW.battlePlay.open({ title: b.foe + (b.count > 1 ? " ×" + b.count : "") + " · " + (nodes[at] ? nodes[at].name : ""), party: P.members, foes: Array.from({ length: b.count || 1 }, () => ({ name: en.name, enemy: en, params: en.params.slice() })), skills: P.skills }); }
   function simView(b) { const S0 = b.sim; if (S0.err) return h("div", { class: "sim" }, S0.err);
     const v = S0.r.verdict, ok = v.key === S0.want, better = !ok && S0.alt.find(a => a.r.verdict.key === S0.want);
     return h("div", { class: "sim" + (ok ? " ok" : " off") },

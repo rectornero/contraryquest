@@ -68,3 +68,16 @@
 .gchip{border-left:6px solid var(--g);cursor:pointer}.gchip.on{background:var(--ink);color:#F4EEDF}
 .bfoe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px}
 .mbfoe.once .mbring{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--g)}
+/* 1 Jan: resizable columns, fights per map counted by kind */
+.splitter{flex:none;width:7px;margin:0 -3px;cursor:col-resize;position:relative;z-index:3;background:transparent}
+.splitter::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:1px;background:var(--rule)}
+.splitter:hover::after,.splitter.on::after{width:3px;left:2px;background:var(--saffron)}
+.bside{min-width:0}
+.fmhead{display:flex;flex-direction:column;gap:4px;padding:8px 10px 4px}.fmhead .field{width:100%}.fmhead small{font-size:12px}
+.pi.fm{display:flex;flex-direction:column;gap:3px}
+.fks{display:flex;flex-wrap:wrap;gap:4px}
+.fk{font:700 11.5px "Alegreya Sans";border-radius:2px;padding:0 6px;border:1px solid}
+.fk.onmap{color:#8C2219;border-color:#D9A39B;background:#FBEDEA}.fk.rnd{color:#6A5233;border-color:#D2BD8F;background:#FBF4E2}
+.fk.vis{color:#2F5F9A;border-color:#A9C2E2;background:#EEF4FB}.fk.ev{color:#5C6B1A;border-color:#C2CE8F;background:#F3F6E6}
+.fmore{display:block;width:calc(100% - 20px);margin:8px 10px;border:1px dashed var(--rule);background:transparent;border-radius:3px;padding:5px;font:700 13px "Alegreya Sans";color:var(--ink3);text-align:left}
+.btabs{border-radius:3px}.btabs button{border-radius:2px}

@@ -16,7 +16,9 @@
   const enemyImg = en => S.project.image((S.project.files.System && S.project.files.System.optSideView ? "img/sv_enemies/" : "img/enemies/") + en.battlerName + ".png");
 
   SW.module({ name: "battles", label: "Battles", key: "f", title: "Battle editor: troops, monsters, map fights", shape: "50% 50% 8px 8px",
-    init(s) { sec = s; sec.append(side = h("aside", { class: "side bside" }), main = h("div", { class: "bmain" }), right = h("aside", { class: "bright" }));
+    init(s) { sec = s; sec.append(side = h("aside", { class: "side bside" }), SW.kit.splitter(() => side, { key: "battles:side", min: 200, max: 520 }), main = h("div", { class: "bmain" }),
+        SW.kit.splitter(() => right, { key: "battles:right", min: 280, max: 720, right: true }), right = h("aside", { class: "bright" }));
+      const ws = SW.store.get("battles:side", 0), wr = SW.store.get("battles:right", 0); if (ws) side.style.width = ws + "px"; if (wr) right.style.width = wr + "px";
       SW.on((w, d) => { if (S.view !== "battles") return; if (w === "edit" && d && (d.file === "Troops" || d.file === "Enemies" || d.file === "Map" || d.file === "CQ_MapBattle" || !d.file)) paint(); if (w === "project") { troopId = 0; mapId = 0; } }); },
     show() { if (!troopId) { const t = troops().find(Boolean); troopId = t ? t.id : 0; } if (!mapId) { const m = S.project.maps.find(m => m.events.some(e => e.mbFoe)) || S.project.maps.find(m => m.encounterList.length) || S.project.maps[0]; mapId = m ? m.id : 0; } paint(); },
     openFoes(id) { mode = "onmap"; mapId = id; SW.setView("battles"); paint(); },
@@ -38,14 +40,7 @@
   /* ---------- side: troops or maps ---------- */
   function paintSide() {
     const tabs = h("div", { class: "btabs" }, ...[["onmap", "On the map"], ["troop", "Battle screen"], ["maps", "Random"]].map(([k, l]) => h("button", { class: mode === k ? "on" : "", onclick: () => { mode = k; paint(); } }, l)));
-    if (mode === "onmap") {
-      const maps = S.project.tree.map(t => S.project.byId[t.id]).filter(Boolean);
-      side.replaceChildren(h("div", { class: "head" }, tabs, h("p", { class: "muted", style: { margin: "8px 0 0", fontSize: "13px" } }, "Fights happen on the map: drag monsters onto tiles. Foes in the same group fight together.")),
-        h("div", { class: "scroll" }, h("div", { class: "plist" }, ...maps.map(m => { const foes = B.foesOn((E().get("Map", m.id) || {}).events), g = Object.keys(B.groups(foes)).length;
-          return h("div", { class: "pi" + (m.id === mapId ? " on" : "") + (foes.length ? "" : " dim"), onclick: () => { mapId = m.id; selFoe = 0; grp = ""; paint(); } }, h("b", null, m.name, E().has("Map", m.id) ? h("i", { class: "edited" }, " ●") : null),
-            h("small", null, foes.length ? foes.length + " foe" + (foes.length === 1 ? "" : "s") + " in " + g + " group" + (g === 1 ? "" : "s") : "no foes yet")); }))));
-      return;
-    }
+    if (mode === "onmap") { side.replaceChildren(h("div", { class: "head" }, tabs, h("p", { class: "muted", style: { margin: "8px 0 0", fontSize: "13px" } }, "Fights happen on the map: drag monsters onto tiles. Foes in the same group fight together.")), mapList()); return; }
     if (mode === "troop") {
       const list = troops().filter(t => t && (!q || t.name.toLowerCase().includes(q)));
       side.replaceChildren(h("div", { class: "head" }, tabs, h("input", { class: "field", placeholder: "Find a troop…", value: q, style: { width: "100%", marginTop: "8px" }, oninput: e => { q = e.target.value.toLowerCase(); paintSide(); } }),
@@ -54,14 +49,27 @@
           return h("div", { class: "pi" + (t.id === troopId ? " on" : ""), draggable: "true", ondragstart: e => e.dataTransfer.setData("text/x-troop", String(t.id)), onclick: () => { troopId = t.id; selMember = -1; paint(); } },
             h("b", null, t.name || "Troop " + t.id, E().has("Troops", t.id) ? h("i", { class: "edited", title: "Changed, not in the game yet" }, " ●") : null),
             h("small", null, t.members.map(m => (en[m.enemyId] || {}).name || "?").join(", ") || "empty", " · ", w.length ? w.length + " place" + (w.length === 1 ? "" : "s") : "not used yet")); }))));
-    } else {
-      const maps = S.project.tree.map(t => S.project.byId[t.id]).filter(Boolean);
-      side.replaceChildren(h("div", { class: "head" }, tabs, h("p", { class: "muted", style: { margin: "8px 0 0", fontSize: "13px" } }, "Random fights, visible encounters and event battles of each map.")),
-        h("div", { class: "scroll" }, h("div", { class: "plist" }, ...maps.map(m => { const list = (E().get("Map", m.id) || {}).encounterList || [], touch = m.events.filter(e => e.kind === "fight").length,
-            evb = m.events.filter(e => e.kind !== "fight" && e.pages.some(p => p.acc.battles.length)).length, n = list.length + touch + evb;
-          return h("div", { class: "pi" + (m.id === mapId ? " on" : "") + (n ? "" : " dim"), onclick: () => { mapId = m.id; paint(); } }, h("b", null, m.name, E().has("Map", m.id) ? h("i", { class: "edited" }, " ●") : null),
-            h("small", null, n ? [list.length ? list.length + " random" : null, touch ? touch + " visible" : null, evb ? evb + " in events" : null].filter(Boolean).join(" · ") : "no fights")); }))));
-    }
+    } else side.replaceChildren(h("div", { class: "head" }, tabs, h("p", { class: "muted", style: { margin: "8px 0 0", fontSize: "13px" } }, "Random fights, visible encounters and event battles of each map.")), mapList());
+  }
+  /* every map with its fights counted by kind (Nero 1 Jan: "the list of battles per map clearer"); maps with none fold away */
+  let showEmpty = false, mq = "";
+  function fightsOf(m) { const raw = E().get("Map", m.id) || {}, foes = B.foesOn(raw.events), g = Object.keys(B.groups(foes)).length;
+    return { foes: foes.length, groups: g, random: (raw.encounterList || []).length, touch: m.events.filter(e => e.kind === "fight" && !e.mbFoe).length, inEv: m.events.filter(e => e.kind !== "fight" && !e.mbFoe && e.pages.some(p => p.acc.battles.length)).length }; }
+  function mapList() {
+    const maps = S.project.tree.map(t => ({ m: S.project.byId[t.id] })).filter(x => x.m && (!mq || x.m.name.toLowerCase().includes(mq)));
+    const rows = maps.map(x => Object.assign(x, { f: fightsOf(x.m) })), has = r => r.f.foes + r.f.random + r.f.touch + r.f.inEv > 0;
+    const full = rows.filter(has), empty = rows.filter(r => !has(r)), tot = full.reduce((s, r) => s + r.f.foes + r.f.random + r.f.touch + r.f.inEv, 0);
+    const chip = (n, cls, label, title) => n ? h("span", { class: "fk " + cls, title }, String(n), " ", label) : null;
+    const row = r => h("div", { class: "pi fm" + (r.m.id === mapId ? " on" : "") + (has(r) ? "" : " dim"), onclick: () => { mapId = r.m.id; selFoe = 0; grp = ""; paint(); } },
+      h("b", null, r.m.name, E().has("Map", r.m.id) ? h("i", { class: "edited", title: "Changed, not in the game yet" }, " ●") : null),
+      has(r) ? h("div", { class: "fks" }, chip(r.f.foes, "onmap", "on the map", r.f.groups + " group" + (r.f.groups === 1 ? "" : "s") + " of foes standing on tiles"), chip(r.f.random, "rnd", "random", "random fights while walking"),
+        chip(r.f.touch, "vis", "visible", "monster events: the fight starts on touch"), chip(r.f.inEv, "ev", "in events", "battles started by story events")) : h("small", null, "no fights"));
+    return h("div", { class: "scroll" },
+      h("div", { class: "fmhead" }, h("input", { class: "field", placeholder: "Find a map…", value: mq, oninput: e => { mq = e.target.value.toLowerCase(); paintSide(); const f = side.querySelector(".fmhead input"); f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }),
+        h("small", { class: "muted" }, full.length + " maps with fights · " + tot + " in all")),
+      h("div", { class: "plist" }, ...full.map(row)),
+      empty.length ? h("button", { class: "fmore", onclick: () => { showEmpty = !showEmpty; paintSide(); } }, (showEmpty ? "▾ " : "▸ ") + "Maps with no fights (" + empty.length + ")") : null,
+      showEmpty ? h("div", { class: "plist" }, ...empty.map(row)) : null);
   }
   function newTroop() { const id = E().nextId("Troops"); E().put("Troops", id, { id, name: "New troop", members: [], pages: [{ conditions: { actorHp: 50, actorId: 1, actorValid: false, enemyHp: 50, enemyIndex: 0, enemyValid: false, switchId: 1, switchValid: false, turnA: 0, turnB: 0, turnEnding: false, turnValid: false }, list: [{ code: 0, indent: 0, parameters: [] }], span: 0 }] }, "New troop"); troopId = id; mode = "troop"; paint(); }
 
@@ -134,6 +142,8 @@
         SW.render.face(a.faceName, a.faceIndex, a.name, 22), a.name))),
       h("div", { class: "sideh" }, "Level ", h("b", { class: "lvnum" }, String(P.level))),
       h("input", { type: "range", min: 1, max: 99, value: P.level, class: "brange", oninput: e => { $(".lvnum", box).textContent = e.target.value; clearTimeout(simT); simT = setTimeout(() => { setParty({ ids: P.ids, level: +e.target.value }); paintRight(); }, 150); } }),
+      h("button", { class: "btn solid bplay", onclick: () => { const foes = foesOf(t), mem = partyMembers(P.level); if (!foes.length || !mem.length) return SW.toast(!foes.length ? "Put a monster on the screen first." : "Pick at least one party member.");
+        SW.battlePlay.open({ title: (t.name || "Test fight") + " · party level " + P.level, party: mem, foes, skills: skills() }); } }, h("i", { class: "ic", html: SW.iconSvg("swords") }), "Play this fight yourself"),
       res);
     setTimeout(() => runSim(t, res, P), 10);
     return box;
@@ -287,7 +297,7 @@
     const raw = E().get("Map", m.id) || {}, list = (raw.encounterList || []).map(e => ({ troopId: e.troopId, weight: e.weight, regionSet: (e.regionSet || []).slice() })), step = raw.encounterStep || 30, T = troops();
     const save = (patch, label) => E().put("Map", m.id, patch, label + " · " + m.name);
     const tot = list.reduce((s, e) => s + (e.weight || 0), 0) || 1;
-    const touch = m.events.filter(e => e.kind === "fight"), inEv = m.events.filter(e => e.kind !== "fight" && e.pages.some(p => p.acc.battles.length));
+    const touch = m.events.filter(e => e.kind === "fight" && !e.mbFoe), inEv = m.events.filter(e => e.kind !== "fight" && !e.mbFoe && e.pages.some(p => p.acc.battles.length));
     main.replaceChildren(
       h("div", { class: "bhead panel" }, h("h2", null, m.name), h("div", { class: "scmeta" }, h("button", { class: "btn small", onclick: () => { SW.setView("map"); SW.views.map.focus({ mapId: m.id }); } }, "Open on the map"),
         E().has("Map", m.id) ? h("button", { class: "btn small ghost", onclick: () => E().revert("Map", m.id) }, "Undo my changes") : null)),

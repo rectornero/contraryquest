@@ -61,6 +61,15 @@
     const box = h("div", { class: "face sprite", title: alias(who) + " · map sprite" }), cv = h("canvas", { width: size, height: size }); box.appendChild(cv);
     p.image("img/characters/" + sp.characterName + ".png").then(img => { if (img) SW.tiles.drawCharacter(cv.getContext("2d"), img, { characterName: sp.characterName, characterIndex: sp.characterIndex, direction: 2, pattern: 1 }, 0, size * .06, size * .88); });
     return box; }
+  /* a drag handle that resizes the panel next to it; the width is kept (Nero 1 Jan: "make the columns resizeable") */
+  function splitter(panel, o) { const el = h("div", { class: "splitter", title: "Drag to resize · double-click to reset" });
+    el.addEventListener("pointerdown", e => { const p = panel(); if (!p) return; e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add("on");
+      const x0 = e.clientX, w0 = p.getBoundingClientRect().width;
+      const mv = ev => { const w = Math.max(o.min || 160, Math.min(o.max || 800, w0 + (o.right ? x0 - ev.clientX : ev.clientX - x0))); p.style.width = w + "px"; p.style.flex = "none"; };
+      const up = () => { el.classList.remove("on"); el.onpointermove = null; el.onpointerup = null; SW.store.set(o.key, Math.round(p.getBoundingClientRect().width)); };
+      el.onpointermove = mv; el.onpointerup = up; });
+    el.addEventListener("dblclick", () => { const p = panel(); if (p) { p.style.width = ""; SW.store.set(o.key, 0); } });
+    return el; }
   function mapNames() { const p = S.project; return p ? p.maps.map(m => m.name).concat(p.maps.map(m => m.displayName).filter(Boolean)) : []; }
   function mapByName(name) { const p = S.project, n = String(name || "").toLowerCase().trim(); return p && n ? p.maps.find(m => m.name.toLowerCase() === n || (m.displayName || "").toLowerCase() === n) : null; }
   function musicNames() { const p = S.project, n = new Set(); if (!p) return [];
@@ -116,5 +125,5 @@
   function eventNamed(map, name) { const n = String(name || "").toLowerCase(); return map ? map.events.find(e => (e.name || "").toLowerCase() === n) : null; }
   /* named spots on a map: events with a real name (not EV001, not foes) */
   function spots(map) { return map ? map.events.filter(e => e.name && !/^(EV\d+|MB foe)/i.test(e.name)) : []; }
-  SW.kit = { castNames, allNames, pick, setPick, noFace, spriteBox, FOURLEAVES, alias, whoIs, spriteOf, isBust, faceOk, mapNames, mapByName, musicNames, foeNames, itemNames, foeByName, avatar, foePic, playMusic, stopMusic, playing: () => (SW.audio.now() ? SW.audio.now().name : ""), eventNamed, spots };
+  SW.kit = { splitter, castNames, allNames, pick, setPick, noFace, spriteBox, FOURLEAVES, alias, whoIs, spriteOf, isBust, faceOk, mapNames, mapByName, musicNames, foeNames, itemNames, foeByName, avatar, foePic, playMusic, stopMusic, playing: () => (SW.audio.now() ? SW.audio.now().name : ""), eventNamed, spots };
 })();

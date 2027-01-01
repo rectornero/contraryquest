@@ -149,5 +149,5 @@
     return { move: e.move != null ? e.move : d.foeMove || 3, range: e.range != null ? e.range : d.foeRange || 1, size: e.size != null ? e.size : d.foeSize || 1.5,
       fx: e.fx || d.foeFx || "impact", magic: !!e.magic, shot: !!e.shot, boss: !!e.boss }; }
 
-  SW.battle = { foeOf, foesOn, groups, foeEvent, setFoe, removeFoe, mbSpec, PARAMS, SHORT, rng, actorParams, actorSkills, damageOf, fight, simulate, verdict, arrange, mirror, encounterOdds };
+  SW.battle = { enemyAction, isHeal, isHarm, toEnemyOf: toEnemy, toAllyOf: toAlly, toAllOf: toAll, foeOf, foesOn, groups, foeEvent, setFoe, removeFoe, mbSpec, PARAMS, SHORT, rng, actorParams, actorSkills, damageOf, fight, simulate, verdict, arrange, mirror, encounterOdds };
 })(typeof window !== "undefined" ? window : globalThis);
