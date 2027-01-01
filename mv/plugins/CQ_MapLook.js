@@ -45,6 +45,11 @@
  * @type note
  * @default ""
  *
+ * @param Grade strength
+ * @desc 0-100. Lower it when another plugin already tints the screen for time of day (for example CQ_Core), so the two don't stack.
+ * @type number
+ * @default 100
+ *
  * @param Vignette
  * @desc Darkening at the screen edges, 0-100 (grows at evening and night)
  * @type number
@@ -132,6 +137,7 @@ CQ.MapLook = CQ.MapLook || {};
         breathPeriod: Math.max(30, num(P['Breathing period'], 150)),
         grade: String(P['Grade'] || 'day').trim().toLowerCase(),
         gradeVariable: num(P['Grade variable'], 0),
+        gradeStrength: Math.max(0, Math.min(100, num(P['Grade strength'], 100))) / 100,
         vignette: num(P['Vignette'], 28),
         lights: bool(P['Lights'], true),
         balloons: bool(P['Own balloons'], true),
@@ -610,7 +616,8 @@ CQ.MapLook = CQ.MapLook || {};
     };
 
     Spriteset_Map.prototype.cqApplyGrade = function(g) {
-        if (this._cqGrade) this._cqGrade.matrix = gradeMatrix(g);
+        var k = ML.cfg.gradeStrength, soft = k < 1 ? lerpGrade(ML.GRADES.none, g, k) : g;
+        if (this._cqGrade) this._cqGrade.matrix = gradeMatrix(soft);
         if (this._cqVignette) this._cqVignette.opacity = Math.min(255, 255 * (ML.cfg.vignette / 100) * g.vig);
     };
 
@@ -679,6 +686,8 @@ CQ.MapLook = CQ.MapLook || {};
         if ('tall' in o) ML.cfg.tall = !!o.tall;
         if ('grade' in o) ML._gradeOverride = o.grade && ML.GRADES[o.grade] ? o.grade : null;
         if ('balloons' in o) ML.cfg.balloons = !!o.balloons;
+        if ('gradeStrength' in o) ML.cfg.gradeStrength = Math.max(0, Math.min(100, Number(o.gradeStrength) || 0)) / 100;
+        if ('vignette' in o) ML.cfg.vignette = Math.max(0, Number(o.vignette) || 0);
     };
     ML.state = function() {
         var s = SceneManager._scene && SceneManager._scene._spriteset;
