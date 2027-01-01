@@ -35,9 +35,15 @@
  * @default day
  *
  * @param Grade variable
- * @desc If not 0, this game variable picks the grade: 1 morning, 2 day, 3 evening, 4 night (0 = keep).
+ * @desc If not 0, this game variable (the game clock) picks the grade. See "Grade map".
  * @type variable
  * @default 0
+ *
+ * @param Grade map
+ * @desc Clock values to grades, "from-to=grade" or "value=grade", one per line.
+ * Empty: 1 morning, 2 day, 3 evening, 4 night. A text value such as "Morning" is read as the grade name.
+ * @type note
+ * @default ""
  *
  * @param Vignette
  * @desc Darkening at the screen edges, 0-100 (grows at evening and night)
@@ -187,6 +193,36 @@ CQ.MapLook = CQ.MapLook || {};
         night:   { sat: 0.62, gain: [0.62, 0.68, 0.88], lift: [-2, 2, 10],     vig: 2.0, light: 1.00 }
     };
     var GRADE_BY_VAR = [null, 'morning', 'day', 'evening', 'night'];
+    // "6-10=morning" / "4=night" lines (or comma separated) from the Grade map parameter.
+    ML.parseGradeMap = function(text) {
+        var out = [];
+        String(text || '').split(/[\r\n,]+/).forEach(function(part) {
+            var m = /^\s*(-?\d+)\s*(?:-\s*(-?\d+))?\s*=\s*(\w+)\s*$/.exec(part);
+            if (m && ML.GRADES[m[3].toLowerCase()]) {
+                out.push({ from: Number(m[1]), to: m[2] !== undefined ? Number(m[2]) : Number(m[1]), grade: m[3].toLowerCase() });
+            }
+        });
+        return out;
+    };
+    ML.gradeMap = ML.parseGradeMap(note(P['Grade map']));
+    // Grade for one clock value, or null when the value names none.
+    ML.gradeForClock = function(v) {
+        if (typeof v === 'string') {
+            var s = v.trim().toLowerCase();
+            if (ML.GRADES[s]) return s;
+            if (s === '' || isNaN(Number(s))) return null;
+            v = Number(s);
+        }
+        if (typeof v !== 'number' || isNaN(v)) return null;
+        if (ML.gradeMap.length) {
+            for (var i = 0; i < ML.gradeMap.length; i++) {
+                var r = ML.gradeMap[i];
+                if (v >= r.from && v <= r.to) return r.grade;
+            }
+            return null;
+        }
+        return GRADE_BY_VAR[v] || null;
+    };
 
     function gradeMatrix(g) {
         var s = g.sat, lr = 0.299, lg = 0.587, lb = 0.114;
@@ -216,7 +252,7 @@ CQ.MapLook = CQ.MapLook || {};
         if (!ML.cfg.enabled) return 'none';
         if (ML._gradeOverride) return ML._gradeOverride;
         if (ML.cfg.gradeVariable > 0 && $gameVariables) {
-            var g = GRADE_BY_VAR[$gameVariables.value(ML.cfg.gradeVariable)];
+            var g = ML.gradeForClock($gameVariables.value(ML.cfg.gradeVariable));
             if (g) return g;
         }
         var m = $dataMap && /<look:\s*(\w+)\s*>/i.exec($dataMap.note || '');

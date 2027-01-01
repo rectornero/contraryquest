@@ -45,4 +45,4 @@ node mv/bench/maplook/run.js /tmp/mlbench/game /tmp/mlbench/out
 - Update time: 0.68 ms off, 0.71 ms on, 0.72 ms at night. Same frame rate.
 - Head rows 29 cut into the chin (chin sits on row 29 when standing, row 30 on walk frames), so the default is now 31.
 - REFMAP candles are `!fsm_Flame01/02`, now in the default Light sheets. Wall sconces glowed about one tile low; give that sheet its own offset in Light sheets (for example `-48`) once we know which sheet the sconces use.
-- Open: the grade does not follow the game clock yet. Set `Grade variable` to the clock variable, or add `<look: ...>` map notes.
+- The grade now follows the game clock: set `Grade variable` to the clock variable and `Grade map` to its values, such as `0-5=night`, `6-10=morning`, `11-16=day`, `17-19=evening`, `20-23=night`. A variable that holds text such as "Morning" works with no map. A `MapLook grade` command still overrides the clock, and `MapLook grade auto` goes back to it.
