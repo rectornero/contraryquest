@@ -69,7 +69,10 @@ Without an entry, an actor gets the database Attack (skill 1), range 1.
 | `repeats` | hits in a row (each with its own impact) |
 | `mp`, `tp` | costs; a `tp` cost marks the ultimate and plays the cut-in |
 | `tpGain` | TP the user gains (default 10, 0 for moves that cost TP) |
-| `fx` | drawn effect: `slash impact debris zap zap_hit thrust mark flourish crystal_shatter shutdown` |
+| `fx` | drawn effect (CQ_BattleFX strips): `hit slash fire ice bolt heal splat poof wisp crumble petals embers bubbles pillar shock`; the first test's names (`impact debris zap zap_hit thrust mark flourish crystal_shatter shutdown`) still work |
+| `cast` | true = open with a cast circle and gathering light even if not `magic` |
+| `ultFx` | ult only: aftermath after the blow, `shock` (default) or `pillar` |
+| `cutinTone` | ult only: colour of the cut-in backdrop `[r, g, b, grey]` (-255..255, like MV's tint); default from `fx` |
 | `sound` | our effect sound without the `CQMB_` prefix (`slash`, `impact`, `zap_hit`...), or `!Name` for any game SE |
 | `shot` | true = a projectile flies to the target (bows, spells) |
 | `magic` | true = magical hit type (MV's magic evasion etc.) |
@@ -84,4 +87,5 @@ Without an entry, an actor gets the database Attack (skill 1), range 1.
 | `fx`, `sound`, `shot`, `magic` | as for moves |
 | `formula`, `name` | optional own attack; else the enemy's first database action |
 | `side` | which foe phase it acts in (default `monsters`) |
-| `boss` | marks a boss (reserved for the editor and later rules) |
+| `boss` | marks a boss (reserved for the editor and later rules); with CQ_BattleFX it gets the big `boss` faint |
+| `faint` | how it leaves the fight (CQ_BattleFX): `shatter melt poof flee wisp crumble wilt embers bubbles bow boss`; also settable as the enemy note `<MB faint: melt>`; unset = guessed from the name |

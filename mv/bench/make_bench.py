@@ -335,7 +335,7 @@ save(win, "img/system/Window.png")
 
 # ---------------------------------------------------------------- plugin + our assets
 os.makedirs(os.path.join(OUT, "js", "plugins"), exist_ok=True)
-for f in ["CQ_MapBattle.js"]:
+for f in ["CQ_MapBattle.js", "CQ_BattleFX.js"]:
     shutil.copy(os.path.join(MV, "plugins", f), os.path.join(OUT, "js", "plugins", f))
 shutil.copy(os.path.join(HERE, "Bench_Boot.js"), os.path.join(OUT, "js", "plugins", "Bench_Boot.js"))
 shutil.copytree(os.path.join(MV, "assets", "fx"), os.path.join(OUT, "img", "system"), dirs_exist_ok=True)
@@ -343,6 +343,7 @@ shutil.copytree(os.path.join(MV, "assets", "se"), os.path.join(OUT, "audio", "se
 plugins = [
     {"name": "CQ_MapBattle", "status": True, "description": "", "parameters": {
         "Config file": "CQ_MapBattle.json", "Zoom": "1.5", "Calm effects": "false", "Title command": "Battle test"}},
+    {"name": "CQ_BattleFX", "status": True, "description": "", "parameters": {"Impact frames": "true", "Faint guess": "true"}},
     {"name": "Bench_Boot", "status": True, "description": "", "parameters": {}},
 ]
 open(os.path.join(OUT, "js", "plugins.js"), "w").write("var $plugins =\n" + json.dumps(plugins, indent=1) + ";\n")
