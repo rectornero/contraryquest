@@ -7,7 +7,7 @@
 (function () {
   const SW = window.SW, { h } = SW.dom, S = SW.state, M = SW.dbm;
   const clone = o => JSON.parse(JSON.stringify(o));
-  let sec, side, main, kind = "actors", sel = null, q = "", sheet = false, sortCol = null, sortDir = 1, cache = null;
+  let sec, bar, side, main, kind = "actors", sel = null, q = "", sheet = false, sortCol = null, sortDir = 1, cache = null;
   let duelActor = 1, duelLevel = 5, curveParam = 0, curveLevel = 20, editKey = null, addSkill = null, sheetPage = "main", gearSlot = 0, tab = "actors", chip = "", scoped = false;
   const shownLevel = {}; // per party member: the level the page shows (slider), starts at their starting level
 
@@ -36,7 +36,7 @@
 
   SW.module({ name: "database", label: "Database", key: "d", icon: "database", title: "Database: party, skills, items, gear, monsters", shape: "6px",
     init(s) { sec = s; sec.classList.add("tk", "rwp", "rwp-db");
-      sec.append(side = h("aside", { class: "side rwp-side" }), main = h("div", { class: "tk-main rwp-main" }));
+      sec.append(bar = h("div", { class: "rwp-dbbar" }), h("div", { class: "rwp-dbbody" }, side = h("aside", { class: "side rwp-side" }), main = h("div", { class: "tk-main rwp-main" })));
       SW.on((w) => { if (w === "project") { cache = null; sel = null; } if (w === "edit") { cache = null; editKey = null; if (S.view === "database") paint(); } }); },
     show() { cache = null; scoped = false; paint(); } });
   /* opened from a top tab (or another screen): the tab already names the family, so the family switch hides;
@@ -71,19 +71,29 @@
     const list = inTab.filter(x => !ch || ch.test(x)).filter(x => !q || (x.name || "").toLowerCase().includes(q) || String(x.id) === q);
     if (sel == null || !list.find(x => x.id === sel)) sel = list[0] ? list[0].id : null;
     const count = t2 => rows(t2.kind).filter(t2.test).length;
-    side.replaceChildren(...[
+    /* the top bar (Nero 1 Jan: "Move this mess here to a top bar"): family switch, page tabs, narrowing chips, find and
+       the sheet / new / copy buttons in one row across the screen; the left column keeps only the list */
+    const vsep = () => h("span", { class: "rwp-vsep" });
+    bar.replaceChildren(...[
       scoped && SW.chrome ? null : h("div", { class: "rwp-fam", role: "tablist" }, ...GROUPS.map(g => h("button", { class: "rwp-famb" + (g === G ? " on" : ""), title: g.label, onclick: () => { if (g !== G) { kind = g.kinds[0]; tab = kind; chip = ""; sel = null; q = ""; sheet = false; paint(); } } }, icon(g.icon), h("span", null, g.short)))),
-      h("div", { class: "rwp-tabs" + (T.length > 3 ? " many" : "") }, ...T.map(t2 => h("button", { class: "rwp-tab" + (t2.id === t.id ? " on" : ""), title: t2.label, onclick: () => { kind = t2.kind; tab = t2.id; chip = ""; sel = null; q = ""; editKey = null; sheetPage = "main"; paint(); } }, icon(t2.icon), h("span", null, t2.label), h("small", null, String(count(t2)))))),
+      h("div", { class: "rwp-tabs", role: "tablist" }, ...T.map(t2 => h("button", { class: "rwp-tab" + (t2.id === t.id ? " on" : ""), title: t2.label, onclick: () => { kind = t2.kind; tab = t2.id; chip = ""; sel = null; q = ""; editKey = null; sheetPage = "main"; paint(); } }, icon(t2.icon), h("span", null, t2.label), h("small", null, String(count(t2)))))),
+      chips.length ? vsep() : null,
       chips.length ? h("div", { class: "rwp-chipbar" }, h("button", { class: "rwp-fchip" + (!chip ? " on" : ""), onclick: () => { chip = ""; paint(); } }, "All ", h("small", null, String(inTab.length))),
         ...chips.map(c => h("button", { class: "rwp-fchip" + (chip === c.id ? " on" : ""), onclick: () => { chip = chip === c.id ? "" : c.id; sel = null; paint(); } }, c.label + " ", h("small", null, String(c.n))))) : null,
       h("div", { class: "rwp-tools" },
-        h("label", { class: "rwp-find" }, icon("search"), h("input", { placeholder: "Find a " + K().one + "…", value: q, oninput: e => { q = e.target.value.toLowerCase(); paintSide(); } })),
+        h("label", { class: "rwp-find" }, icon("search"), h("input", { placeholder: "Find " + (/^[aeiou]/i.test(K().one) ? "an " : "a ") + K().one + "…", value: q, oninput: e => { q = e.target.value.toLowerCase(); paintList(); } })),
         h("button", { class: "rwp-ib" + (sheet ? " on" : ""), title: sheet ? "Back to the page" : "See every " + K().one + " in one sheet", onclick: () => { sheet = !sheet; paint(); } }, icon(sheet ? "cards" : "sheet")),
         kind !== "actors" ? h("button", { class: "rwp-ib", title: "New " + K().one, onclick: addNew }, icon("plus")) : null,
-        kind !== "actors" && sel != null ? h("button", { class: "rwp-ib", title: "Copy this " + K().one, onclick: copyOne }, icon("copy")) : null),
-      h("div", { class: "scroll" }, h("div", { class: "rwp-list" }, ...list.map(x => h("button", { class: "rwp-li" + (x.id === sel ? " on" : ""), onclick: () => { sel = x.id; sheet = false; editKey = null; addSkill = null; paint(); main.scrollTop = 0; } },
-          pic(x, 44, kind), h("span", { class: "rwp-lt" }, h("b", null, x.name || "(no name)", SW.edit.has(K().file, x.id) ? h("i", { class: "rwp-dot", title: "Changed here, not in the game yet" }) : null), h("small", null, listLine(x, f))))),
-        !list.length ? h("p", { class: "rwp-none" }, q ? "Nothing with “" + q + "”." : "None yet.") : null))].filter(Boolean));
+        kind !== "actors" && sel != null ? h("button", { class: "rwp-ib", title: "Copy this " + K().one, onclick: copyOne }, icon("copy")) : null)].filter(Boolean));
+    paintList();
+  }
+  /* the left column: just the list (typing in Find only redraws this, so the box keeps its focus) */
+  function paintList() {
+    const { f } = files(), t = curTab(), inTab = rows().filter(t.test), ch = chipsOf(t, inTab).find(c => c.id === chip);
+    const list = inTab.filter(x => !ch || ch.test(x)).filter(x => !q || (x.name || "").toLowerCase().includes(q) || String(x.id) === q);
+    side.replaceChildren(h("div", { class: "scroll" }, h("div", { class: "rwp-list" }, ...list.map(x => h("button", { class: "rwp-li" + (x.id === sel ? " on" : ""), onclick: () => { sel = x.id; sheet = false; editKey = null; addSkill = null; paint(); main.scrollTop = 0; } },
+        pic(x, 44, kind), h("span", { class: "rwp-lt" }, h("b", null, x.name || "(no name)", SW.edit.has(K().file, x.id) ? h("i", { class: "rwp-dot", title: "Changed here, not in the game yet" }) : null), h("small", null, listLine(x, f))))),
+      !list.length ? h("p", { class: "rwp-none" }, q ? "Nothing with “" + q + "”." : "None yet.") : null)));
   }
   function listLine(x, f) {
     if (kind === "actors") { const c = f.Classes && f.Classes[x.classId]; return (c ? c.name : "No class") + " · level " + (x.initialLevel || 1); }

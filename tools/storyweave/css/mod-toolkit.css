@@ -596,8 +596,6 @@ textarea.cqs-in{resize:vertical;line-height:1.35}
 .rwp-db .cqs+.rwp-grid{margin-top:2px}
 @media (max-width:1250px){.cqs-body{grid-template-columns:minmax(220px,.8fr) minmax(0,1.3fr)}.cqs-right{grid-column:1/3}.cqs.wide .cqs-cards{grid-column:2}}
 /* database side: more page tabs (Items by kind and slot) and narrowing chips (1 Jan 2027) */
-.rwp-tabs.many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.rwp-tabs.many .rwp-tab{font-size:14px;padding:5px 4px;gap:4px;min-width:0}.rwp-tabs.many .rwp-ic{width:15px;height:15px}
 .rwp-tab span{overflow:hidden;text-overflow:ellipsis}
 .rwp-chipbar{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 10px}
 .rwp-fchip{border:1px solid var(--rule);border-radius:3px;background:var(--panel2);font:600 13.5px "Alegreya Sans";color:var(--ink);padding:2px 8px}
@@ -612,3 +610,18 @@ textarea.cqs-in{resize:vertical;line-height:1.35}
 .rwp-people.mini{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .rwp-people.mini .rwp-person{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;border:1px solid var(--rule);border-radius:3px;background:var(--panel2)}
 .rwp-people.mini .rwp-person b{font-size:14.5px}
+/* database top bar (1 Jan 2027, Nero: "Move this mess here to a top bar"): tabs, chips, find and buttons in one row
+   across the screen; the left column keeps only the list */
+.view.tk.rwp-db.on{flex-direction:column}
+.rwp-dbbar{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 14px;border-bottom:1.5px solid var(--rule);background:#EFE8D6}
+.rwp-dbbar .rwp-fam{margin:0;flex:none}
+.rwp-dbbar .rwp-famb{flex:none;padding:6px 10px}
+.rwp-dbbar .rwp-tabs{padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.rwp-dbbar .rwp-tab{flex:none;font-size:15px;padding:5px 10px}
+.rwp-dbbar .rwp-chipbar{padding:0;align-items:center}
+.rwp-dbbar .rwp-fchip{font-size:14px;padding:3px 9px}
+.rwp-vsep{flex:none;width:1.5px;height:26px;background:var(--rule)}
+.rwp-dbbar .rwp-tools{padding:0;margin-left:auto;flex:none}
+.rwp-dbbar .rwp-find{width:250px;flex:none}
+.rwp-dbbody{flex:1;min-height:0;display:flex}
+.rwp-db .side .scroll{padding:10px 8px 16px}
