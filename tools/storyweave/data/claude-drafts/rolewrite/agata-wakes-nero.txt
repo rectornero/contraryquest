@@ -1,0 +1,34 @@
+# AGATA WAKES NERO · other ways to open · Claude draft for Nero to steer (1 Jan 2027)
+# Off route = how far it moves from the Day 1 canon (0 keep, 3 big change). Nothing here is canon.
+#! title: Agata wakes Nero, other openings
+#! scene: Agata wakes Nero
+#! episode: P
+#! group: Claude drafts · Prologue Day 1
+
+=== A01 | Waking up | scene
+-- Morning in Fourleaves. A rooster performs. Nobody asked it to.
+Agata: Nero. Nero! The sun has been up for an hour.
+Nero (thought): The sun is an overachiever. I don't judge it.
+> Keep it as written, one more joke at most {go B01; off 0; why: The canon opening is short and lands Nero's voice in four lines.}
+> The Someday list: a scrap on the nightstand, Nero's plan for a happy, lazy life {go B02; off 1; why: Puts the theme (running toward a happy life) on screen in the first minute; later episodes can add lines and the ending can read it back.; set someday_list}
+> Agata hides the coins: the player finds them in the room before she lets him go {go B03; off 2; why: Turns the tutorial into a tiny search, a first discovery instead of a handout. Needs one hidden spot on the map.; set coins_hidden}
+
+=== B01 | As written | scene
+Agata (stern): I can see you're awake. Your left eye just opened.
+Nero: That eye works independently. I'm not responsible for it.
+Agata: Breakfast needs bread, and the bread is at Lena's. Here.
+[end Off to Lena's]
+
+=== B02 | The Someday list | scene
+-- On the nightstand, a scrap of paper in Nero's handwriting.
+-- "SOMEDAY: a hammock. Two hammocks. No mornings."
+Agata (stern): And cross out "no mornings". Bread. Lena's. Now.
+Nero (thought): She read the list. Of course she read the list.
+[end The list comes along]
+
+=== B03 | Where are the coins? | scene
+Agata (smug): The coins are somewhere in this room. Find them and you can have breakfast.
+Nero: This is a test.
+Agata: Everything is a test. Breakfast is just the first one with bread at the end.
+-- The coins are under the loose board by the window. The cat knew all along.
+[end Found them]

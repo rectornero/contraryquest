@@ -65,6 +65,16 @@ stop. It needs Python (the PC has it) and runs only on this computer (`127.0.0.1
 "Awake" is a best guess: a flag counts as on (and an item as held) once the page that sets it has run, judged by the
 step that page moves the story to. Variables other than the story step are not tracked yet.
 
+## Claude's drafts and Rolewrite takes (1 Jan 2027)
+- `data/claude-drafts/prologue.txt`: Prologue Day 1 in the Write format, from the Day 1 canon, on the real map names.
+  In Write it is the dashed "Claude's draft" row under the Prologue. An empty episode takes it at once; otherwise the
+  Weaver asks (Add after mine, or Replace mine with a backup in this browser and in `write/backup/`).
+- `data/claude-drafts/rolewrite/*.txt`: Rolewrite takes. `#! scene: <name>` ties a take to a scene, so it shows as
+  dashed cards under it (Play it, Take it, Steer). Takes that Claude writes into `rolewrite/` in the story folder
+  are read too, once per project.
+- After editing them run `python3 tools/build_drafts.py` (pages opened from disk can't fetch files) and
+  `node --test tests/drafts.test.mjs`.
+
 ## Plan (approved by Nero, 30 Dec 2026)
 0. Look sample (`mock/look-sample.html`). Done.
 1. Map view. Done (read-only).

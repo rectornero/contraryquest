@@ -71,7 +71,8 @@
     const ix = SW.mv.buildIndex(maps, db);
     const notes = SW.check(maps, ix, db);
     const tree = files.MapInfos.filter(Boolean).slice().sort((a, b) => a.order - b.order);
-    const proposals = (SW.samples || []).map(s => ({ file: s.file, source: "test", story: SW.rw.parse(s.text), text: s.text }));
+    const proposals = (SW.samples || []).map(s => ({ file: s.file, source: "test", story: SW.rw.parse(s.text), text: s.text }))
+      .concat(((SW.drafts && SW.drafts.takes) || []).map(s => ({ file: s.file, source: "claude", story: SW.rw.parse(s.text), text: s.text })));
     /* keep views in step with edits: an edited map is read again (raw stays the original), new maps from MapInfos join the tree */
     SW.on((what, d) => { if (what !== "edit" || S.project !== p) return;
       if (!d.file || d.file === "MapInfos") { p.tree = SW.edit.list("MapInfos").filter(Boolean).slice().sort((a, b) => a.order - b.order); }

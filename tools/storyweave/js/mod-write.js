@@ -46,7 +46,7 @@
   function demoTake() { const p = S.project; if (!p || p.src.kind !== "demo" || p._demoTake || !SW.rw) return; p._demoTake = true;
     p.proposals.push({ file: "demo-take-marcos-bridge.txt", source: "demo", story: SW.rw.parse(DEMO_TAKE), text: DEMO_TAKE }); }
   function loadEpisode(k) {
-    demoTake(); epKey = k; SW.store.set(key("ep"), k);
+    demoTake(); readTakes(); epKey = k; SW.store.set(key("ep"), k);
     ep = W.parse(textOf(k), { cast: allNames() }); if (!ep.title) ep.title = epName(k);
     if (!ep.scenes.length) ep.scenes.push(W.blankScene("First scene"));
     open = SW.store.get(key("open:" + k), []).filter(n => ep.scenes.some(s => s.name === n));
@@ -99,15 +99,46 @@
         return h("div", { class: "bi sc" + (s.id === sc.id ? " on" : ""), draggable: "true", "data-id": s.id, onclick: () => openScene(s.id), title: s.place || "no place yet",
           ondragstart: e2 => e2.dataTransfer.setData("text/plain", s.id), ondragover: e2 => e2.preventDefault(), ondrop: e2 => { e2.preventDefault(); moveScene(e2.dataTransfer.getData("text/plain"), s.id); } },
           h("i", { class: "dot" + (st.fights ? " fight" : "") + (st.drafts ? " draft" : "") }), h("span", null, s.name || "Untitled"), byScene[s.id] ? h("small", { class: "warnc", title: "checks" }, byScene[s.id]) : h("small", null, st.lines || "")); }),
-        h("button", { class: "bi add", onclick: () => newScene() }, ic("plus"), "New scene"));
+        h("button", { class: "bi add", onclick: () => newScene() }, ic("plus"), "New scene"),
+        draftOf(e.key) ? h("button", { class: "bi draftb", title: "Claude's draft of this episode, from the canon. Never replaces your text without asking.", onclick: () => loadDraft(e.key) }, ic("rolewrite"), "Claude's draft", h("small", null, draftOf(e.key).scenes + " scenes")) : null);
     });
-    const takes = allTakes();
+    const inEp = t => t.scene && ep.scenes.some(x => x.name.toLowerCase() === t.scene.toLowerCase()) ? 0 : 1;
+    const takes = allTakes().sort((a, b) => inEp(a) - inEp(b) || a.i - b.i);
     bind.replaceChildren(
       h("div", { class: "bh" }, h("span", null, "Story"), h("button", { class: "ib", title: "Save to the story folder (Ctrl+S)", onclick: () => saveFolder() }, ic("save"))),
       h("div", { class: "bscroll" }, ...epRows,
         h("div", { class: "bh sub" }, h("span", null, "Rolewrite"), h("button", { class: "ib", title: "Ask Rolewrite for other takes on this scene", onclick: askTakes }, ic("rolewrite"))),
         takes.length ? takes.map(t => h("div", { class: "bi rw" + (t.scene && sc && t.scene.toLowerCase() === sc.name.toLowerCase() ? " on" : ""), onclick: () => { const s2 = t.scene && ep.scenes.find(x => x.name.toLowerCase() === t.scene.toLowerCase()); if (s2) openScene(s2.id); itab = "rw"; paintInspector(); } },
           ic("rolewrite"), h("span", null, t.title), h("small", { class: "pill" }, t.options + (t.options === 1 ? " take" : " takes")))) : h("p", { class: "muted small" }, "No takes yet. ✦ asks Claude for other ways a scene could go.")));
+  }
+  /* ---------- Claude's drafts: a whole episode (data/claude-drafts, built into js/sw-drafts.js) ---------- */
+  const draftOf = k => SW.drafts && SW.drafts.episodes && SW.drafts.episodes[k];
+  const isEmpty = () => ep.scenes.every(s => !s.body.some(b => (b.text || "").trim() || (b.options && b.options.length)));
+  function loadDraft(k) {
+    const d = draftOf(k); if (!d) return; if (k !== epKey) loadEpisode(k);
+    const mine = W.serialize(ep), dr = W.parse(d.text, { cast: allNames() });
+    const use = (scenes, msg) => { ep.scenes = scenes; if (!ep.title) ep.title = dr.title || epName(k); open = []; changed(true); openScene(ep.scenes[0].id); SW.toast(msg); };
+    if (isEmpty()) return use(dr.scenes, "Claude's draft of " + epName(k) + " is in. Every line is yours to change.");
+    const have = new Set(ep.scenes.map(s => s.name.toLowerCase())), add = dr.scenes.filter(s => !have.has(s.name.toLowerCase()));
+    SW.modal("Claude's draft of " + epName(k), "You already have " + ep.scenes.length + " scene" + (ep.scenes.length > 1 ? "s" : "") + " here. Claude's draft has " + dr.scenes.length + ".\n\n"
+      + "Add after mine: puts Claude's scenes after yours (" + add.length + " new; scenes with the same name as yours are skipped).\n"
+      + "Replace mine: swaps in Claude's draft. Your text is saved first as a backup, in this browser and in write/backup/ in your story folder.", [
+      { label: "Add after mine", solid: true, run: ov => { ov.classList.add("hidden"); if (!add.length) return SW.toast("Nothing new: you already have every scene"); use(ep.scenes.concat(add), add.length + " scenes added after yours"); } },
+      { label: "Replace mine", run: async ov => { ov.classList.add("hidden"); const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+        SW.store.set(key("backup:" + k + ":" + stamp), mine);
+        try { await SW.writeStoryFile("write/backup/" + fileOf(k).split("/")[1].replace(".txt", "-" + stamp + ".txt"), mine); } catch (e) { /* the browser copy stays */ }
+        use(dr.scenes, "Claude's draft is in. Yours is kept as a backup (" + stamp + ")"); } }]);
+  }
+  /* takes Claude writes into rolewrite/ in the story folder show as dashed cards too (read once per project) */
+  async function readTakes() {
+    const p = S.project; if (!p || p._folderTakes || !SW.rw) return; p._folderTakes = true;
+    try { const dir = await SW.storyFolder(false); if (!dir) return; const sub = await dir.getDirectoryHandle("rolewrite"); let n = 0;
+      for await (const [name, fh] of sub.entries()) { if (fh.kind !== "file" || !/\.txt$/i.test(name)) continue;
+        const text = await (await fh.getFile()).text(); if (!/^#!\s*scene:/mi.test(text)) continue;
+        const i = p.proposals.findIndex(x => x.file === name), pr = { file: name, source: "folder", story: SW.rw.parse(text), text };
+        if (i >= 0) p.proposals[i] = pr; else p.proposals.push(pr); n++; }
+      if (n && S.view === "write" && ep) { paintSide(); paintInspector(); paintDoc(); }
+    } catch (e) { /* no rolewrite/ folder yet */ }
   }
   function moveScene(fromId, toId) { if (fromId === toId) return; const a = ep.scenes.findIndex(s => s.id === fromId), b = ep.scenes.findIndex(s => s.id === toId); if (a < 0 || b < 0) return;
     const [s] = ep.scenes.splice(a, 1); ep.scenes.splice(b, 0, s); changed(); paintSide(); paintDock(); }
@@ -371,7 +402,12 @@
   async function askTakes(ev, prefix) {
     const sc = scene(); const txt = "REQUEST: other takes for the scene “" + sc.name + "” in " + epName(epKey) + "\n" + (prefix ? prefix + "\n" : "") + "\n" + W.serialize({ title: ep.title, scenes: [sc] });
     try { const w = await SW.writeStoryFile("rolewrite/requests/" + sc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt", txt);
-      SW.modal("Ask Rolewrite for other takes", "Saved the request" + (w === "downloaded" ? " to your downloads" : " in " + w) + ".\n\nNow say “takes for " + sc.name + "” in the chat. Claude writes a few other ways the scene could go, each with how far it goes off route and why, into rolewrite/ in your story folder. They show here as dashed cards under the scene.", []); }
+      SW.modal("Ask Rolewrite for other takes", "Rolewrite is Claude writing other ways this scene could go. The Weaver can't reach Claude by itself, so it takes one line from you in the chat.\n\n"
+      + "1. Say in the chat:  takes for " + sc.name + "\n"
+      + "2. Claude reads the scene (saved" + (w === "downloaded" ? " to your downloads" : " in " + w) + ") and writes 2 or 3 takes, each with how far it goes off route and why.\n"
+      + "3. They land in rolewrite/ in your story folder and show here as dashed cards under the scene: Play it, Take it (copies it in as a draft) or Steer (ask for a change).\n\n"
+      + "Nothing changes in your text until you press Take it.", [
+      { label: "Copy the chat line", solid: true, run: ov => { try { navigator.clipboard.writeText("takes for " + sc.name); SW.toast("Copied: takes for " + sc.name); } catch (e) { SW.toast("Say: takes for " + sc.name); } ov.classList.add("hidden"); } }]); }
     catch (e) { SW.toast("Not saved: " + e.message); }
   }
 
