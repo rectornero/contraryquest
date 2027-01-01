@@ -451,5 +451,13 @@
   SW.views.write.openScene = (k, name) => { if (k && k !== epKey) loadEpisode(k); const s = ep && ep.scenes.find(x => x.name === name); SW.setView("write"); if (s) openScene(s.id); };
   /* the Checks screen's "Use …" button: open the scene and apply the same fix as the note under the row */
   SW.views.write.fix = (k, n) => { SW.views.write.openScene(k, n.sceneName); runChecks(); const m = notes.find(x => x.sceneName === n.sceneName && x.kind === n.kind && x.text === n.text); if (m && m.fix) applyFix(m); };
+  /* the story reader edits a line in place: scene by name, item by its place in the scene (W.walk order) */
+  SW.views.write.setLine = (k, sceneName, n, patch) => {
+    const e = k === epKey && ep ? ep : W.parse(textOf(k), { cast: allNames() }), sc = e.scenes.find(s => s.name === sceneName); if (!sc) return false;
+    let i = 0, hit = null; W.walk(sc.body, b => { if (i++ === n) hit = b; }); if (!hit) return false;
+    Object.assign(hit, patch); if (hit.t === "say") hit.draft = /^\s*(\.\.\.|…)\s*$/.test(hit.text || "");
+    if (e === ep) { changed(); if (S.view === "write") paintDoc(); }
+    else { const t = W.serialize(e); SW.store.set(key("text:" + k), t); SW.store.set(key("at:" + k), Date.now()); if (SW.http && SW.http.on) SW.writeStoryFile(fileOf(k), t).catch(() => {}); }
+    return true; };
   SW.views.write.episode = k => { const t = textOf(k || epKey); return W.parse(t, { cast: allNames() }); };
 })();

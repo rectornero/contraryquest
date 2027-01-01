@@ -38,10 +38,11 @@
     if (ep && ep.scenes.some(s => s.name.toLowerCase() === String(to).toLowerCase())) return false; return !!K.mapByName(W.placeOf(to).map); }
   function firstOf(list, t) { let f = null; W.walk(list, b => { if (!f && b.t === t) f = b; }); return f; }
   function hasDraft(list) { let d = false; W.walk(list, b => { if (b.t === "say" && b.draft) d = true; }); return d; }
-  function conv(list) { return (list || []).map(b => {
-    if (b.t === "say") return { kind: "line", who: b.who, mood: b.mood, text: b.text, draft: b.draft };
-    if (b.t === "act") return { kind: "act", text: b.text };
-    if (b.t === "choice") return { kind: "choice", q: b.q, options: b.options.map(o => ({ label: o.label, body: conv(o.body) })) };
+  /* w = the item's place in its scene (the order W.walk visits), so an edit here finds it in Write */
+  function conv(list, c) { c = c || { n: 0 }; return (list || []).map(b => { const w = c.n++;
+    if (b.t === "say") return { kind: "line", who: b.who, mood: b.mood, text: b.text, draft: b.draft, w };
+    if (b.t === "act") return { kind: "act", text: b.text, w };
+    if (b.t === "choice") return { kind: "choice", q: b.q, w, options: b.options.map(o => ({ label: o.label, body: conv(o.body, c) })) };
     if (b.t === "fight") return { kind: "fight", foe: b.foe, count: b.count || 1, feel: b.feel, once: b.once };
     if (b.t === "go") return { kind: "go", to: b.to, place: isPlaceGo(b.to) };
     if (b.t === "give" || b.t === "take") return { kind: b.t, item: b.what };
@@ -177,6 +178,8 @@
     return h("div", { class: "rd-bar" },
       h("div", { class: "rd-place" }, h("b", null, m ? m.name : "No place"), n && n.place.spot ? h("span", null, " · " + n.place.spot) : null, n && n.sc && n.sc.time ? h("span", null, " · " + n.sc.time) : null),
       h("div", { class: "rd-ctl" },
+        m && SW.views.mapedit ? h("button", { class: "tbtn", title: "Open " + m.name + " in the map editor", onclick: () => SW.views.mapedit.open(m.id) }, ic("mapedit"), "Edit map") : null,
+        n && n.kind === "scene" ? h("button", { class: "tbtn", title: "Open this scene in Write", onclick: () => SW.views.write.openScene(epKey, n.name) }, ic("write"), "Edit scene") : null,
         h("button", { class: "tbtn", title: "Play this scene again from the start", onclick: () => { pos = 0; picks = new Map(); rebuild(); paintPlay(); } }, ic("undo"), "This scene"),
         h("button", { class: "tbtn", title: "Back one line (←)", onclick: back }, "◀"),
         h("button", { class: "tbtn gold", title: "Next (Enter, Space or →)", onclick: next }, ic("play"), "Next"),
@@ -188,15 +191,30 @@
     if (!b) { const last = flat[flat.length - 1], to = last && last.kind === "go" && !last.place ? (last.to || last.text) : (nodes[at + 1] ? nodes[at + 1].name : null);
       return h("div", { class: "rd-win end", onclick: next }, h("div", { class: "tx" }, "End of “" + (n ? n.name : "") + "”" + (to ? ". Next: " + to + (nodes[at + 1] && nodes[at + 1].kind === "page" && !(last && last.kind === "go") ? " (" + nodes[at + 1].m.name + ")" : "") : ". That is the end of " + epName() + ".")), h("div", { class: "pause" }, to ? "▼ click or Enter" : "")); }
     if (b.kind === "line") { const who = b.who, face = b.face && !K.noFace(b.who) ? SW.render.face(b.face.sheet, b.face.index, b.who, 132) : (b.who ? K.avatar(b.who, b.mood || "", 132) : null);
-      return h("div", { class: "rd-win", onclick: next }, who ? h("div", { class: "nm" }, who) : null, face ? h("div", { class: "fc" }, face) : null,
-        h("div", { class: "tx" + (b.draft ? " draft" : "") }, b.draft && b.text === "..." ? "(a line for Claude to draft in your tone)" : b.text), h("div", { class: "pause" }, "▼ click or Enter")); }
+      const tx = h("div", { class: "tx" + (b.draft ? " draft" : "") }, b.draft && b.text === "..." ? "(a line for Claude to draft in your tone)" : b.text);
+      return h("div", { class: "rd-win", onclick: e => { if (!tx.isContentEditable) next(); } }, who ? h("div", { class: "nm" }, who) : null, face ? h("div", { class: "fc" }, face) : null,
+        tx, editBtn(b, tx, "text"), h("div", { class: "pause" }, "▼ click or Enter")); }
     if (b.kind === "choice") { const k = picks.get(b);
       return h("div", { class: "rd-win ch" }, h("div", { class: "tx" }, b.q || "The player picks:"), h("div", { class: "opts" }, ...b.options.map((o, i) => h("button", { class: "opt" + (k === i ? " on" : ""), onclick: e => { e.stopPropagation(); pick(b, i); } }, String.fromCharCode(65 + i) + ") " + (o.label || "option"))))); }
     if (b.kind === "fight") return h("div", { class: "rd-win fight", onclick: next }, h("div", { class: "fc" }, K.foePic(b.foe, 96)),
       h("div", { class: "tx" }, h("b", null, "Fight on the map: " + b.foe + (b.count > 1 ? " ×" + b.count : "")), h("div", { class: "sub" }, "You want it to feel " + (b.feel || "hard but fair") + (b.once ? ", once only" : "") + ".")),
       b.sim ? simView(b) : null, h("div", { class: "fbtn" }, h("button", { class: "btn small solid", onclick: e => { e.stopPropagation(); simulate(b); } }, b.sim ? "Simulate again" : "Simulate with the party at this point")), h("div", { class: "pause" }, "▼ click or Enter to go on"));
     const t = b.kind === "give" ? "Received: " + b.item : b.kind === "take" ? "Handed over: " + b.item : b.kind === "go" ? "→ " + (b.to || b.text) : b.text;
-    return h("div", { class: "rd-win act" + (b.kind === "detail" ? " det" : ""), onclick: next }, h("div", { class: "tx" }, t), h("div", { class: "pause" }, "▼"));
+    const tx = h("div", { class: "tx" }, t);
+    return h("div", { class: "rd-win act" + (b.kind === "detail" ? " det" : ""), onclick: () => { if (!tx.isContentEditable) next(); } }, tx, b.kind === "act" ? editBtn(b, tx, "text") : null, h("div", { class: "pause" }, "▼"));
+  }
+  /* ✎ on a written line: change the words right here; they go back into Write (Nero 1 Jan: "make the map and text editable from there") */
+  function editBtn(b, tx, field) {
+    const n = nodes[at]; if (src !== "write" || !n || n.kind !== "scene" || b.w == null || !(SW.views.write && SW.views.write.setLine)) return null;
+    const start = e => { e.stopPropagation(); stopAuto(); tx.contentEditable = "true"; tx.classList.add("editing"); if (b.draft) tx.textContent = ""; tx.focus();
+      const r = document.createRange(); r.selectNodeContents(tx); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); btn.textContent = "Done"; };
+    const done = save => { if (!tx.isContentEditable) return; tx.contentEditable = "false"; tx.classList.remove("editing"); btn.replaceChildren(ic("pencil"), "Edit");
+      const v = tx.textContent.replace(/\u00a0/g, " ").trim(); if (!save || v === b.text) { tx.textContent = b.text; return; }
+      if (SW.views.write.setLine(epKey, n.name, b.w, { [field]: v })) { b.text = v; b.draft = false; SW.toast("Saved in Write"); const sd = sec.querySelector(".rd-side"); if (sd) sd.replaceWith(side()); } };
+    tx.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); done(true); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } });
+    tx.addEventListener("blur", () => done(true)); tx.addEventListener("click", e => { if (tx.isContentEditable) e.stopPropagation(); });
+    const btn = h("button", { class: "rd-edit", title: "Change the words here; they are saved in Write", onclick: e => tx.isContentEditable ? (e.stopPropagation(), done(true)) : start(e) }, ic("pencil"), "Edit");
+    return btn;
   }
   /* ---------- battles on the thread: simulate a FIGHT with the party at this point ---------- */
   const FEEL = [["easy", /too easy|easy|trivial/], ["light", /light|gentle/], ["wall", /too hard|wall|impossible/], ["hard", /very hard|boss|tough/], ["fair", /fair|hard/]];

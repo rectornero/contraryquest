@@ -87,3 +87,8 @@
 .rd-win .sim.ok{border-left-color:#8FBF6A}.rd-win .sim.off{border-left-color:var(--saffron)}
 .rd-win .sim b{font-size:18px}.rd-win .sim .sub{color:#C9CFE6;margin:3px 0 6px}.rd-win .sim .row{display:flex;gap:6px}
 .rd-win .sim .btn{background:transparent;color:#F4EEDF;border-color:#6E7AB0}
+/* 1 Jan: change a line right in the story window */
+.rd-win .rd-edit{position:absolute;right:14px;top:10px;display:flex;align-items:center;gap:5px;border:1px solid rgba(244,238,223,.35);background:rgba(20,27,54,.55);color:#F4EEDF;border-radius:3px;font:700 12.5px "Alegreya Sans";padding:2px 8px;opacity:.55}
+.rd-win:hover .rd-edit,.rd-win .rd-edit:focus{opacity:1}
+.rd-win .rd-edit .ic{width:13px;height:13px;display:inline-flex}.rd-win .rd-edit .ic svg{width:100%;height:100%}
+.rd-win .tx.editing{outline:2px dashed var(--saffron);outline-offset:4px;cursor:text;background:rgba(255,255,255,.06)}
