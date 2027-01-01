@@ -420,7 +420,129 @@
     return { info: { id, expanded: false, name: name || "MAP" + String(id).padStart(3, "0"), order, parentId: parentId || 0, scrollX: 0, scrollY: 0 }, moved };
   }
 
-  SW.mapkit = { ID, newMap, newMapInfo, isAuto, kindOf, autoBase, sheetOf, tableOf, shapeFor, quarters, refresh, refreshAround, autoLayer, paint, erase, fill, rect, setRegion, toggleShadow, resize,
+
+  /* ================= the atlas: every map laid out as one world =================
+     Maps whose doors sit on facing edges (a door on the bottom row that lands on the top row of the next map) are
+     placed side by side so the ground runs on, like one big map. Maps entered through a door in the middle (houses,
+     shops, caves) sit in a column beside the place you enter them from. Places are grouped into areas (episodes, or the
+     top of the map list), each area packed in rows. Units are tiles. Pure, so tests can check it. */
+  const OPP = { left: "right", right: "left", top: "bottom", bottom: "top" };
+  function edgeSide(x, y, w, h) { const d = { left: x, right: w - 1 - x, top: y, bottom: h - 1 - y }; let best = null, bv = 2;
+    Object.keys(d).forEach(k => { if (d[k] < bv) { bv = d[k]; best = k; } }); return best; }
+  const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  function shelf(items, gap, limit) { /* items {w,h}; sets .x .y; returns {w,h} */
+    let x = 0, y = 0, rowH = 0, W = 0;
+    items.forEach(it => { if (x > 0 && x + it.w > limit) { x = 0; y += rowH + gap; rowH = 0; } it.x = x; it.y = y; x += it.w + gap; rowH = Math.max(rowH, it.h); W = Math.max(W, it.x + it.w); });
+    return { w: W, h: y + rowH };
+  }
+  function atlasLayout(maps, links, opt) {
+    opt = opt || {}; const GAP_IN = opt.gapIn || 4, GAP_BLOCK = opt.gapBlock || 10, GAP_AREA = opt.gapArea || 18, PAD = opt.pad || 4, HEAD = opt.head || 5;
+    const list = (maps || []).filter(m => m && m.width * m.height > 4), byId = {}; list.forEach((m, i) => { byId[m.id] = { id: m.id, w: m.width, h: m.height, area: m.area || "", areaName: m.areaName || m.area || "", order: i }; });
+    const joints = [], doors = [], adj = {};
+    (links || []).forEach(l => { const A = byId[l.from], B = byId[l.to]; if (!A || !B || A === B || l.tx == null) return;
+      const sa = edgeSide(l.x, l.y, A.w, A.h), sb = edgeSide(l.tx, l.ty, B.w, B.h);
+      if (sa && sb === OPP[sa] && A.area === B.area) { let dx = 0, dy = 0;
+        if (sa === "right") { dx = A.w; dy = l.y - l.ty; } else if (sa === "left") { dx = -B.w; dy = l.y - l.ty; } else if (sa === "bottom") { dy = A.h; dx = l.x - l.tx; } else { dy = -B.h; dx = l.x - l.tx; }
+        (adj[A.id] = adj[A.id] || []).push({ to: B.id, dx, dy, link: l }); (adj[B.id] = adj[B.id] || []).push({ to: A.id, dx: -dx, dy: -dy, link: l }); }
+      else doors.push(l); });
+    /* outdoor groups: joined maps, placed by their doors (a joint that would overlap is kept as a plain door) */
+    const comp = {}, comps = [];
+    list.forEach(m0 => { if (comp[m0.id] != null) return; const c = { ids: [], rel: {} }; comps.push(c); comp[m0.id] = comps.length - 1; c.ids.push(m0.id); c.rel[m0.id] = { x: 0, y: 0 };
+      const queue = [m0.id];
+      while (queue.length) { const a = queue.shift(); (adj[a] || []).forEach(j => { const B = byId[j.to];
+        if (comp[j.to] != null) { if (comp[j.to] === comps.indexOf(c) && c.rel[j.to].x === c.rel[a].x + j.dx && c.rel[j.to].y === c.rel[a].y + j.dy && !joints.some(x => x.link === j.link)) joints.push({ a, b: j.to, link: j.link }); return; }
+        const r = { x: c.rel[a].x + j.dx, y: c.rel[a].y + j.dy, w: B.w, h: B.h };
+        if (c.ids.some(id => overlaps(r, Object.assign({ w: byId[id].w, h: byId[id].h }, c.rel[id])))) { if (!doors.includes(j.link)) doors.push(j.link); return; }
+        c.rel[j.to] = { x: r.x, y: r.y }; c.ids.push(j.to); comp[j.to] = comps.indexOf(c); joints.push({ a, b: j.to, link: j.link }); queue.push(j.to); }); } });
+    /* rooms: single maps with no joint hang beside the group you enter them from (rooms inside rooms follow their host) */
+    const host = {};
+    for (let pass = 0; pass < 4; pass++) doors.forEach(l => { const ca = comp[l.from], cb = comp[l.to]; if (ca == null || cb == null || ca === cb) return;
+      const B = comps[cb]; if (B.ids.length !== 1 || host[cb] != null || comps[ca].ids.length === 0) return; if (byId[l.to].area !== byId[l.from].area) return;
+      let top = ca, guard = 0; while (host[top] != null && guard++ < 20) top = host[top]; if (top === cb) return; host[cb] = top; B.door = l; });
+    const blocks = [];
+    comps.forEach((c, i) => { if (host[i] != null) return;
+      const xs = c.ids.map(id => c.rel[id].x), ys = c.ids.map(id => c.rel[id].y), x0 = Math.min(...xs), y0 = Math.min(...ys);
+      c.ids.forEach(id => { c.rel[id].x -= x0; c.rel[id].y -= y0; });
+      const W = Math.max(...c.ids.map(id => c.rel[id].x + byId[id].w)), H = Math.max(...c.ids.map(id => c.rel[id].y + byId[id].h));
+      const rooms = []; const collect = k => comps.forEach((d, j) => { if (host[j] === k) { rooms.push(d.ids[0]); } });
+      collect(i); for (let r = 0; r < rooms.length; r++) { const j = comp[rooms[r]]; comps.forEach((d, jj) => { if (host[jj] === j && !rooms.includes(d.ids[0])) rooms.push(d.ids[0]); }); }
+      /* rooms in columns to the right, in the order of the doors that lead to them (top to bottom) */
+      const doorY = id => { const d = comps[comp[id]].door; if (!d) return 0; const f = c.rel[d.from]; return f ? f.y + d.y : 1e6 + byId[d.from].order; };
+      rooms.sort((a, b) => doorY(a) - doorY(b) || byId[a].order - byId[b].order);
+      const colMax = Math.max(H, 24); let cx = W + GAP_IN * 2, cy = 0, colW = 0;
+      rooms.forEach(id => { const m = byId[id]; if (cy > 0 && cy + m.h > colMax) { cx += colW + GAP_IN; cy = 0; colW = 0; } c.rel[id] = { x: cx, y: cy }; cy += m.h + GAP_IN; colW = Math.max(colW, m.w); });
+      const ids = c.ids.concat(rooms);
+      blocks.push({ root: c.ids[0], ids, rooms, rel: c.rel, area: byId[c.ids[0]].area, areaName: byId[c.ids[0]].areaName, w: Math.max(...ids.map(id => c.rel[id].x + byId[id].w)), h: Math.max(...ids.map(id => c.rel[id].y + byId[id].h)), order: byId[c.ids[0]].order }); });
+    /* areas, each packed in rows; then the areas themselves */
+    const areaKeys = []; blocks.forEach(b => { if (!areaKeys.includes(b.area)) areaKeys.push(b.area); });
+    const areas = areaKeys.map(k => { const bs = blocks.filter(b => b.area === k).sort((a, b) => a.order - b.order);
+      const total = bs.reduce((n, b) => n + b.w * b.h, 0), limit = Math.max(Math.max(...bs.map(b => b.w)), Math.sqrt(total) * 1.8);
+      const sz = shelf(bs, GAP_BLOCK, limit); return { key: k, name: bs[0].areaName, blocks: bs, w: sz.w + PAD * 2, h: sz.h + PAD * 2 + HEAD }; });
+    const all = areas.reduce((n, a) => n + a.w * a.h, 0);
+    shelf(areas, GAP_AREA, Math.max(Math.max(0, ...areas.map(a => a.w)), Math.sqrt(all) * 1.6));
+    const pos = {}, off = opt.offsets || {};
+    areas.forEach(a => a.blocks.forEach(b => { const o = off[b.root] || { dx: 0, dy: 0 }; b.x = a.x + PAD + b.x + o.dx; b.y = a.y + PAD + HEAD + b.y + o.dy;
+      b.ids.forEach(id => { pos[id] = { x: b.x + b.rel[id].x, y: b.y + b.rel[id].y, w: byId[id].w, h: byId[id].h }; }); }));
+    /* areas grow to hold blocks Nero dragged */
+    areas.forEach(a => { const x0 = Math.min(...a.blocks.map(b => b.x)) - PAD, y0 = Math.min(...a.blocks.map(b => b.y)) - PAD - HEAD, x1 = Math.max(...a.blocks.map(b => b.x + b.w)) + PAD, y1 = Math.max(...a.blocks.map(b => b.y + b.h)) + PAD;
+      a.x = x0; a.y = y0; a.w = x1 - x0; a.h = y1 - y0; });
+    const ws = Object.values(pos), bounds = ws.length ? { x: Math.min(...areas.map(a => a.x)), y: Math.min(...areas.map(a => a.y)), x1: Math.max(...areas.map(a => a.x + a.w)), y1: Math.max(...areas.map(a => a.y + a.h)) } : { x: 0, y: 0, x1: 0, y1: 0 };
+    return { pos, joints, doors, blocks: blocks.map(b => ({ root: b.root, ids: b.ids, rooms: b.rooms, area: b.area, x: b.x, y: b.y, w: b.w, h: b.h })), areas: areas.map(a => ({ key: a.key, name: a.name, x: a.x, y: a.y, w: a.w, h: a.h })), bounds };
+  }
+
+
+  /* ================= copy, cut, paste and replace: whole areas of a map =================
+     A clip holds a box of tiles (all four layers with shadows and regions, or one layer) and, if asked, the events
+     standing in it. Pasting puts the box back anywhere, on any map; autotiles on the edge of the box join up with what
+     is around them. Pure: they work on a data array and return a new one. */
+  function copyRegion(raw, x0, y0, w, h, opt) {
+    opt = opt || {}; const W = raw.width, H = raw.height, d = raw.data || [], layer = opt.layer == null || opt.layer === "auto" ? "all" : opt.layer;
+    const zs = layer === "all" ? [0, 1, 2, 3, 4, 5] : [layer], tiles = {};
+    zs.forEach(z => { const a = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const xx = x0 + x, yy = y0 + y; a.push(xx >= 0 && yy >= 0 && xx < W && yy < H ? d[(z * H + yy) * W + xx] || 0 : 0); } tiles[z] = a; });
+    const events = opt.events ? (raw.events || []).filter(e => e && e.x >= x0 && e.y >= y0 && e.x < x0 + w && e.y < y0 + h).map(e => Object.assign(clone(e), { x: e.x - x0, y: e.y - y0 })) : [];
+    return { w, h, layer, tiles, events };
+  }
+  function ringRefresh(data, W, H, x0, y0, w, h) {
+    for (let z = 0; z < 4; z++) for (let y = y0 - 1; y <= y0 + h; y++) for (let x = x0 - 1; x <= x0 + w; x++) {
+      if (y > y0 && y < y0 + h - 1 && x > x0 && x < x0 + w - 1) continue; refresh(data, W, H, z, x, y); }
+  }
+  /* paste a clip with its top-left at x0,y0; returns { data, events, n } (n = cells changed) */
+  function pasteRegion(raw, clip, x0, y0, opt) {
+    opt = opt || {}; const W = raw.width, H = raw.height, data = (raw.data || []).slice(); let n = 0;
+    Object.keys(clip.tiles).forEach(zk => { const z = +zk, a = clip.tiles[zk];
+      const to = clip.layer !== "all" && opt.layer != null && opt.layer !== "auto" ? opt.layer : z;
+      for (let y = 0; y < clip.h; y++) for (let x = 0; x < clip.w; x++) { const xx = x0 + x, yy = y0 + y; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const i = (to * H + yy) * W + xx, v = a[y * clip.w + x] || 0; if (data[i] !== v) { data[i] = v; n++; } } });
+    ringRefresh(data, W, H, x0, y0, clip.w, clip.h);
+    let events = raw.events || [null];
+    if (clip.events && clip.events.length && opt.events !== false) { let id = nextEventId(events);
+      clip.events.forEach(e => { const x = x0 + e.x, y = y0 + e.y; if (x < 0 || y < 0 || x >= W || y >= H) return;
+        if (events.some(o => o && o.x === x && o.y === y)) return; events = setEvent(events, Object.assign(clone(e), { id, x, y })); id++; n++; }); }
+    return { data, events, n };
+  }
+  /* clear a box: tiles and shadows on every layer (or one layer); with events: the events in it go too */
+  function clearRegion(raw, x0, y0, w, h, opt) {
+    opt = opt || {}; const W = raw.width, H = raw.height, data = (raw.data || []).slice(), layer = opt.layer == null || opt.layer === "auto" ? "all" : opt.layer;
+    const zs = layer === "all" ? [0, 1, 2, 3, 4] : [layer]; let n = 0;
+    zs.forEach(z => { for (let y = Math.max(0, y0); y < Math.min(H, y0 + h); y++) for (let x = Math.max(0, x0); x < Math.min(W, x0 + w); x++) { const i = (z * H + y) * W + x; if (data[i]) { data[i] = 0; n++; } } });
+    ringRefresh(data, W, H, x0, y0, w, h);
+    let events = raw.events || [null];
+    if (opt.events) (raw.events || []).forEach(e => { if (e && e.x >= x0 && e.y >= y0 && e.x < x0 + w && e.y < y0 + h) { events = removeEvent(events, e.id); n++; } });
+    return { data, events, n };
+  }
+  /* every tile like `from` on a layer (an autotile counts by its kind) becomes `to`; inside a box when one is given */
+  function replaceAll(data, W, H, layer, from, to, box) {
+    const out = data.slice(), same = id => isAuto(from) ? isAuto(id) && kindOf(id) === kindOf(from) : id === from; let n = 0;
+    const zs = layer === "auto" || layer == null ? [0, 1, 2, 3] : [layer], b = box || { x: 0, y: 0, w: W, h: H }, cells = [];
+    zs.forEach(z => { for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) { const i = (z * H + y) * W + x; if (from && same(out[i])) { out[i] = to ? (isAuto(to) ? autoBase(to) : to) : 0; n++; cells.push([z, x, y]); } } });
+    cells.forEach(([z, x, y]) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) refresh(out, W, H, z, x + dx, y + dy); });
+    return { data: out, n };
+  }
+  /* a straight line of tiles between two points (for Shift + click with the pen) */
+  function lineCells(x0, y0, x1, y1) { const out = [], dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx - dy, x = x0, y = y0;
+    for (let g = 0; g < 1000; g++) { out.push([x, y]); if (x === x1 && y === y1) break; const e2 = 2 * err; if (e2 > -dy) { err -= dy; x += sx; } if (e2 < dx) { err += dx; y += sy; } } return out; }
+
+  SW.mapkit = { ID, newMap, newMapInfo, atlasLayout, edgeSide, copyRegion, pasteRegion, clearRegion, replaceAll, lineCells, isAuto, kindOf, autoBase, sheetOf, tableOf, shapeFor, quarters, refresh, refreshAround, autoLayer, paint, erase, fill, rect, setRegion, toggleShadow, resize,
     paletteOf, swatchId, blocked, FALL,
     parse, serialize, walk, kids, NEW, CMD, IF_KINDS, LINES,
     teleports, worldGraph, layout,
