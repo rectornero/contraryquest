@@ -44,11 +44,19 @@
     if (!person || !names.includes(person)) person = names[0] || null;
     const p = S.project, c = person && SW.cast.get(person), a = person && p.actorByName[person.toLowerCase()];
     const mine = person ? inScenes(person) : [];
-    return h("section", { class: "br-col" }, h("h2", null, "People ", h("small", null, names.length + " · a face where there is one, the map sprite where not")),
-      h("div", { class: "br-people" }, ...names.map(n => h("button", { class: "pc" + (n === person ? " on" : ""), onclick: () => { person = n; paint(); }, ondblclick: () => copy(n + ":") }, K.avatar(n, "", 50), h("b", null, n),
-        h("small", null, inScenes(n).length ? inScenes(n).length + " scenes" : (K.whoIs(n).face ? "face" : "sprite"))))),
+    /* the real cast first (Popular Fantasy pack, then Dark Fantasy pack), then everyone else on their map sprite */
+    const G = [["pfc", "Main cast", "Popular Fantasy Character Pack · 18 characters"], ["df", "Guards and strangers", "Dark Fantasy Character Pack"], ["", "Fourleaves and others", "map sprites; no portrait yet"]];
+    const grp = n => SW.pack ? SW.pack.group(n) : "", order = n => SW.pack && SW.pack.CAST[n] ? Object.keys(SW.pack.CAST).indexOf(n) : SW.pack && SW.pack.DFC[n] ? Object.keys(SW.pack.DFC).indexOf(n) : 0;
+    const card = n => { const w = K.whoIs(n), sc = inScenes(n).length;
+      return h("button", { class: "pc" + (n === person ? " on" : ""), onclick: () => { person = n; paint(); }, ondblclick: () => copy(n + ":") }, K.avatar(n, "", 50), h("b", null, n),
+        h("small", null, (w.face && w.face.job ? w.face.job : w.face ? "face" : "sprite") + (sc ? " · " + sc + (sc === 1 ? " scene" : " scenes") : ""))); };
+    const groups = G.map(([k, title, sub]) => { const list = names.filter(n => grp(n) === k).sort((a, b) => order(a) - order(b) || a.localeCompare(b)); if (!list.length) return null;
+      return h("div", { class: "br-grp" }, h("div", { class: "gh" }, h("b", null, title), h("small", null, list.length + " · " + sub)), h("div", { class: "br-people" }, ...list.map(card))); }).filter(Boolean);
+    return h("section", { class: "br-col" }, h("h2", null, "People ", h("small", null, names.length + " · pack faces where the cast has one, the map sprite where not")),
+      h("div", { class: "br-groups" }, ...groups),
       person ? h("div", { class: "br-person" },
         h("div", { class: "pt" }, K.avatar(person, "", 96), h("div", null, h("h3", null, person), h("p", { class: "muted" }, a ? (a.nickname ? a.nickname + " · " : "") + (a.profile || "").split("\n")[0] : mine.length ? "In " + mine.length + " scenes." : "Not in a scene yet."),
+          K.whoIs(person).face && K.whoIs(person).face.pack ? h("p", { class: "muted small" }, K.whoIs(person).face.pack + " · " + K.whoIs(person).face.job + " (read from the dlc folder, shown only here)") : null,
           h("div", { class: "cp" }, h("button", { class: "chip4", onclick: () => copy(person + ":") }, person + ":"), h("button", { class: "chip4 g", onclick: () => copy(person + " (worried):") }, person + " (worried):"),
             a && SW.views.database ? h("button", { class: "btn small", onclick: () => SW.views.database.open("actors", a.id) }, "Characters & skills ▸") : null))),
         K.whoIs(person).face ? h("div", null, h("div", { class: "sh" }, "Moods · click one to copy the line start"), h("div", { class: "br-moods" }, ...SW.scene.STD.map(m => h("button", { class: "mo", onclick: () => copy(person + " (" + m.label.toLowerCase() + "):"), title: "Words that pick it: " + m.words.slice(0, 5).join(", ") },

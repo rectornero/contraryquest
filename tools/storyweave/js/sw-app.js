@@ -85,7 +85,7 @@
       if (any) { p.ix = SW.mv.buildIndex(p.maps, p.db); paintProject(); SW.emit("maps", { ids }); } });
     const p = { src, db, files, maps, byId: Object.fromEntries(maps.map(m => [m.id, m])), ix, notes, tree, proposals,
       title: (files.System.gameTitle || src.name), images: {} };
-    p.image = path => (p.images[path] = p.images[path] || src.image(path));
+    p.image = path => { const pk = /^img\/[\w]+\/pack:(.+)$/.exec(path); return (p.images[path] = p.images[path] || (pk ? (SW.pack ? SW.pack.image(pk[1]) : Promise.resolve(null)) : src.image(path))); };
     p.actorByName = {}; (files.Actors || []).forEach(a => { if (a && a.name) p.actorByName[a.name.toLowerCase()] = a; });
     return p;
   }

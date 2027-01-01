@@ -21,6 +21,7 @@
       const K = SW.kit, al = n => (K && K.alias ? K.alias(n) : n), bust = n => /^bust_/i.test(n || "");
       const get = name0 => { const name = al(name0); return by[name.toLowerCase()] = by[name.toLowerCase()] || { name, sheets: {}, uses: {}, lines: 0, actor: null }; };
       (p.files.Actors || []).forEach(a => { if (!a || !a.name) return; const c = get(a.name); c.actor = a; if (a.faceName && (!K || K.faceOk(a.faceName, a.faceIndex, a.characterName, a.characterIndex))) { c.sheets[a.faceName] = true; c.uses[a.faceName + ":" + (a.faceIndex | 0)] = (c.uses[a.faceName + ":" + (a.faceIndex | 0)] || 0) + 1000; } });
+      if (SW.pack) SW.pack.names(p).forEach(n => get(n));
       p.maps.forEach(m => m.events.forEach(ev => ev.pages.forEach(pg => pg.steps.forEach(s => { if (s.t !== "say" || !s.who) return;
         const c = get(s.who); c.lines += s.lines.length; if (s.face && !bust(s.face)) { c.sheets[s.face] = true; const k = s.face + ":" + s.faceIndex; c.uses[k] = (c.uses[k] || 0) + 1; } }))));
       return Object.values(by).map(c => {
@@ -32,6 +33,8 @@
         /* an Art Desk face set: Name.png + Name_2.png (16 moods); the second sheet joins the picker and the mood guess */
         const set = sheets.map(s => s.replace(/_2$/, "")).find(s => two[s]) || null;
         if (set) { if (!sheets.includes(set)) sheets.unshift(set); if (!sheets.includes(set + "_2")) sheets.splice(sheets.indexOf(set) + 1, 0, set + "_2"); }
+        const pf = !fo && !o.sheet && SW.pack && SW.pack.inGame(p) ? SW.pack.faceOf(c.name) : null;
+        if (pf) return { name: c.name, sheet: pf.sheet, index: pf.index, moods: Object.assign({}, pf.moods, o.moods || {}), sheets: pf.sheets.concat(sheets.filter(x => !pf.sheets.includes(x))), set: null, lines: c.lines, actor: c.actor, pack: pf.pack, job: pf.job };
         return { name: c.name, sheet: o.sheet || sheet, index: o.index != null ? o.index : index, moods: o.moods || {}, sheets, set, lines: c.lines, actor: c.actor };
       }).filter(c => c.sheet || c.lines).sort((a, b) => (b.actor ? 1 : 0) - (a.actor ? 1 : 0) || b.lines - a.lines || a.name.localeCompare(b.name));
     },

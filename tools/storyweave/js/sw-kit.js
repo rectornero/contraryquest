@@ -25,6 +25,7 @@
   /* where a character's map sprite comes from: the database actor, else the events that carry the name (most used wins) */
   function spriteOf(who) { const p = S.project; if (!p) return null; const name = alias(who), n = String(name || "").toLowerCase(), c = pick();
     if (c.spriteOf && c.spriteOf[n]) { const [cn, ci] = c.spriteOf[n].split(":"); return { characterName: cn, characterIndex: +ci, from: "your pick", n: 0 }; }
+    const pk = SW.pack && SW.pack.inGame(p) ? SW.pack.spriteOf(name) : null; if (pk) return Object.assign({ n: 0 }, pk);
     const a = p.actorByName[n]; if (a && a.characterName) return { characterName: a.characterName, characterIndex: a.characterIndex | 0, from: "the database", n: 0 };
     const base = e => String(e || "").toLowerCase().replace(/\s*\(.*\)\s*$/, "").trim(), cnt = {}, maps = {};
     p.maps.forEach(m => m.events.forEach(e => { const en = base(e.name), full = String(e.name || "").toLowerCase();
@@ -37,6 +38,7 @@
   function whoIs(who) { const p = S.project, name = alias(who), n = String(name || "").toLowerCase(), c = pick(), sp = spriteOf(name), a = p && p.actorByName[n];
     let face = null;
     if (c.faceOf && c.faceOf[n]) { const [fn, fi] = c.faceOf[n].split(":"); face = { sheet: fn, index: +fi, from: "your pick" }; }
+    else if (SW.pack && SW.pack.inGame(p) && SW.pack.faceOf(name)) { const f = SW.pack.faceOf(name); face = { sheet: f.sheet, index: f.index, from: f.pack + " · " + f.job, pack: f.pack, job: f.job }; }
     else if (a && faceOk(a.faceName, a.faceIndex, a.characterName, a.characterIndex)) face = { sheet: a.faceName, index: a.faceIndex | 0, from: RTP.test(a.faceName) ? "the database (same set as the sprite)" : "the database (pack face)" };
     else { const cc = SW.cast && SW.cast.get(name); if (cc && cc.sheet && !isBust(cc.sheet)) face = { sheet: cc.sheet, index: cc.index | 0, from: "the faces its lines use" }; }
     const busts = p && p.faceFiles ? p.faceFiles.filter(f => isBust(f) && f.toLowerCase().replace(/^bust_/, "").replace(/(_(blush|happy|pout|sad|surprised))?\[bust\]$/, "") === n.replace(/\s+/g, "")) : [];
@@ -53,6 +55,7 @@
     castNames().forEach(x => n.add(x)); return [...n]; }
   function castNames() { const p = S.project; if (!p) return []; const c = pick(), out = [], seen = new Set(), rm = new Set(low(c.remove));
     const put = x => { const k = x.toLowerCase(); if (!x || seen.has(k) || rm.has(k)) return; seen.add(k); out.push(x); };
+    if (SW.pack) SW.pack.names(p).forEach(put);
     (p.files.Actors || []).forEach(a => { if (a && a.name && !/^(actor|test|dummy)\b/i.test(a.name) && !(MV_SAMPLE.includes(a.name.toLowerCase()) && RTP.test(a.characterName || ""))) put(a.name); }); FOURLEAVES.filter(x => spriteOf(x) || p.actorByName[x.toLowerCase()]).forEach(put); c.add.forEach(put); return out; }
   /* true when this character shows their map sprite, not a face */
   function noFace(who) { const w = whoIs(who); return !w.face; }
