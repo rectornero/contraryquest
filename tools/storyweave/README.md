@@ -10,6 +10,10 @@ stop. It needs Python (the PC has it) and runs only on this computer (`127.0.0.1
 - The game is only *read*. Notes and drafts go to `Desktop\Claude\ContraryQuest\story`; music and dlc monsters are read
   from `Desktop\Claude\RPGMaker`. "Write to a game copy" writes into a copy you put in
   `Desktop\Claude\ContraryQuest\weaver-copies` (backup first, as before). The server refuses any write into the game.
+- It opens in its own window (Edge or Chrome app mode) with the zero icon. To keep it on the taskbar: in that window
+  open the ⋯ menu → Apps → "Install RPG Weaver" (Edge) or "Install page as app" (Chrome), then right-click its taskbar
+  icon → Pin to taskbar. The pinned icon opens the page; keep `PLAY RPG Weaver.bat` running (or start it first).
+  `icons/weaver.ico` is there for a desktop shortcut to the .bat (shortcut → Properties → Change Icon).
 - Different folders: copy `weaver-folders.example.ini` to `weaver-folders.ini` and write the paths there.
 - Without the .bat: double-click `index.html` (Chrome or Edge), then **Open my MV project** and pick the folder;
   **Reopen** brings it back next time (the browser asks for permission again each visit).

@@ -17,6 +17,8 @@ import configparser
 import json
 import mimetypes
 import os
+import shutil
+import subprocess
 import socket
 import sys
 import threading
@@ -24,6 +26,9 @@ import urllib.parse
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("image/svg+xml", ".svg")
 
 HERE = Path(__file__).resolve().parent
 PORTS = [8787, 8788, 8789, 8790, 8791, 8792]  # 8765 and 8766 belong to other tools
@@ -185,13 +190,40 @@ def free_port():
     raise SystemExit("All of RPG Weaver's ports (8787 to 8792) are busy. Is it already open?")
 
 
+def app_browser():
+    """Edge or Chrome on this PC, so the Weaver opens in its own window (no tabs, its own taskbar icon)."""
+    names = ["msedge", "chrome"]
+    roots = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
+    places = [Path(r) / "Microsoft/Edge/Application/msedge.exe" for r in roots if r] + \
+             [Path(r) / "Google/Chrome/Application/chrome.exe" for r in roots if r]
+    for p in places:
+        if p.is_file():
+            return str(p)
+    for n in names:
+        if shutil.which(n):
+            return shutil.which(n)
+    return None
+
+
+def open_window(url):
+    """Its own app window when Edge or Chrome is there; the usual browser otherwise."""
+    exe = app_browser()
+    if exe:
+        try:
+            subprocess.Popen([exe, f"--app={url}"])
+            return
+        except OSError:
+            pass
+    webbrowser.open(url)
+
+
 def serve(folders, port=None, open_browser=True):
     Weaver.folders = folders
     Weaver.port = port or free_port()
     httpd = ThreadingHTTPServer(("127.0.0.1", Weaver.port), Weaver)
     url = f"http://127.0.0.1:{Weaver.port}/"
     if open_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.6, lambda: open_window(url)).start()
     return httpd, url
 
 

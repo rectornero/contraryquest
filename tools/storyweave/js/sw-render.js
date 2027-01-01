@@ -40,6 +40,7 @@
   }
   /* face for a speaker name (proposals): the actor with that name, if any */
   function faceFor(who, size, mood) {
+    if (SW.kit && SW.kit.noFace(who)) { const sb = SW.kit.spriteBox(who, size); if (sb) return sb; }
     const f = SW.cast && who ? SW.cast.face(who, mood) : null;
     const c0 = SW.cast && who ? SW.cast.get(who) : null, a0 = SW.state.project && who ? SW.state.project.actorByName[String(who).toLowerCase()] : null;
     const more = [c0 && c0.sheet ? [c0.sheet, c0.index | 0] : null, a0 && a0.faceName ? [a0.faceName, a0.faceIndex | 0] : null].filter(Boolean);

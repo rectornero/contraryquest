@@ -14,10 +14,11 @@
     { id: "chars", label: "Characters & skills", icon: "database", views: ["database"], open: () => dbOpen("characters", "actors"), title: "Characters, classes and skills" },
     { id: "monsters", label: "Monsters", icon: "monsters", views: ["monsters"], title: "Every monster picture and its moves" },
     { id: "items", label: "Items", icon: "items", views: ["database"], open: () => dbOpen("items", "items"), title: "Items, weapons and armour" },
-    { id: "checks", label: "Checks", icon: "checks", views: ["checks", "notes"], title: "Things to look at: names not found, dead ends, steps with no hint" }
+    { id: "checks", label: "Checks", icon: "checks", views: ["checks", "notes"], title: "Things to look at: names not found, dead ends, steps with no hint" },
+    { id: "desk", label: "Desk", icon: "desk", views: ["desk"], title: "The Guild Master's Desk: writs to seal, work to judge" }
   ];
   /* views each tab lights up for (so a tab stays lit inside its screen) */
-  const OWN = { story: ["reader", "map", "weave2"], write: ["write"], props: ["browse"], battles: ["battles"], chars: [], monsters: ["monsters"], items: [], checks: ["checks"] };
+  const OWN = { story: ["reader", "map", "weave2"], write: ["write"], props: ["browse"], battles: ["battles"], chars: [], monsters: ["monsters"], items: [], checks: ["checks"], desk: ["desk"] };
   const MORE = [["Map", "map"], ["Storylines", "weave2"], ["Map editor", "mapedit"], ["Explorer", "explorer"], ["Music", "music"], ["Sound", "sound"], ["Text and translation", "text"], ["Bonds", "bonds"], ["Database (all)", "database"]];
   const REPLACED = { scenes: "write", props: "write", events: "reader", cutscene: "reader", route: "checks", weave: "weave2" };
   let bar, status, menu;
@@ -41,12 +42,24 @@
     if (v === "database") return lit === "items" ? "items" : "chars";
     const t = TABS.find(t => (OWN[t.id] || []).includes(v)) || TABS.find(t => first(t.views) === v); return t ? t.id : null;
   }
+  /* the music player in the tab bar (Nero 1 Jan): pause or stop from any screen, or start a piece from the list */
+  function paintMini() { const el = $("#mini"); if (!el || !SW.audio) return; const n = SW.audio.now(), ic = k => h("i", { class: "ic", html: SW.iconSvg(k) });
+    el.classList.toggle("on", !!n);
+    el.replaceChildren(...[
+      h("button", { class: "mb", title: n ? (n.paused ? "Play" : "Pause") : "Pick a piece to play", onclick: e => { e.stopPropagation(); n ? SW.audio.toggle() : musicMenu(e.currentTarget); } }, ic(n && !n.paused ? "pause" : "play")),
+      h("button", { class: "mn", title: "Pick another piece", onclick: e => { e.stopPropagation(); musicMenu(e.currentTarget); } }, ic("music"), h("span", null, n ? n.name : "No music"), ic("more")),
+      n ? h("button", { class: "mb", title: "Stop", onclick: () => SW.audio.stop() }, ic("stop")) : null,
+      h("input", { type: "range", min: 0, max: 100, value: SW.store.get("music:vol", 60), title: "Volume", oninput: e => SW.audio.volume(+e.target.value) })].filter(Boolean)); }
+  function musicMenu(anchor) { hideMenu(); const list = SW.kit ? SW.kit.musicNames() : [], now = SW.audio.now();
+    menu = h("div", { class: "cmenu mus" }, ...(list.length ? list : ["(no music found)"]).map(n => h("button", { class: "cm" + (now && now.name === n ? " on" : ""), onclick: () => { hideMenu(); SW.kit.playMusic(n); } }, h("i", { class: "ic", html: SW.iconSvg("music") }), n)));
+    document.body.appendChild(menu); const r = anchor.getBoundingClientRect(); menu.style.left = Math.min(r.left, innerWidth - 280) + "px"; menu.style.top = (r.bottom + 2) + "px"; }
   function paint() {
     if (!bar) return; const tt = $("#tabtools"); if (tt && tt.dataset.view && tt.dataset.view !== S.view) { tt.replaceChildren(); tt.dataset.view = ""; } const on = which() || lit;
     $$(".ct", bar).forEach(b => b.classList.toggle("on", b.dataset.tab === on));
     const m = $(".ct.more", bar); if (m) m.classList.toggle("on", !on);
     const nn = S.project ? S.project.notes.reduce((n, x) => n + x.items.length, 0) + (SW.checks ? SW.checks.count() : 0) : 0;
     const c = $(".ct[data-tab=checks] .cnt", bar); if (c) { c.textContent = nn; c.classList.toggle("hidden", !nn); }
+    const dn = SW.desk ? SW.desk.count() : 0, dc = $(".ct[data-tab=desk] .cnt", bar); if (dc) { dc.textContent = dn; dc.classList.toggle("hidden", !dn); }
     paintStatus();
   }
   function hideMenu() { if (menu) { menu.remove(); menu = null; } }
@@ -73,9 +86,10 @@
   function build() {
     document.body.classList.add("pro");
     bar = h("nav", { id: "tabs" },
-      ...TABS.map(t => h("button", { class: "ct", "data-tab": t.id, title: t.title, onclick: () => go(t) }, h("i", { class: "ic", html: SW.iconSvg(t.icon) }), t.label, t.id === "checks" ? h("span", { class: "cnt hidden" }) : null)),
+      ...TABS.map(t => h("button", { class: "ct", "data-tab": t.id, title: t.title, onclick: () => go(t) }, h("i", { class: "ic", html: SW.iconSvg(t.icon) }), t.label, t.id === "checks" || t.id === "desk" ? h("span", { class: "cnt hidden" }) : null)),
       h("button", { class: "ct more", title: "Maps, music, text, sound and more", onclick: e => { e.stopPropagation(); showMenu(e.currentTarget); } }, "More", h("i", { class: "ic", html: SW.iconSvg("more") })),
       h("div", { class: "grow" }),
+      h("div", { id: "mini", title: "Music: always here, whichever screen plays it" }),
       h("div", { id: "tabtools" }));
     $("#loom").after(bar);
     status = h("footer", { id: "statusbar" }, h("div", { class: "l" }), h("div", { class: "r" }));
@@ -83,7 +97,8 @@
     document.addEventListener("click", e => { if (menu && !menu.contains(e.target)) hideMenu(); });
     new MutationObserver(paint).observe($("main"), { subtree: false, childList: false, attributes: true, attributeFilter: ["class"] });
     $$("main > .view").forEach(v => new MutationObserver(paint).observe(v, { attributes: true, attributeFilter: ["class"] }));
-    SW.on(what => { if (what === "project" || what === "notes" || what === "checks" || what === "step") paint(); });
+    SW.on(what => { if (what === "project" || what === "notes" || what === "checks" || what === "step" || what === "desk") paint(); if (what === "music" || what === "project") paintMini(); });
+    paintMini();
     paint();
   }
   /* screens added later (modules) get watched too */

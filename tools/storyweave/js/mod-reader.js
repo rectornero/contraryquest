@@ -182,7 +182,7 @@
     const n = nodes[at];
     if (!b) { const last = flat[flat.length - 1], to = last && last.kind === "go" ? (last.to || last.text) : (nodes[at + 1] ? nodes[at + 1].name : null);
       return h("div", { class: "rd-win end", onclick: next }, h("div", { class: "tx" }, "End of “" + (n ? n.name : "") + "”" + (to ? ". Next: " + to + (nodes[at + 1] && nodes[at + 1].kind === "page" && !(last && last.kind === "go") ? " (" + nodes[at + 1].m.name + ")" : "") : ". That is the end of " + epName() + ".")), h("div", { class: "pause" }, to ? "▼ click or Enter" : "")); }
-    if (b.kind === "line") { const who = b.who, face = b.face ? SW.render.face(b.face.sheet, b.face.index, b.who, 132) : (b.who ? K.avatar(b.who, b.mood || "", 132) : null);
+    if (b.kind === "line") { const who = b.who, face = b.face && !K.noFace(b.who) ? SW.render.face(b.face.sheet, b.face.index, b.who, 132) : (b.who ? K.avatar(b.who, b.mood || "", 132) : null);
       return h("div", { class: "rd-win", onclick: next }, who ? h("div", { class: "nm" }, who) : null, face ? h("div", { class: "fc" }, face) : null,
         h("div", { class: "tx" + (b.draft ? " draft" : "") }, b.draft && b.text === "..." ? "(a line for Claude to draft in your tone)" : b.text), h("div", { class: "pause" }, "▼ click or Enter")); }
     if (b.kind === "choice") { const k = picks.get(b);

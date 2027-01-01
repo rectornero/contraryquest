@@ -36,3 +36,13 @@ body.pro main{grid-column:1;min-height:0}
 /* squared everywhere in the pro look */
 body.pro .btn,body.pro .chip,body.pro .field,body.pro .panel,body.pro .card,body.pro .side .it,body.pro .nrow,body.pro kbd,body.pro #toast,body.pro .badge{border-radius:3px}
 body.pro .panel,body.pro .card{border-radius:4px}
+/* music player in the tab bar (1 Jan 2027) */
+#mini{display:flex;align-items:center;gap:2px;margin-right:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:3px;padding:2px 6px 2px 2px;height:30px}
+#mini.on{background:rgba(217,154,30,.16);border-color:rgba(217,154,30,.5)}
+#mini button{border:0;background:transparent;color:#E6E9F5;display:inline-flex;align-items:center;gap:6px;height:26px;border-radius:2px;font:600 13px "Alegreya Sans";padding:0 6px}
+#mini button:hover{background:rgba(255,255,255,.1)}
+#mini .ic{width:14px;height:14px;display:inline-flex}#mini .ic svg{width:100%;height:100%}
+#mini .mn span{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini input[type=range]{width:64px;accent-color:var(--saffron)}
+.cmenu.mus{max-height:60vh;overflow:auto;min-width:260px}.cmenu.mus button.on{background:var(--saffron);color:var(--loom)}
+.brand .appicon{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}

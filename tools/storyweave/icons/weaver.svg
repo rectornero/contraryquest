@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RPG Weaver app icon: the TZERØ zero, woven from two threads (our own drawing, 1 Jan 2027) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B3A72"/><stop offset="1" stop-color="#121833"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C453"/><stop offset="1" stop-color="#D9901E"/></linearGradient>
+    <linearGradient id="red" gradientUnits="userSpaceOnUse" x1="142" y1="446" x2="372" y2="70"><stop offset="0" stop-color="#C2412F"/><stop offset="1" stop-color="#E8674B"/></linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <g stroke="#FFFFFF" stroke-opacity=".05" stroke-width="10">
+      <path d="M64 0V512M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512M448 0V512"/>
+    </g>
+    <ellipse cx="256" cy="262" rx="132" ry="172" fill="none" stroke="#0B1026" stroke-opacity=".45" stroke-width="64" transform="translate(6 10)"/>
+    <line x1="142" y1="446" x2="372" y2="78" stroke="#0B1026" stroke-opacity=".45" stroke-width="46" stroke-linecap="round" transform="translate(6 10)"/>
+    <!-- the slash (madder thread) goes under the ring at the bottom... -->
+    <line x1="142" y1="446" x2="257" y2="258" stroke="#121833" stroke-width="56" stroke-linecap="round"/>
+    <line x1="142" y1="446" x2="257" y2="258" stroke="url(#red)" stroke-width="40" stroke-linecap="round"/>
+    <!-- the ring (saffron thread) -->
+    <ellipse cx="256" cy="256" rx="132" ry="172" fill="none" stroke="#121833" stroke-width="66"/>
+    <ellipse cx="256" cy="256" rx="132" ry="172" fill="none" stroke="url(#gold)" stroke-width="56"/>
+    <ellipse cx="256" cy="256" rx="132" ry="172" fill="none" stroke="#FFF3C9" stroke-opacity=".35" stroke-width="6" stroke-dasharray="14 18"/>
+    <!-- ...and over it at the top -->
+    <line x1="292" y1="200" x2="372" y2="70" stroke="#121833" stroke-width="56" stroke-linecap="round"/>
+    <line x1="257" y1="258" x2="372" y2="70" stroke="url(#red)" stroke-width="40" stroke-linecap="round"/>
+    <!-- a needle glint -->
+    <circle cx="372" cy="70" r="12" fill="#FFF3C9"/>
+  </g>
+</svg>

@@ -72,7 +72,7 @@
   }
 
   /* ---------- listening: loops like the game does (jumps back to the loop start) ---------- */
-  function stop() { if (!player) return; player.audio.pause(); cancelAnimationFrame(player.raf); URL.revokeObjectURL(player.url); player = null; paintPlaying(); }
+  function stop() { if (!player) return; const el = player.audio; el.pause(); cancelAnimationFrame(player.raf); URL.revokeObjectURL(player.url); player = null; if (SW.audio) SW.audio.release(el); paintPlaying(); }
   async function play(t, at) {
     if (player && player.id === t.id && at == null) { player.audio.paused ? player.audio.play() : player.audio.pause(); paintPlaying(); return; }
     stop(); const b = await blobOf(t, true);
@@ -82,6 +82,7 @@
     a.onended = () => { if (player && player.id === t.id && t.loop) { a.currentTime = t.loop.start; a.play(); } else stop(); };
     a.onloadedmetadata = () => { if (at != null) a.currentTime = Math.max(0, Math.min(at, a.duration - 0.2)); };
     try { await a.play(); } catch (e) { SW.toast("Couldn't play " + t.name + ": " + e.message); stop(); return; }
+    if (SW.audio) { SW.audio.claim(a, t.name, stop); a.onpause = a.onplay = () => { SW.emit("music", t.name); paintPlaying(); }; }
     const tick = () => { if (!player || player.audio !== a) return;
       if (t.loop && t.loop.length > 1 && a.currentTime >= t.loop.start + t.loop.length) { a.currentTime = t.loop.start + (a.currentTime - t.loop.start - t.loop.length); player.loops++; }
       paintScrub(); player.raf = requestAnimationFrame(tick); };

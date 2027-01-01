@@ -13,7 +13,7 @@
   const sets = {};
   SW.checks = { set(k, list) { sets[k] = list || []; cache = null; }, count() { return all().filter(n => n.kind !== "draft").length; }, all };
 
-  function ctx() { return { cast: K.castNames(), maps: K.mapNames(), music: K.musicNames(), foes: K.foeNames(), items: K.itemNames() }; }
+  function ctx() { return { cast: K.allNames(), maps: K.mapNames(), music: K.musicNames(), foes: K.foeNames(), items: K.itemNames() }; }
   function all() {
     if (cache) return cache; const p = S.project; if (!p || !SW.views.write || !SW.views.write.episode) return [];
     const c = ctx(); cache = [];

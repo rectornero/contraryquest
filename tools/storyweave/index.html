@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TZERØ RPG Weaver</title>
+<link rel="icon" href="icons/weaver.svg" type="image/svg+xml">
+<link rel="icon" href="icons/weaver-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/weaver-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1C2647">
 <!-- TZERØ RPG Weaver (formerly StoryWeave): a story editor for Contrary Quest (RPG Maker MV). Runs from disk in Chrome or Edge, no server,
      no network. Reads the MV project folder only (never writes to it). Faces, tiles and sprites are drawn from that
      folder in this browser and are never copied anywhere. -->
@@ -20,11 +25,12 @@
 <link rel="stylesheet" href="css/mod-reader.css">
 <link rel="stylesheet" href="css/mod-checks.css">
 <link rel="stylesheet" href="css/mod-weave2.css">
+<link rel="stylesheet" href="css/mod-desk.css">
 </head>
 <body>
 <div id="app">
   <header id="loom">
-    <div class="brand"><span class="knot"></span>RPG Weaver <small>TZERØ</small></div>
+    <div class="brand"><img class="appicon" src="icons/weaver.svg" alt="">RPG Weaver <small>TZERØ</small></div>
     <div id="proj"></div>
     <div id="find" title="Find anything (Ctrl+K)"><span>Find a map, event, line, flag or step…</span><kbd>Ctrl K</kbd></div>
     <div id="stepper">
@@ -148,5 +154,7 @@
 <script src="js/mod-reader.js"></script>
 <script src="js/mod-checks.js"></script>
 <script src="js/mod-weave2.js"></script>
+<script src="data/desk-snapshot.js"></script>
+<script src="js/mod-desk.js"></script>
 </body>
 </html>

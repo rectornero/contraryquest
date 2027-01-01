@@ -6,7 +6,7 @@
    file per episode, in the story folder (write/<episode>.txt), readable in Notepad. Text model: js/sw-write-model.js. */
 (function () {
   const SW = window.SW, S = SW.state, W = SW.wtext, { h, $, $$ } = SW.dom, K = SW.kit;
-  const { castNames, mapNames, mapByName, musicNames, foeNames, itemNames, foeByName, avatar, foePic } = K;
+  const { castNames, allNames, mapNames, mapByName, musicNames, foeNames, itemNames, foeByName, avatar, foePic } = K;
   const playMusic = n => K.playMusic(n), stopMusic = () => K.stopMusic();
   const playingNow = () => K.playing();
   const ic = (n, cls) => h("i", { class: "ic" + (cls ? " " + cls : ""), html: SW.iconSvg(n) });
@@ -47,7 +47,7 @@
     p.proposals.push({ file: "demo-take-marcos-bridge.txt", source: "demo", story: SW.rw.parse(DEMO_TAKE), text: DEMO_TAKE }); }
   function loadEpisode(k) {
     demoTake(); epKey = k; SW.store.set(key("ep"), k);
-    ep = W.parse(textOf(k), { cast: castNames() }); if (!ep.title) ep.title = epName(k);
+    ep = W.parse(textOf(k), { cast: allNames() }); if (!ep.title) ep.title = epName(k);
     if (!ep.scenes.length) ep.scenes.push(W.blankScene("First scene"));
     open = SW.store.get(key("open:" + k), []).filter(n => ep.scenes.some(s => s.name === n));
     const last = SW.store.get(key("scene:" + k), null), sc = ep.scenes.find(s => s.name === last) || ep.scenes[0];
@@ -77,7 +77,7 @@
     catch (e) { SW.toast("Not saved: " + e.message); }
   }
 
-  function runChecks() { notes = ep ? W.check(ep, { cast: castNames(), maps: mapNames(), music: musicNames(), foes: foeNames(), items: itemNames() }) : []; if (SW.checks) SW.checks.set("write", notes); }
+  function runChecks() { notes = ep ? W.check(ep, { cast: allNames(), maps: mapNames(), music: musicNames(), foes: foeNames(), items: itemNames() }) : []; if (SW.checks) SW.checks.set("write", notes); }
 
   /* ---------- painting ---------- */
   const scene = () => ep && (ep.scenes.find(s => s.id === sceneId) || ep.scenes[0]);
@@ -254,7 +254,7 @@
   }
   function convertOrSet(b, f, txt) {
     if (b.t === "act" && f === "text") {
-      const t = W.typed(txt, castNames());
+      const t = W.typed(txt, allNames());
       if (t) { const L = ix[b.id], list = L.list, i = list.indexOf(b); let nb;
         if (t.t === "say") nb = { id: b.id, t: "say", who: canon(t.who), mood: t.mood, text: t.text, draft: /^\s*(\.\.\.|…)\s*$/.test(t.text) };
         else if (t.t === "choice") nb = { id: b.id, t: "choice", q: t.q, options: [{ id: W.newId(), key: "A", label: "", body: [] }] };
@@ -274,11 +274,11 @@
     changed();
   }
   /* "marco:" with the cast's spelling once it is known */
-  function canon(n) { const c = castNames().find(x => x.toLowerCase() === n.toLowerCase()); return c || n; }
+  function canon(n) { const c = allNames().find(x => x.toLowerCase() === n.toLowerCase()); return c || n; }
   function onPaste(e) { /* plain text only; several lines paste as several rows */
     const t = (e.clipboardData || window.clipboardData).getData("text/plain"); if (!t) return; e.preventDefault();
     if (!/\n/.test(t)) { document.execCommand("insertText", false, t); return; }
-    const el = e.target.closest("[data-f]"), at = locate(el), sc = scene(); const part = W.parse("SCENE: x\n\n" + t, { cast: castNames() }).scenes[0].body;
+    const el = e.target.closest("[data-f]"), at = locate(el), sc = scene(); const part = W.parse("SCENE: x\n\n" + t, { cast: allNames() }).scenes[0].body;
     const L = at && at.L && !at.L.opt ? at.L : { list: sc.body, i: sc.body.length - 1 }; L.list.splice(L.list.indexOf(L.item) + 1, 0, ...part);
     if (L.item && L.item.t === "act" && !L.item.text) L.list.splice(L.list.indexOf(L.item), 1);
     changed(true);
@@ -435,5 +435,5 @@
   SW.views.write.openScene = (k, name) => { if (k && k !== epKey) loadEpisode(k); const s = ep && ep.scenes.find(x => x.name === name); SW.setView("write"); if (s) openScene(s.id); };
   /* the Checks screen's "Use …" button: open the scene and apply the same fix as the note under the row */
   SW.views.write.fix = (k, n) => { SW.views.write.openScene(k, n.sceneName); runChecks(); const m = notes.find(x => x.sceneName === n.sceneName && x.kind === n.kind && x.text === n.text); if (m && m.fix) applyFix(m); };
-  SW.views.write.episode = k => { const t = textOf(k || epKey); return W.parse(t, { cast: castNames() }); };
+  SW.views.write.episode = k => { const t = textOf(k || epKey); return W.parse(t, { cast: allNames() }); };
 })();
