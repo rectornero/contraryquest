@@ -8,7 +8,7 @@
   const SW = window.SW, { h } = SW.dom, S = SW.state, M = SW.dbm;
   const clone = o => JSON.parse(JSON.stringify(o));
   let sec, side, main, kind = "actors", sel = null, q = "", sheet = false, sortCol = null, sortDir = 1, cache = null;
-  let duelActor = 1, duelLevel = 5, curveParam = 0, curveLevel = 20, editKey = null, addSkill = null;
+  let duelActor = 1, duelLevel = 5, curveParam = 0, curveLevel = 20, editKey = null, addSkill = null, sheetPage = "main", gearSlot = 0, tab = "actors", chip = "", scoped = false;
   const shownLevel = {}; // per party member: the level the page shows (slider), starts at their starting level
 
   /* the three families of pages; top tabs elsewhere can open one with SW.views.database.openGroup(name) */
@@ -38,23 +38,44 @@
     init(s) { sec = s; sec.classList.add("tk", "rwp", "rwp-db");
       sec.append(side = h("aside", { class: "side rwp-side" }), main = h("div", { class: "tk-main rwp-main" }));
       SW.on((w) => { if (w === "project") { cache = null; sel = null; } if (w === "edit") { cache = null; editKey = null; if (S.view === "database") paint(); } }); },
-    show() { cache = null; paint(); } });
-  SW.views.database.open = function (k, id) { kind = k; sel = id; sheet = false; editKey = null; SW.setView("database"); paint(); };
-  SW.views.database.openGroup = function (g) { const G = GROUPS.find(x => x.name === g) || GROUPS[0]; if (!G.kinds.includes(kind)) { kind = G.kinds[0]; sel = null; } sheet = false; SW.setView("database"); paint(); };
+    show() { cache = null; scoped = false; paint(); } });
+  /* opened from a top tab (or another screen): the tab already names the family, so the family switch hides;
+     "Database (all)" in More shows it again */
+  SW.views.database.open = function (k, id) { kind = k; sel = id; sheet = false; editKey = null; tab = k; chip = ""; SW.setView("database"); scoped = true; paint(); };
+  SW.views.database.openGroup = function (g) { const G = GROUPS.find(x => x.name === g) || GROUPS[0]; if (!G.kinds.includes(kind)) { kind = G.kinds[0]; sel = null; tab = kind; chip = ""; } sheet = false; SW.setView("database"); scoped = true; paint(); };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".cmenu .cm"); if (b && /database/i.test(b.textContent)) { scoped = false; setTimeout(() => { if (S.view === "database") paint(); }, 0); } }, true);
   SW.views.database.groups = GROUPS.map(g => ({ name: g.name, label: g.label, kinds: g.kinds.slice() }));
 
   function paint() { if (!S.project) return; paintSide(); sheet ? paintSheet() : paintPage(); }
   const go = (k, id) => { kind = k; sel = id; sheet = false; editKey = null; addSkill = null; paint(); main.scrollTop = 0; };
 
   /* ---------- left: family, page tabs, find, list ---------- */
+  /* page tabs of a family. Items are split the way a player thinks (Nero 1 Jan: "Items: we need better tabs"): things to
+     use, key items, weapons, then armor by slot. Chips under the tabs narrow a tab further (skill type, weapon type...). */
+  const tabsOf = G => G.name === "items" ? M.itemTabs(files().f) : G.kinds.map(k => ({ id: k, kind: k, label: KLABEL[k], icon: KICON[k], test: () => true }));
+  function curTab() { const T = tabsOf(groupOf(kind)); return T.find(t => t.id === tab && t.kind === kind) || T.find(t => t.kind === kind) || T[0]; }
+  function chipsOf(t, list) {
+    const { f, used } = files(), sys = f.System || {}, out = [], add = (id, label, test) => { const n = list.filter(test).length; if (n) out.push({ id, label, test, n }); };
+    if (t.kind === "skills") { [...new Set(list.map(x => x.stypeId | 0))].sort((a, b) => a - b).forEach(st => add("st" + st, st ? M.typeName(sys, "skillTypes", st, "Type") : "Basic", x => (x.stypeId | 0) === st));
+      const learned = x => (used["skills:" + x.id] || []).some(w => w.how === "learned" || w.how === "taught by"), byFoe = x => (used["skills:" + x.id] || []).some(w => w.how === "used by");
+      const cmd = x => x.id === 1 || x.id === 2; // MV's Attack and Guard commands use skills 1 and 2
+      add("foe", "Monster moves", x => !cmd(x) && byFoe(x) && !learned(x)); add("none", "Not used yet", x => !cmd(x) && !byFoe(x) && !learned(x)); }
+    if (t.kind === "weapons") [...new Set(list.map(x => x.wtypeId | 0))].sort((a, b) => a - b).forEach(w => add("w" + w, M.typeName(sys, "weaponTypes", w, "Type"), x => (x.wtypeId | 0) === w));
+    if (t.kind === "armors") [...new Set(list.map(x => x.atypeId | 0))].sort((a, b) => a - b).forEach(a => add("a" + a, M.typeName(sys, "armorTypes", a, "Type"), x => (x.atypeId | 0) === a));
+    if (t.id === "use") { add("fight", "In fights", x => x.occasion === 0 || x.occasion === 1); add("menu", "Menu only", x => x.occasion === 2); add("never", "Can't be used", x => x.occasion === 3); add("hidden", "Hidden", x => x.itypeId === 3 || x.itypeId === 4); }
+    return out.length > 1 || (out.length === 1 && out[0].n < list.length) ? out : [];
+  }
   function paintSide() {
-    const { f } = files(), G = groupOf(kind);
-    const list = rows().filter(x => !q || (x.name || "").toLowerCase().includes(q) || String(x.id) === q);
+    const { f } = files(), G = groupOf(kind), T = tabsOf(G), t = curTab(); tab = t.id;
+    const inTab = rows().filter(t.test), chips = chipsOf(t, inTab), ch = chips.find(c => c.id === chip); if (!ch) chip = "";
+    const list = inTab.filter(x => !ch || ch.test(x)).filter(x => !q || (x.name || "").toLowerCase().includes(q) || String(x.id) === q);
     if (sel == null || !list.find(x => x.id === sel)) sel = list[0] ? list[0].id : null;
-    const count = k => (f[M.KINDS[k].file] || []).filter(x => x && x.name).length;
-    side.replaceChildren(
-      h("div", { class: "rwp-fam", role: "tablist" }, ...GROUPS.map(g => h("button", { class: "rwp-famb" + (g === G ? " on" : ""), title: g.label, onclick: () => { if (g !== G) { kind = g.kinds[0]; sel = null; q = ""; sheet = false; paint(); } } }, icon(g.icon), h("span", null, g.short)))),
-      h("div", { class: "rwp-tabs" }, ...G.kinds.map(k => h("button", { class: "rwp-tab" + (k === kind ? " on" : ""), onclick: () => { kind = k; sel = null; q = ""; editKey = null; paint(); } }, icon(KICON[k]), KLABEL[k], h("small", null, String(count(k)))))),
+    const count = t2 => rows(t2.kind).filter(t2.test).length;
+    side.replaceChildren(...[
+      scoped && SW.chrome ? null : h("div", { class: "rwp-fam", role: "tablist" }, ...GROUPS.map(g => h("button", { class: "rwp-famb" + (g === G ? " on" : ""), title: g.label, onclick: () => { if (g !== G) { kind = g.kinds[0]; tab = kind; chip = ""; sel = null; q = ""; sheet = false; paint(); } } }, icon(g.icon), h("span", null, g.short)))),
+      h("div", { class: "rwp-tabs" + (T.length > 3 ? " many" : "") }, ...T.map(t2 => h("button", { class: "rwp-tab" + (t2.id === t.id ? " on" : ""), title: t2.label, onclick: () => { kind = t2.kind; tab = t2.id; chip = ""; sel = null; q = ""; editKey = null; sheetPage = "main"; paint(); } }, icon(t2.icon), h("span", null, t2.label), h("small", null, String(count(t2)))))),
+      chips.length ? h("div", { class: "rwp-chipbar" }, h("button", { class: "rwp-fchip" + (!chip ? " on" : ""), onclick: () => { chip = ""; paint(); } }, "All ", h("small", null, String(inTab.length))),
+        ...chips.map(c => h("button", { class: "rwp-fchip" + (chip === c.id ? " on" : ""), onclick: () => { chip = chip === c.id ? "" : c.id; sel = null; paint(); } }, c.label + " ", h("small", null, String(c.n))))) : null,
       h("div", { class: "rwp-tools" },
         h("label", { class: "rwp-find" }, icon("search"), h("input", { placeholder: "Find a " + K().one + "…", value: q, oninput: e => { q = e.target.value.toLowerCase(); paintSide(); } })),
         h("button", { class: "rwp-ib" + (sheet ? " on" : ""), title: sheet ? "Back to the page" : "See every " + K().one + " in one sheet", onclick: () => { sheet = !sheet; paint(); } }, icon(sheet ? "cards" : "sheet")),
@@ -62,13 +83,15 @@
         kind !== "actors" && sel != null ? h("button", { class: "rwp-ib", title: "Copy this " + K().one, onclick: copyOne }, icon("copy")) : null),
       h("div", { class: "scroll" }, h("div", { class: "rwp-list" }, ...list.map(x => h("button", { class: "rwp-li" + (x.id === sel ? " on" : ""), onclick: () => { sel = x.id; sheet = false; editKey = null; addSkill = null; paint(); main.scrollTop = 0; } },
           pic(x, 44, kind), h("span", { class: "rwp-lt" }, h("b", null, x.name || "(no name)", SW.edit.has(K().file, x.id) ? h("i", { class: "rwp-dot", title: "Changed here, not in the game yet" }) : null), h("small", null, listLine(x, f))))),
-        !list.length ? h("p", { class: "rwp-none" }, q ? "Nothing with “" + q + "”." : "None yet.") : null)));
+        !list.length ? h("p", { class: "rwp-none" }, q ? "Nothing with “" + q + "”." : "None yet.") : null))].filter(Boolean));
   }
   function listLine(x, f) {
     if (kind === "actors") { const c = f.Classes && f.Classes[x.classId]; return (c ? c.name : "No class") + " · level " + (x.initialLevel || 1); }
+    if (kind === "skills") return M.skillKind(x) + " · " + M.skillCost(x) + " · " + M.skillScope(x);
     return M.summary(kind, x, f);
   }
-  function addNew() { const id = SW.edit.nextId(K().file), x = M.blank(kind, id); x.name = "New " + K().one; SW.edit.put(K().file, id, x, "New " + K().one); sel = id; q = ""; }
+  function addNew() { const id = SW.edit.nextId(K().file), x = M.blank(kind, id), t = curTab(); x.name = "New " + K().one;
+    if (t.id === "key") x.itypeId = 2; if (t.etypeId) x.etypeId = t.etypeId; SW.edit.put(K().file, id, x, "New " + K().one); sel = id; q = ""; }
   function copyOne() { const x = cur(); if (!x) return; const id = SW.edit.nextId(K().file), c = clone(x); c.id = id; c.name = x.name + " (copy)"; SW.edit.put(K().file, id, c, "New " + K().one + ": " + c.name); sel = id; }
 
   /* picture: a face where a character has one, their map sprite where not; icons from the game's icon sheet;
@@ -104,7 +127,7 @@
     const row = h("div", { class: "rwp-kv" + (wide ? " wide" : "") }, h("span", { class: "rwp-k" }, label));
     if (type === "bool") { row.append(h("button", { class: "rwp-v rwp-tog" + (v ? " on" : ""), title: "Click to switch", onclick: () => change(path, !v, label) }, h("i"), v ? (o && o.text) || "yes" : (o && o.off) || "no")); return row; }
     let text = v == null ? "" : String(v);
-    if (type === "select") { const hit = norm(o).find(p => p[0] === v); text = hit ? hit[1] : "(none)"; }
+    if (type === "select") { const hit = norm(o).find(p => p[0] === (v == null ? 0 : v)); text = hit ? hit[1] : "(none)"; }
     if (type === "num" && (v == null || v === "")) text = "0";
     const empty = text.trim() === "";
     const val = h("button", { class: "rwp-v" + (empty ? " empty" : "") + (type === "area" ? " para" : "") + (type === "num" ? " num" : ""), title: "Click to change", onclick: () => edit() }, empty ? "nothing yet" : text, o && o.unit && !empty ? h("small", null, " " + o.unit) : null);
@@ -142,7 +165,7 @@
     const x = cur();
     if (!x) { main.replaceChildren(h("div", { class: "rwp-emptypage" }, icon(KICON[kind], "big"), h("p", null, "No " + K().label.toLowerCase() + " yet."), kind !== "actors" ? h("button", { class: "btn solid", onclick: addNew }, icon("plus"), "New " + K().one) : null)); return; }
     const { f } = files(), body = [];
-    if (kind === "actors") body.push(...actorPage(x, f));
+    if (kind === "actors") { main.replaceChildren(actorSheet(x, f), h("div", { class: "rwp-grid" }, ...actorExtras(x, f), notesPanel(), detailsPanel(x))); return; }
     if (kind === "classes") body.push(...classPage(x, f));
     if (kind === "skills") body.push(...skillPage(x, f));
     if (kind === "items") body.push(...itemPage(x, f));
@@ -185,27 +208,161 @@
   }
   const levelOf = x => Math.max(1, Math.min(x.maxLevel || 99, shownLevel[x.id] || x.initialLevel || 1));
 
-  /* --- party member --- */
-  function actorPage(x, f) {
-    const L = levelOf(x), c = f.Classes && f.Classes[x.classId], sys = f.System;
-    const party = rows("actors"), scale = scaleOf(party.map(a => M.actorStats(f, a, L)));
-    const stats = panel("Stats", "at level " + L + ", with starting gear", meters(M.actorStats(f, x, L), scale, null, "a"),
-      foot("Numbers grow with the class" + (c ? " " + c.name + ": " : ". "), c ? link("open it to change them", () => go("classes", c.id)) : null, "."));
+  /* --- party member: the character sheet as the game shows it (CQ_CharSheet, gear menu A), every part editable ---
+     Nero 1 Jan 2027: "Make the sheets look like the ones in game, with editable parts." Same layout and palette as the
+     in-game sheet: party faces on top, picture left, stat meters with the gear part striped and skill cards in the
+     middle, gear slots with "Change ›" on the right. The sheet's own notetags (<CQ Sheet Title/Trait/Picture>,
+     <CQ Deck>) are written into the actor's note, so the game shows the same thing. */
+  function actorSheet(x, f) {
+    const L = levelOf(x), c = f.Classes && f.Classes[x.classId], party = rows("actors"), changed = SW.edit.has("Actors", x.id);
+    const top = h("div", { class: "cqs-top" },
+      h("div", { class: "cqs-faces" }, ...party.map(a => h("button", { class: "cqs-face" + (a.id === x.id ? " on" : ""), title: a.name, onclick: () => { if (a.id !== x.id) { sel = a.id; editKey = null; paint(); } } }, pic(a, 50, "actors")))),
+      h("span", { class: "cqs-hint" }, "click a face to switch friends"),
+      h("div", { class: "cqs-pages" }, ...[["main", "Character sheet"], ["cards", "Skill cards"], ["gear", "Change gear"]].map(([id, label]) =>
+        h("button", { class: sheetPage === id ? "on" : "", onclick: () => { sheetPage = id; editKey = null; paintPage(); } }, label))),
+      h("label", { class: "cqs-lv", title: "See them at any level (the game itself starts them at level " + (x.initialLevel || 1) + ")" }, h("span", null, "Lv"), h("b", null, String(L)),
+        h("input", { type: "range", min: 1, max: x.maxLevel || 99, value: L, oninput: e => { e.target.previousSibling.textContent = e.target.value; }, onchange: e => { shownLevel[x.id] = +e.target.value; paintPage(); } })));
+    const bar = changed ? h("div", { class: "cqs-changed" }, icon("pencil"), "Changed here, not in the game yet.", h("button", { class: "btn small ghost", onclick: () => SW.edit.revert("Actors", x.id) }, icon("undo"), "Undo my changes")) : null;
+    const body = sheetPage === "cards" ? [cardsPage(x, f, L)] : sheetPage === "gear" ? gearPage2(x, f, L) : [statsPanel(x, f, L, c), gearPanel(x, f)];
+    return h("section", { class: "cqs" + (sheetPage !== "main" ? " wide" : "") }, top, bar, h("div", { class: "cqs-body" }, picturePanel(x, f, L, c), ...body));
+  }
+  const setTag = (x, key, v, what) => change("note", M.setNoteTag(x.note, key, v), what, "Actors", x.id);
+  /* a piece of text on the sheet: reads as text, click to type, Enter or leaving keeps it, Esc puts it back */
+  function ed(text, empty, save, o) {
+    o = o || {}; const show = h("button", { class: "cqs-ed" + (text ? "" : " empty") + (o.cls ? " " + o.cls : ""), title: o.title || "Click to change", onclick: () => {
+      let closed = false; const input = o.multi ? h("textarea", { class: "cqs-in", rows: o.rows || 3 }, text || "") : h("input", { class: "cqs-in", value: text || "", placeholder: o.placeholder || "" });
+      const done = () => { if (closed || !input.isConnected) return; closed = true; if (input.value !== (text || "")) save(input.value); else input.replaceWith(show); };
+      input.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closed = true; input.replaceWith(show); } else if (e.key === "Enter" && (!o.multi || e.ctrlKey)) input.blur(); });
+      input.addEventListener("blur", done); show.replaceWith(input); input.focus(); input.select(); } }, text || empty);
+    return show;
+  }
+  /* left: the big picture (the sheet picture from img/pictures, else the battle sprite, the face, the map sprite), the
+     name, the title line and the trait */
+  function picturePanel(x, f, L, c) {
+    const title = M.noteTag(x.note, "CQ Sheet Title"), trait = M.noteTag(x.note, "CQ Sheet Trait"), picName = M.noteTag(x.note, "CQ Sheet Picture");
+    const name = h("input", { class: "cqs-name", value: x.name || "", placeholder: "Name", title: "Click to rename", onkeydown: e => { if (e.key === "Enter") e.target.blur(); }, onchange: e => change("name", e.target.value, "Renamed", "Actors", x.id) });
+    const picEdit = editKey === "pic" ? h("div", { class: "cqs-picedit" }, h("small", null, "Picture in img/pictures (no .png), empty = face"),
+        h("input", { class: "cqs-in", value: picName, placeholder: "e.g. Nero_stand", onkeydown: e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { editKey = null; paintPage(); } }, onblur: e => { editKey = null; if (e.target.value.trim() !== picName) setTag(x, "CQ Sheet Picture", e.target.value, "Sheet picture"); else paintPage(); } }))
+      : h("button", { class: "cqs-picb", title: picName ? "Sheet picture: " + picName + " (click to change)" : "Pick a standing picture for the sheet", onclick: () => { editKey = "pic"; paintPage(); const i = main.querySelector(".cqs-picedit input"); if (i) i.focus(); } }, icon("pencil"), picName ? "Picture" : "Add a picture");
+    return h("section", { class: "cqs-panel cqs-left" }, portrait(x, picName), picEdit,
+      h("div", { class: "cqs-plate" }, name,
+        h("div", { class: "cqs-title" }, ed(title, c ? c.name : "Add a title", v => setTag(x, "CQ Sheet Title", v, "Sheet title"), { title: "The line under the name (empty = the class name)", placeholder: c ? c.name : "", cls: c ? "dflt" : "" }), h("span", null, " · Lv " + L)),
+        h("div", { class: "cqs-trait" + (trait ? "" : " empty") }, h("b", null, "✦ Trait"), ed(trait, "Add a line about what makes them special", v => setTag(x, "CQ Sheet Trait", v, "Sheet trait"), { multi: true, rows: 2 }))));
+  }
+  function portrait(x, picName) {
+    const W = 520, H = 600, box = h("div", { class: "cqs-portrait" }), p = S.project;
+    const cv = () => { const c = h("canvas", { width: W, height: H }); box.replaceChildren(c); return c.getContext("2d"); };
+    const shadow = (g, cx, y, w) => { g.fillStyle = "rgba(58,42,28,.18)"; g.beginPath(); g.ellipse(cx, y, w * .34, w * .07, 0, 0, Math.PI * 2); g.fill(); };
+    const initials = () => box.replaceChildren(h("span", { class: "cqs-init", style: { background: SW.render.tint(x.name) } }, SW.render.initials(x.name)));
+    const sprite = () => { if (!x.characterName) return initials(); p.image("img/characters/" + x.characterName + ".png").then(img => { if (!img) return initials(); const g = cv(); g.imageSmoothingEnabled = false; shadow(g, W / 2, H * .86, W * .6);
+      SW.tiles.drawCharacter(g, img, { characterName: x.characterName, characterIndex: x.characterIndex | 0, direction: 2, pattern: 1 }, W * .14, H * .2, W * .72); box.classList.add("px"); }); };
+    const face = () => { if (!x.faceName) return sprite(); p.image("img/faces/" + x.faceName + ".png").then(img => { if (!img) return sprite(); const g = cv(), grid = !/^\$/.test(x.faceName) && !/^bust_/i.test(x.faceName) && Math.abs(img.width / img.height - 2) < .15;
+      const s = W * .82, dx = (W - s) / 2, dy = H * .12; g.imageSmoothingEnabled = true;
+      if (grid) { const cw = img.width / 4, ch = img.height / 2, i = x.faceIndex | 0; g.drawImage(img, (i % 4) * cw, Math.floor(i / 4) * ch, cw, ch, dx, dy, s, s); }
+      else { const sq = Math.min(img.width, img.height); g.drawImage(img, (img.width - sq) / 2, 0, sq, sq, dx, dy, s, s); } }); };
+    const battler = () => { if (!x.battlerName) return face(); p.image("img/sv_actors/" + x.battlerName + ".png").then(img => { if (!img) return face(); const g = cv(), fw = img.width / 9, fh = img.height / 6, k = Math.max(1, Math.floor(Math.min(W * .8 / fw, H * .7 / fh)));
+      g.imageSmoothingEnabled = false; shadow(g, W / 2, H * .86, fw * k); g.drawImage(img, 0, 0, fw, fh, (W - fw * k) / 2, H * .88 - fh * k, fw * k, fh * k); box.classList.add("px"); }); };
+    const picture = () => p.image("img/pictures/" + picName + ".png").then(img => { if (!img) return battler(); const g = cv(), k = Math.min(H * 1.02 / img.height, W * 1.2 / img.width);
+      g.imageSmoothingEnabled = true; g.drawImage(img, (W - img.width * k) / 2, H - img.height * k + H * .04, img.width * k, img.height * k); });
+    if (p) (picName ? picture : battler)(); else initials();
+    return box;
+  }
+  /* middle: stats as meters (class part, gear part striped), then the four skill cards */
+  function statsPanel(x, f, L, c) {
+    const st = M.sheetStats(f, x, L), crit = M.sheetCrit(f, x);
+    const row = (label, r, o) => { o = o || {}; const k = "st:" + (o.key != null ? o.key : r.i), pct = o.pct ? "%" : "";
+      const w = v => Math.max(0, Math.min(100, 100 * v / r.cap));
+      const num = editKey === k ? h("input", { class: "cqs-in cqs-numin", type: "number", value: r.total, onkeydown: e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { editKey = null; paintPage(); } },
+          onblur: e => { editKey = null; const v = +e.target.value; if (v !== r.total && c) change("params." + r.i, M.scaleRow(c.params[r.i], L, Math.max(0, v - r.gear)), "Changed " + label + " (class " + c.name + ")", "Classes", c.id); else paintPage(); } })
+        : o.ro || !c ? h("b", { class: "cqs-n ro" }, r.total + pct)
+        : h("button", { class: "cqs-n", title: "Click to change. It reshapes the class " + c.name + "'s curve, so everyone in that class changes too.", onclick: () => { editKey = k; paintPage(); const el = main.querySelector(".cqs-numin"); if (el) { el.focus(); el.select(); } } }, String(r.total));
+      const hint = o.hint != null ? o.hint : r.src.length ? r.src.map(g => g.name + " " + (g.value > 0 ? "+" : "") + g.value).join(" · ") : r.top ? "grows to " + r.top + " by level 99" : "";
+      return h("div", { class: "cqs-stat" }, h("span", { class: "cqs-sl" }, label),
+        h("span", { class: "cqs-meter" }, h("i", { class: "b", style: { width: w(Math.min(r.base, r.total)) + "%" } }), r.gear > 0 ? h("i", { class: "g", style: { width: w(r.gear) + "%" } }) : null, r.gear < 0 ? h("i", { class: "l", style: { width: w(-r.gear) + "%" } }) : null),
+        h("span", { class: "cqs-nn" }, num, r.gear ? h("small", { class: r.gear > 0 ? "up" : "down" }, (r.gear > 0 ? "+" : "") + r.gear + pct) : null),
+        hint ? h("small", { class: "cqs-hintl" }, hint) : null); };
+    const deck = M.deckOf(f, x, L), tagged = !!M.noteTag(x.note, "CQ Deck");
+    return h("section", { class: "cqs-panel cqs-mid" },
+      h("header", { class: "cqs-h" }, h("span", null, "Stats"), h("span", { class: "cqs-legend" }, h("i", { class: "b" }), x.name, h("i", { class: "g" }), "from gear")),
+      h("div", { class: "cqs-stats" }, ...st.map(r => row(r.label, r)), row("Crit", { i: 8, base: crit.base, gear: crit.gear, total: crit.total, cap: Math.max(50, crit.total * 1.2), top: 0, src: [] },
+        { pct: true, ro: true, key: "crit", hint: crit.gear > 0 ? "gear adds " + crit.gear + "%" : "chance of a critical hit (set by traits)" })),
+      c ? h("p", { class: "cqs-note" }, "Numbers come from the class ", h("button", { class: "rwp-link", onclick: () => go("classes", c.id) }, c.name), " at level " + L + ", plus their gear. Click one to change it.") : null,
+      h("header", { class: "cqs-h" }, h("span", null, "Skills"), tagged ? h("button", { class: "cqs-open ghost", title: "Show the first skills they learn again", onclick: () => setTag(x, "CQ Deck", "", "Skill cards") }, "first learned") : null,
+        h("button", { class: "cqs-open", onclick: () => { sheetPage = "cards"; paintPage(); } }, "Open the cards ›")),
+      h("div", { class: "cqs-deck" }, ...[0, 1, 2, 3].map(i => deckCard(x, f, L, deck, i))));
+  }
+  function deckCard(x, f, L, deck, i) {
+    const s = deck[i], k = "deck:" + i, c = f.Classes && f.Classes[x.classId], lv = s && c ? ((c.learnings || []).find(l => l.skillId === s.id) || {}).level : null;
+    if (editKey === k) { const known = M.learnedSkills(f, x, 99), others = rows("skills").filter(o => !known.includes(o));
+      return h("div", { class: "cqs-card on" }, h("select", { class: "cqs-in", onchange: e => saveDeck(x, f, L, deck, i, +e.target.value), onblur: () => { editKey = null; paintPage(); } },
+        h("option", { value: 0 }, s ? "(take " + s.name + " out)" : "Pick a skill…"), h("optgroup", { label: "They learn" }, ...known.map(o => h("option", { value: o.id, selected: s && o.id === s.id }, o.name))),
+        others.length ? h("optgroup", { label: "Other skills" }, ...others.map(o => h("option", { value: o.id }, o.name))) : null)); }
+    return h("button", { class: "cqs-card" + (s ? "" : " empty"), title: s ? "Click to swap " + s.name : "Click to put a skill here", onclick: () => { editKey = k; paintPage(); const el = main.querySelector(".cqs-card select"); if (el) el.focus(); } },
+      s ? [h("span", { class: "cqs-cic" }, pic(s, 34, "skills")), h("span", { class: "cqs-ct" }, h("b", null, s.name), h("small", null, M.skillKind(s) + " · " + M.skillCost(s))), lv ? h("span", { class: "cqs-clv" }, "Lv " + lv) : null]
+        : h("em", null, "— empty —"));
+  }
+  function saveDeck(x, f, L, deck, i, id) {
+    editKey = null; const ids = deck.map(s => s.id); if (id) ids[i] = id; else ids.splice(i, 1);
+    setTag(x, "CQ Deck", ids.filter((v, n, a) => v && a.indexOf(v) === n).slice(0, 4).join(","), "Skill cards");
+  }
+  /* right: the gear slots with "Change ›", then the About box */
+  const slotName = (f, slot) => ((f.System || {}).equipTypes || [])[slot + 1] || (slot === 0 ? "Weapon" : "Slot " + (slot + 1));
+  const statBits = g => (g && g.params ? g.params.map((v, i) => v ? M.PARAMS[i] + " " + (v > 0 ? "+" : "") + v : "").filter(Boolean).slice(0, 3).join(" · ") : "");
+  function gearPanel(x, f) {
+    const gear = (x.equips || []).map((eq, slot) => { const g = eq ? (slot === 0 ? f.Weapons : f.Armors)[eq] : null;
+      return h("div", { class: "cqs-slot" }, h("span", { class: "cqs-gic" }, g ? pic(g, 40, slot === 0 ? "weapons" : "armors") : null),
+        h("span", { class: "cqs-st" }, h("small", null, slotName(f, slot)), g ? h("button", { class: "rwp-link strong", title: "Open " + g.name, onclick: () => go(slot === 0 ? "weapons" : "armors", g.id) }, g.name) : h("em", null, "— empty —"), g ? h("span", { class: "cqs-bits" }, statBits(g)) : null),
+        h("button", { class: "cqs-change", onclick: () => { sheetPage = "gear"; gearSlot = slot; paintPage(); } }, "Change ›")); });
+    return h("section", { class: "cqs-panel cqs-right" }, h("header", { class: "cqs-h" }, h("span", null, "Gear"), h("small", null, "what they start with")), h("div", { class: "cqs-slots" }, ...gear),
+      h("div", { class: "cqs-about" }, h("b", null, "About"), ed(x.profile || "", "Add a few words about them", v => change("profile", v, "Profile", "Actors", x.id), { multi: true, rows: 4, title: "The profile line (Ctrl+Enter keeps it)" })));
+  }
+  /* Skill cards page: every skill their class teaches, as big cards; click one to put it in or take it out of the deck */
+  function cardsPage(x, f, L) {
+    const c = f.Classes && f.Classes[x.classId], deck = M.deckOf(f, x, L), ids = deck.map(s => s.id);
+    const list = c ? (c.learnings || []).slice().sort((a, b) => a.level - b.level).filter((l, n, a) => a.findIndex(o => o.skillId === l.skillId) === n) : [];
+    const toggle = id => { const n = ids.slice(), at = n.indexOf(id); if (at >= 0) n.splice(at, 1); else if (n.length < 4) n.push(id); else return SW.toast("The sheet holds four cards: take one out first.");
+      setTag(x, "CQ Deck", n.join(","), "Skill cards"); };
+    const card = l => { const s = f.Skills && f.Skills[l.skillId]; if (!s) return null; const at = ids.indexOf(s.id);
+      return h("div", { class: "cqs-big" + (at >= 0 ? " in" : "") + (l.level > L ? " later" : "") },
+        h("button", { class: "cqs-bigb", title: at >= 0 ? "Take it out of the deck" : "Put it in the deck", onclick: () => toggle(s.id) },
+          h("span", { class: "cqs-badge" }, at >= 0 ? "In the deck · " + (at + 1) : l.level > L ? "at level " + l.level : "Lv " + l.level),
+          h("span", { class: "cqs-bigic" }, pic(s, 56, "skills")), h("b", null, s.name), h("small", null, M.skillKind(s) + " · " + M.skillCost(s) + " · " + M.skillScope(s)),
+          h("p", null, s.description || M.summary("skills", s, f)), s.damage && s.damage.type ? h("code", null, M.formulaWords(s.damage.formula)) : null),
+        h("button", { class: "rwp-link", onclick: () => go("skills", s.id) }, "Open the skill page ›")); };
+    return h("section", { class: "cqs-panel cqs-cards" }, h("header", { class: "cqs-h" }, h("span", null, "Skill cards"), h("small", null, (c ? "everything " + c.name + " learns · " : "") + "the first four in the deck show on the sheet"),
+        h("button", { class: "cqs-open", onclick: () => { sheetPage = "main"; paintPage(); } }, "‹ Back to the sheet")),
+      list.length ? h("div", { class: "cqs-bigs" }, ...list.map(card)) : h("p", { class: "rwp-none" }, c ? "The class " + c.name + " learns nothing yet." : "No class yet, so no skills."),
+      c ? addSkillRow(c, f) : null);
+  }
+  /* Change gear page: the slots, then what can go in the picked one with what it would change */
+  function gearPage2(x, f, L) {
+    const eq = x.equips || [], slot = Math.min(gearSlot, Math.max(0, eq.length - 1)), pool = M.slotPool(f, slot), k = slot === 0 ? "weapons" : "armors";
+    const slots = h("section", { class: "cqs-panel cqs-mid" }, h("header", { class: "cqs-h" }, h("span", null, "Slots"), h("button", { class: "cqs-open", onclick: () => { sheetPage = "main"; paintPage(); } }, "‹ Back to the sheet")),
+      h("div", { class: "cqs-slots" }, ...eq.map((id, n) => { const g = id ? (n === 0 ? f.Weapons : f.Armors)[id] : null;
+        return h("button", { class: "cqs-slot pick" + (n === slot ? " on" : ""), onclick: () => { gearSlot = n; paintPage(); } }, h("span", { class: "cqs-gic" }, g ? pic(g, 40, n === 0 ? "weapons" : "armors") : null),
+          h("span", { class: "cqs-st" }, h("small", null, slotName(f, n)), g ? h("b", null, g.name) : h("em", null, "— empty —"), g ? h("span", { class: "cqs-bits" }, statBits(g)) : null)); })),
+      h("p", { class: "cqs-note" }, "This is the gear they start the game with."));
+    const delta = id => M.gearSwap(f, x, slot, id).map((d, i) => d ? h("span", { class: d > 0 ? "up" : "down" }, M.PARAMS[i] + " " + (d > 0 ? "+" : "") + d) : null).filter(Boolean);
+    const line = (g, id) => h("button", { class: "cqs-cand" + ((eq[slot] || 0) === id ? " on" : ""), onclick: () => change("equips." + slot, id, "Starting gear", "Actors", x.id) },
+      h("span", { class: "cqs-gic" }, g ? pic(g, 36, k) : null), h("span", { class: "cqs-st" }, h("b", null, g ? g.name : "Nothing"), h("span", { class: "cqs-delta" }, ...(((eq[slot] || 0) === id) ? [h("em", null, "wearing it")] : delta(id)))),
+      g ? h("small", { class: "cqs-price" }, (g.price || 0) + " gold") : null);
+    const list = h("section", { class: "cqs-panel cqs-right" }, h("header", { class: "cqs-h" }, h("span", null, slotName(f, slot)), h("small", null, "click one to wear it")),
+      h("div", { class: "cqs-cands" }, line(null, 0), ...pool.map(g => line(g, g.id))),
+      !pool.length ? h("p", { class: "rwp-none" }, "Nothing for this slot yet.") : null);
+    return [slots, list];
+  }
+  /* below the sheet: what the game sheet doesn't show */
+  function actorExtras(x, f) {
+    const L = levelOf(x), c = f.Classes && f.Classes[x.classId];
     const learn = c ? (c.learnings || []).slice().sort((a, b) => a.level - b.level) : [];
-    const skills = panel("Skills", "what they learn, by level",
+    const skills = panel("Skills by level", c ? "from the class " + c.name : null,
       learn.length ? h("div", { class: "rwp-skills" }, ...learn.map(l => skillRow(f, l, L))) : h("p", { class: "rwp-none" }, c ? "The class " + c.name + " learns nothing yet." : "No class yet, so no skills."),
       c ? addSkillRow(c, f) : null);
-    const slots = (x.equips || []).map((eq, slot) => { const name = slot === 0 ? "weapons" : "armors", pool = slot === 0 ? f.Weapons : f.Armors, k = "eq:" + slot, g = eq && pool && pool[eq];
-      const label = (sys.equipTypes || [])[slot + 1] || (slot === 0 ? "Weapon" : "Slot " + (slot + 1));
-      if (editKey === k) return h("div", { class: "rwp-slot on" }, h("small", null, label), h("select", { class: "field rwp-in", onchange: e => change("equips." + slot, +e.target.value, "Starting gear"), onblur: () => { editKey = null; paintPage(); } }, ...opts(pool, "nothing").map(o => h("option", { value: o[0], selected: o[0] === eq }, o[1]))));
-      return h("button", { class: "rwp-slot", title: "Click to change", onclick: () => { editKey = k; paintPage(); const s = main.querySelector(".rwp-slot select"); if (s) s.focus(); } }, h("small", null, label),
-        g ? h("span", { class: "rwp-slotv" }, pic(g, 28, name), h("b", null, g.name)) : h("em", null, "nothing yet")); });
-    const gear = panel("Gear they start with", null, h("div", { class: "rwp-slots" }, ...slots), foot("Click a slot to change it."));
     const story = [...new Map((files().used["actors:" + x.id] || []).map(w => [w.mapId + ":" + w.eventId, w])).values()];
-    const inStory = panel("In the story", null, story.length ? h("ul", { class: "rwp-story" }, ...story.map(w => h("li", null, h("button", { class: "rwp-link strong", onclick: () => w.mapId ? SW.go({ mapId: w.mapId, eventId: w.eventId, page: w.page }) : null }, w.eventName || "An event"), ", " + (w.mapName || ""))))
+    const inStory = panel("In the story", story.length ? "in " + story.length + " scene" + (story.length === 1 ? "" : "s") : null, story.length ? h("ul", { class: "rwp-story" }, ...story.map(w => h("li", null, h("button", { class: "rwp-link strong", onclick: () => w.mapId ? SW.go({ mapId: w.mapId, eventId: w.eventId, page: w.page }) : null }, w.eventName || "An event"), ", " + (w.mapName || ""))))
       : h("p", { class: "rwp-none" }, "No lines with their face yet."), story.length ? foot("Click one to open it on the map.") : null);
-    const about = panel("About", null, kvs(kv("Nickname", "nickname", "text"), kv("Class", "classId", "select", opts(f.Classes)), kv("Starts at level", "initialLevel", "num"), kv("Highest level", "maxLevel", "num"), kv("Profile", "profile", "area")));
-    return [stats, skills, gear, inStory, about];
+    const about = panel("Details", null, kvs(kv("Nickname", "nickname", "text"), kv("Class", "classId", "select", opts(f.Classes)), kv("Starts at level", "initialLevel", "num"), kv("Highest level", "maxLevel", "num")));
+    return [skills, inStory, about];
   }
   function skillRow(f, l, L, onEdit) {
     const s = f.Skills && f.Skills[l.skillId]; if (!s) return null;
@@ -261,15 +418,43 @@
           h("button", { class: "btn small solid", onclick: () => change("params." + curveParam, M.curve(start, end, bend), "Reshaped " + M.PARAMS[curveParam]) }, "Apply"))));
   }
 
-  /* --- skill --- */
+  /* --- skill: the card as the game shows it, who learns it, which monsters use it, then the numbers ---
+     Nero 1 Jan 2027: "The skills tab can be improved too." */
   function skillPage(x, f) {
-    const sys = f.System;
+    const sys = f.System, used = files().used["skills:" + x.id] || [];
+    const card = h("section", { class: "panel rwp-panel rwp-cardp" }, h("header", null, h("h3", null, "As a card"), h("span", { class: "rwp-sub" }, "how the character sheet shows it")),
+      h("div", { class: "cqs cqs-mini" }, h("div", { class: "cqs-big in" }, h("div", { class: "cqs-bigb" },
+        h("span", { class: "cqs-badge" }, x.stypeId ? M.typeName(sys, "skillTypes", x.stypeId, "Type") : "Basic"), h("span", { class: "cqs-bigic" }, pic(x, 56, "skills")), h("b", null, x.name || "(no name)"),
+        h("small", null, M.skillKind(x) + " · " + M.skillCost(x) + " · " + M.skillScope(x)), h("p", null, x.description || "No description yet."),
+        x.damage && x.damage.type ? h("code", null, M.formulaWords(x.damage.formula)) : null))));
+    /* who learns it: each class at its level, with the party members in that class */
+    const learn = used.filter(w => w.how === "learned"), taught = used.filter(w => w.how === "taught by");
+    const who = panel("Who learns it", null, learn.length || taught.length ? h("div", { class: "rwp-rows" },
+        ...learn.map(w => { const members = rows("actors").filter(a => a.classId === w.classId);
+          return h("div", { class: "rwp-learn" }, h("button", { class: "rwp-tag link", onclick: () => go("classes", w.classId) }, icon("classes"), w.className), h("span", { class: "rwp-when" }, w.level <= 1 ? "from the start" : "at level " + w.level),
+            h("span", { class: "rwp-people mini" }, ...members.map(a => h("button", { class: "rwp-person", title: a.name, onclick: () => { sheetPage = "main"; go("actors", a.id); } }, pic(a, 30, "actors"), h("b", null, a.name))))); }),
+        ...taught.map(w => h("div", { class: "rwp-learn" }, h("span", { class: "rwp-tag" }, icon("package"), w.fromName), h("span", { class: "rwp-when" }, "teaches it")))) : h("p", { class: "rwp-none" }, "No class learns it yet."),
+      learnAdd(x, f));
+    /* monsters that use it, with how often */
+    const foes = rows("enemies").map(e => { const acts = e.actions || [], total = acts.reduce((s, a) => s + (a.rating || 0), 0) || 1, mine = acts.filter(a => a.skillId === x.id);
+      return mine.length ? { e, share: Math.round(100 * mine.reduce((s, a) => s + (a.rating || 0), 0) / total) } : null; }).filter(Boolean);
+    const monsters = foes.length ? panel("Monsters that use it", null, h("div", { class: "rwp-rows" }, ...foes.map(o => h("button", { class: "rwp-row", onclick: () => go("enemies", o.e.id) }, pic(o.e, 32, "enemies"), h("b", null, o.e.name), h("span", { class: "rwp-when" }, "about " + o.share + "% of its turns"))))) : null;
     const about = panel("About", null, kvs(kv("Description", "description", "area"), kv("Skill type", "stypeId", "select", types(sys.skillTypes, "Basic")), kv("MP cost", "mpCost", "num"), kv("TP cost", "tpCost", "num"),
-      kv("On whom", "scope", "select", M.SCOPES), kv("Can be used", "occasion", "select", M.OCCASIONS), kv("Battle message", "message1", "text", { wide: true })));
+      kv("On whom", "scope", "select", M.SCOPES), kv("Can be used", "occasion", "select", M.OCCASIONS), kv("Hits as", "hitType", "select", M.HIT), kv("Success", "successRate", "num", { unit: "%" }), kv("Battle message", "message1", "text", { wide: true })));
     const dmg = x.damage || {};
-    const damage = panel("Damage", null, kvs(kv("Kind", "damage.type", "select", M.DAMAGE), dmg.type ? kv("Spread", "damage.variance", "num", { unit: "%" }) : null, dmg.type ? kv("Can be critical", "damage.critical", "bool") : null, dmg.type ? kv("Formula", "damage.formula", "text", { wide: true }) : null),
+    const damage = panel("Damage", dmg.type ? M.formulaWords(dmg.formula) : null, kvs(kv("Kind", "damage.type", "select", M.DAMAGE), dmg.type ? kv("Spread", "damage.variance", "num", { unit: "%" }) : null, dmg.type ? kv("Can be critical", "damage.critical", "bool") : null, dmg.type ? kv("Formula", "damage.formula", "text", { wide: true }) : null),
       formulaCheck(x, f));
-    return [about, damage, panel("Extra effects", null, effects(x, f))];
+    return [card, who, damage, about, monsters, panel("Extra effects", null, effects(x, f))];
+  }
+  /* teach this skill to a class at a level, from the skill's own page */
+  function learnAdd(x, f) {
+    const classes = rows("classes"); if (!classes.length) return null;
+    if (addSkill !== "s" + x.id) return h("button", { class: "rwp-add", onclick: () => { addSkill = "s" + x.id; paintPage(); } }, icon("plus"), "Teach it to a class");
+    let cid = classes[0].id, lv = 1;
+    return h("div", { class: "rwp-addrow" }, h("select", { class: "field rwp-in", onchange: e => { cid = +e.target.value; } }, ...classes.map(c => h("option", { value: c.id }, c.name))),
+      h("span", null, "at level"), h("input", { class: "field rwp-in", type: "number", min: 1, max: 99, value: lv, style: { width: "70px" }, oninput: e => { lv = +e.target.value || 1; } }),
+      h("button", { class: "btn small solid", onclick: () => { addSkill = null; const c = SW.edit.get("Classes", cid); change("learnings", (c.learnings || []).concat([{ level: lv, skillId: x.id, note: "" }]), "Learns " + x.name, "Classes", cid); } }, "Add"),
+      h("button", { class: "btn small ghost", onclick: () => { addSkill = null; paintPage(); } }, "Cancel"));
   }
   /* --- item --- */
   function itemPage(x, f) {
@@ -380,7 +565,8 @@
     if (kind === "actors" || kind === "classes") return null;
     const { used } = files(), uk = kind + ":" + x.id;
     const once = ws => { const seen = new Map(); ws.forEach(w => { const t = M.usedText(w), o = seen.get(t); o ? o.n++ : seen.set(t, { w, n: 1 }); }); return [...seen.entries()].map(([t, o]) => Object.assign({}, o.w, { _t: t + (o.n > 1 ? " ×" + o.n : "") })); };
-    const list = once(used[uk] || []);
+    const list = once((used[uk] || []).filter(w => kind !== "skills" || (w.how !== "learned" && w.how !== "used by" && w.how !== "taught by")));
+    if (kind === "skills" && !list.length) return null;
     const troopUse = kind === "enemies" ? once([...new Set((used["enemies:" + x.id] || []).map(w => w.troopId))].flatMap(t => used["troops:" + t] || [])) : [];
     const goTo = w => { if (w.how === "roams" && SW.views.battles && SW.views.battles.openMap) SW.views.battles.openMap(w.mapId); else if (w.mapId && w.eventId) SW.go({ mapId: w.mapId, eventId: w.eventId, page: w.page }); else if (w.mapId) SW.go({ mapId: w.mapId });
       else if (w.enemyId) go("enemies", w.enemyId); else if (w.classId) go("classes", w.classId); else if (w.actorId) go("actors", w.actorId);
