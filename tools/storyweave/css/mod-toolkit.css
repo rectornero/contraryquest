@@ -464,3 +464,151 @@ button.rwp-v:hover{background:rgba(35,48,90,.06);box-shadow:inset 0 0 0 1px var(
 .rwp .tk-foot{font-size:13.5px;color:var(--ink2)}
 .rwp-me .mk-props{width:340px}
 .rwp-me .mk-row input[type=number].field{max-width:74px}
+
+/* ===== Character sheet in the game's look (1 Jan 2027, Nero: "make the sheets look like the ones in game, with
+   editable parts"). Same palette and layout as CQ_CharSheet (gear menu A): dark backdrop, parchment panels, ink text,
+   teal meters with the gear part striped gold. Squared like the rest of the Weaver. ===== */
+.cqs{--gp:#f1e6cc;--gp2:#e2d2ad;--ge:#c9b285;--gi:#3a2a1c;--gi2:#6e5a44;--gi3:#9c876a;--gg:#b8862b;--ggl:#e0b85a;--ggd:#8a6218;--gmb:#d6c49b;--gm:#3f6f6a;--gga:#d7a73c;--ggb:#a57a1e;--gup:#4f8a3c;--gdn:#a8432f;
+  background:radial-gradient(120% 90% at 30% 0%,#3a2c20 0%,#2b2119 45%,#16110c 100%);border-radius:4px;padding:12px 16px 16px;color:var(--gi);box-shadow:0 6px 20px rgba(22,17,12,.25)}
+.cqs-top{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.cqs-faces{display:flex;gap:8px}
+.cqs-face{border:0;padding:0;background:transparent;border-radius:4px;opacity:.62;transition:opacity .12s}
+.cqs-face .rwp-pic{box-shadow:0 0 0 1.5px rgba(241,230,204,.45)}
+.cqs-face:hover{opacity:.9}
+.cqs-face.on{opacity:1}.cqs-face.on .rwp-pic{box-shadow:0 0 0 2.5px var(--ggl),0 0 14px rgba(224,184,90,.45)}
+.cqs-hint{font:600 14px "Alegreya Sans";color:var(--ggl);opacity:.85}
+.cqs-pages{margin-left:auto;display:flex;border:1.5px solid var(--ggl);border-radius:4px;overflow:hidden}
+.cqs-pages button{border:0;border-right:1.5px solid var(--ggl);background:transparent;color:var(--ggl);font:700 14px "Alegreya Sans";padding:5px 12px}
+.cqs-pages button:last-child{border-right:0}
+.cqs-pages button.on{background:var(--ggl);color:#2b2119}
+.cqs-pages button:not(.on):hover{background:rgba(224,184,90,.14)}
+.cqs-lv{display:flex;align-items:center;gap:8px;color:var(--gp);font:700 14px "Alegreya Sans";background:rgba(241,230,204,.08);border:1.5px solid rgba(241,230,204,.25);border-radius:4px;padding:4px 10px}
+.cqs-lv b{font:800 20px Alegreya;min-width:26px;text-align:right}
+.cqs-lv input{width:140px;accent-color:var(--ggl)}
+.cqs-changed{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;color:var(--ggl);font-size:14.5px}
+.cqs-changed .btn{color:var(--gp);border-color:rgba(241,230,204,.4);background:transparent}
+.cqs-body{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.cqs-panel{background:linear-gradient(180deg,#f6eedb,#eadcb8);border:1.5px solid var(--ge);border-radius:4px;padding:14px 16px;min-width:0;box-shadow:inset 0 0 0 1px rgba(255,250,236,.6)}
+.cqs.wide .cqs-cards{grid-column:span 2}
+.cqs-h{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.cqs-h>span:first-child{font:800 13.5px "Alegreya Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--ggd)}
+.cqs-h small{font-size:13.5px;color:var(--gi2)}
+.cqs-legend{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--gi2)}
+.cqs-legend i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-left:6px}
+.cqs-legend i.b,.cqs-meter i.b{background:var(--gm)}
+.cqs-legend i.g,.cqs-meter i.g{background:repeating-linear-gradient(135deg,var(--gga) 0 4px,var(--ggb) 4px 7px)}
+.cqs-meter i.l{background:repeating-linear-gradient(45deg,rgba(168,67,47,.3) 0 4px,var(--gdn) 4px 6px)}
+.cqs-open{margin-left:auto;border:0;background:transparent;color:var(--ggd);font:800 15px "Alegreya Sans";padding:2px 4px;border-radius:3px}
+.cqs-open:hover{background:rgba(184,134,43,.16)}
+.cqs-open.ghost{margin-left:auto;font-weight:600;font-size:13.5px;color:var(--gi2);text-decoration:underline}
+.cqs-open.ghost+.cqs-open{margin-left:0}
+/* left: picture and name plate */
+.cqs-left{display:flex;flex-direction:column;padding:0;overflow:hidden;position:relative;background:radial-gradient(70% 55% at 50% 38%,rgba(224,184,90,.45),rgba(224,184,90,0) 70%),linear-gradient(180deg,#f4ead2,#d9c59a)}
+.cqs-portrait{flex:1;min-height:300px;display:grid;place-items:center;position:relative}
+.cqs-portrait canvas{width:100%;height:100%;max-height:430px;object-fit:contain;display:block}
+.cqs-portrait.px canvas{image-rendering:pixelated}
+.cqs-init{width:150px;height:150px;border-radius:4px;display:grid;place-items:center;color:#fff;font:800 64px Alegreya}
+.cqs-picb{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ge);border-radius:3px;background:rgba(246,238,219,.85);color:var(--gi2);font:600 13px "Alegreya Sans";padding:3px 8px;opacity:.75}
+.cqs-picb:hover{opacity:1;color:var(--gi);border-color:var(--ggd)}
+.cqs-picb .rwp-ic{width:14px;height:14px}
+.cqs-picedit{position:absolute;top:10px;left:10px;right:10px;background:var(--gp);border:1.5px solid var(--ggd);border-radius:4px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.cqs-picedit small{font-size:12.5px;color:var(--gi2)}
+.cqs-plate{padding:10px 16px 16px;background:linear-gradient(180deg,rgba(241,230,204,0),rgba(241,230,204,.92) 30%,#e2d2ad)}
+.cqs-name{display:block;width:100%;border:0;background:transparent;outline:none;font:800 40px/1.05 Alegreya;color:var(--gi);padding:0;border-bottom:2px dashed transparent}
+.cqs-name:hover,.cqs-name:focus{border-bottom-color:var(--ge)}
+.cqs-title{font:500 18px "Alegreya Sans";color:var(--gi2);display:flex;align-items:baseline;gap:2px;margin:2px 0 10px}
+.cqs-ed{border:0;background:transparent;padding:0 2px;margin:0 -2px;font:inherit;color:inherit;text-align:left;border-radius:3px;border-bottom:1.5px dashed transparent;cursor:text}
+.cqs-ed:hover{border-bottom-color:var(--ge);background:rgba(255,250,236,.5)}
+.cqs-ed.empty{color:var(--gi3);font-style:italic}
+.cqs-ed.dflt.empty{color:inherit;font-style:normal}
+.cqs-in{font:inherit;color:var(--gi);background:#fffaf0;border:1.5px solid var(--ggd);border-radius:3px;padding:3px 6px;width:100%;outline:none}
+textarea.cqs-in{resize:vertical;line-height:1.35}
+.cqs-trait{border:1.5px solid var(--gg);background:rgba(241,230,204,.85);border-radius:4px;padding:7px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.cqs-trait b{font:800 15.5px "Alegreya Sans";color:var(--ggd)}
+.cqs-trait .cqs-ed{font-size:15.5px;line-height:1.3;color:var(--gi)}
+.cqs-trait.empty{border-style:dashed;background:rgba(241,230,204,.45)}
+/* middle: stats */
+.cqs-stats{display:flex;flex-direction:column;gap:1px}
+.cqs-stat{display:grid;grid-template-columns:100px 1fr 86px;align-items:center;column-gap:12px;padding:3px 0}
+.cqs-sl{font:700 16px "Alegreya Sans";color:var(--gi)}
+.cqs-meter{height:12px;background:var(--gmb);border:1px solid rgba(58,42,28,.25);border-radius:2px;display:flex;overflow:hidden}
+.cqs-meter i{display:block;height:100%}
+.cqs-nn{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;white-space:nowrap}
+.cqs-n{border:0;background:transparent;padding:0 3px;font:800 19px Alegreya;color:var(--gi);border-radius:3px;border-bottom:1.5px dashed transparent;cursor:text}
+.cqs-n:hover{border-bottom-color:var(--ggd);background:rgba(255,250,236,.6)}
+.cqs-n.ro{cursor:default}
+.cqs-nn small{font:800 13.5px "Alegreya Sans"}.cqs-nn small.up{color:var(--ggd)}.cqs-nn small.down{color:var(--gdn)}
+.cqs-numin{width:80px;font:800 17px Alegreya;text-align:right;padding:1px 4px}
+.cqs-hintl{grid-column:2/4;font-size:13px;color:var(--gi3);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqs-note{font-size:14px;color:var(--gi2);margin:8px 0 14px}
+.cqs-note .rwp-link{color:var(--ggd)}
+.cqs-deck{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cqs-card{display:flex;align-items:center;gap:10px;text-align:left;border:1.2px solid var(--ge);border-radius:4px;background:rgba(255,250,236,.6);padding:8px 10px;color:var(--gi);min-height:58px;position:relative}
+.cqs-card:hover,.cqs-card.on{border-color:var(--gg);background:#fbf3df;box-shadow:0 0 0 1.5px var(--gg)}
+.cqs-card.empty{justify-content:center;border-style:dashed;color:var(--gi3)}
+.cqs-card select{width:100%}
+.cqs-cic .rwp-pic,.cqs-gic .rwp-pic{box-shadow:0 0 0 1px var(--ge)}
+.cqs-ct{display:flex;flex-direction:column;min-width:0}
+.cqs-ct b{font:800 16.5px Alegreya;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqs-ct small{font-size:13.5px;color:var(--gi2)}
+.cqs-clv{position:absolute;top:6px;right:8px;font:700 12.5px "Alegreya Sans";color:var(--gi2)}
+/* right: gear */
+.cqs-slots{display:flex;flex-direction:column;gap:8px}
+.cqs-slot{display:flex;align-items:center;gap:12px;border:1.2px solid var(--ge);border-radius:4px;background:rgba(255,250,236,.6);padding:8px 10px;text-align:left;color:var(--gi);width:100%}
+.cqs-slot.pick:hover,.cqs-slot.on{border-color:var(--gg);background:#fbf3df;box-shadow:0 0 0 1.5px var(--gg)}
+.cqs-gic{width:44px;height:44px;flex:none;border-radius:4px;background:linear-gradient(180deg,var(--ggl),var(--gga));border:1px solid var(--ggd);display:grid;place-items:center}
+.cqs-st{flex:1;min-width:0;display:flex;flex-direction:column}
+.cqs-st small{font:800 12px "Alegreya Sans";letter-spacing:.1em;text-transform:uppercase;color:var(--gi2)}
+.cqs-st b,.cqs-st .rwp-link.strong{font:800 17px Alegreya;color:var(--gi);text-align:left}
+.cqs-st em{font:italic 16px Alegreya;color:var(--gi3)}
+.cqs-bits{font-size:13.5px;color:var(--ggd);font-weight:600}
+.cqs-change{flex:none;border:1.5px solid var(--ggd);border-radius:4px;background:rgba(241,230,204,.6);color:var(--ggd);font:800 14px "Alegreya Sans";padding:4px 10px}
+.cqs-change:hover{background:var(--ggd);color:var(--gp)}
+.cqs-about{margin-top:12px;border:1.2px solid var(--ge);border-radius:4px;background:rgba(255,250,236,.35);padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+.cqs-about b{font:800 14px "Alegreya Sans";color:var(--ggd)}
+.cqs-about .cqs-ed{font-size:15.5px;line-height:1.35}
+/* skill cards page */
+.cqs-bigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cqs-big{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cqs-big>.rwp-link{font-size:13.5px;color:var(--ggd)}
+.cqs-bigb{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:2px solid var(--ge);border-radius:4px;background:linear-gradient(180deg,#fbf4e2,#eadbb6);padding:12px 12px 14px;color:var(--gi);position:relative;min-height:232px}
+.cqs-bigb:hover{border-color:var(--gg)}
+.cqs-big.in .cqs-bigb{border-color:var(--gg);box-shadow:0 0 0 2px var(--ggl),0 4px 12px rgba(138,98,24,.25)}
+.cqs-big.later .cqs-bigb{opacity:.6}
+.cqs-badge{align-self:stretch;font:800 12px "Alegreya Sans";letter-spacing:.06em;text-transform:uppercase;color:var(--gi2);text-align:left}
+.cqs-big.in .cqs-badge{color:var(--ggd)}
+.cqs-bigic{margin:4px 0}
+.cqs-bigb b{font:800 19px Alegreya}
+.cqs-bigb small{font-size:13.5px;color:var(--gi2)}
+.cqs-bigb p{font-size:14.5px;line-height:1.3;margin:4px 0 0}
+.cqs-bigb code{font:600 13px "Alegreya Sans";color:var(--ggd);background:rgba(184,134,43,.12);border-radius:3px;padding:1px 6px;margin-top:auto}
+.cqs-cards .rwp-add{color:var(--ggd)}
+.cqs-cards .rwp-addrow{margin-top:12px}
+/* change gear page */
+.cqs-cands{display:flex;flex-direction:column;gap:6px}
+.cqs-cand{display:flex;align-items:center;gap:10px;border:1.2px solid var(--ge);border-radius:4px;background:rgba(255,250,236,.6);padding:6px 10px;text-align:left;color:var(--gi);width:100%}
+.cqs-cand:hover{border-color:var(--gg);background:#fbf3df}
+.cqs-cand.on{border-color:var(--gm);box-shadow:0 0 0 1.5px var(--gm)}
+.cqs-cand .cqs-gic{width:40px;height:40px}
+.cqs-delta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;font-weight:700}
+.cqs-delta .up{color:var(--gup)}.cqs-delta .down{color:var(--gdn)}.cqs-delta em{font:italic 600 13.5px "Alegreya Sans";color:var(--gm)}
+.cqs-price{flex:none;font-size:13px;color:var(--gi2)}
+.rwp-db .cqs+.rwp-grid{margin-top:2px}
+@media (max-width:1250px){.cqs-body{grid-template-columns:minmax(220px,.8fr) minmax(0,1.3fr)}.cqs-right{grid-column:1/3}.cqs.wide .cqs-cards{grid-column:2}}
+/* database side: more page tabs (Items by kind and slot) and narrowing chips (1 Jan 2027) */
+.rwp-tabs.many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rwp-tabs.many .rwp-tab{font-size:14px;padding:5px 4px;gap:4px;min-width:0}.rwp-tabs.many .rwp-ic{width:15px;height:15px}
+.rwp-tab span{overflow:hidden;text-overflow:ellipsis}
+.rwp-chipbar{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 10px}
+.rwp-fchip{border:1px solid var(--rule);border-radius:3px;background:var(--panel2);font:600 13.5px "Alegreya Sans";color:var(--ink);padding:2px 8px}
+.rwp-fchip small{color:var(--ink3);font-weight:500}
+.rwp-fchip:hover{border-color:var(--ink3)}
+.rwp-fchip.on{background:var(--woad);border-color:var(--woad);color:#fff}.rwp-fchip.on small{color:#DCE6F3}
+/* skill page */
+.rwp-cardp .cqs-mini{padding:14px;display:flex;justify-content:center}
+.rwp-cardp .cqs-mini .cqs-big{width:260px}
+.rwp-cardp .cqs-mini .cqs-bigb{cursor:default;min-height:0}
+.rwp-learn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--rule2)}
+.rwp-people.mini{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.rwp-people.mini .rwp-person{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;border:1px solid var(--rule);border-radius:3px;background:var(--panel2)}
+.rwp-people.mini .rwp-person b{font-size:14.5px}

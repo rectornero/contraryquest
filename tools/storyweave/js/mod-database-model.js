@@ -243,7 +243,83 @@
     return row;
   }
 
+  /* ---------- the in-game character sheet (CQ_CharSheet on the menu-test branch) in the same words ----------
+     Notetags it reads from an actor's note: <CQ Sheet Picture: name>, <CQ Sheet Title: text>, <CQ Sheet Trait: text>,
+     <CQ Deck: 3,5,8,10>. Meters are measured against the class's level-99 value; the gear part is what the gear adds. */
+  const tagRe = key => new RegExp("<" + key.trim().split(/\s+/).join("\\s+") + "\\s*:\\s*([^>]*)>", "i");
+  function noteTag(note, key) { const m = String(note || "").match(tagRe(key)); return m ? m[1].trim() : ""; }
+  function setNoteTag(note, key, value) {
+    note = String(note || ""); const v = String(value == null ? "" : value).replace(/[<>\r\n]+/g, " ").replace(/\s+/g, " ").trim(), re = tagRe(key);
+    if (!v) return note.replace(new RegExp("[ \\t]*" + re.source + "[ \\t]*\\r?\\n?", "i"), "").replace(/\s+$/, "");
+    const tag = "<" + key + ": " + v + ">";
+    return re.test(note) ? note.replace(re, tag) : (note.trim() ? note.replace(/\s+$/, "") + "\n" : "") + tag;
+  }
+  const gearOf = (f, actor) => (actor.equips || []).map((eq, slot) => eq ? (slot === 0 ? f.Weapons && f.Weapons[eq] : f.Armors && f.Armors[eq]) : null);
+  /* the skills a party member knows at a level: their class's learnings up to it, in level order, no repeats */
+  function learnedSkills(f, actor, level) {
+    const c = f.Classes && f.Classes[actor.classId], seen = new Set();
+    return ((c && c.learnings) || []).filter(l => l.level <= level).sort((a, b) => a.level - b.level)
+      .map(l => f.Skills && f.Skills[l.skillId]).filter(s => s && s.name && !seen.has(s.id) && seen.add(s.id));
+  }
+  /* the four cards on the sheet: <CQ Deck> when it is set, else the first skills they know (as the game does) */
+  function deckOf(f, actor, level, size) {
+    size = size || 4; const ids = noteTag(actor.note, "CQ Deck");
+    if (ids) return ids.split(",").map(s => f.Skills && f.Skills[+s]).filter(s => s && s.name).slice(0, size);
+    return learnedSkills(f, actor, level == null ? 99 : level).slice(0, size);
+  }
+  /* each stat as the sheet shows it: the class part, what gear adds (and from which piece), and the meter's length */
+  function sheetStats(f, actor, level) {
+    const c = f.Classes && f.Classes[actor.classId], gear = gearOf(f, actor);
+    return PARAMS.map((label, i) => {
+      const base = classParam(c, i, level), src = gear.filter(g => g && g.params && g.params[i]).map(g => ({ name: g.name, value: g.params[i] }));
+      const add = src.reduce((s, g) => s + g.value, 0), row = c && c.params && c.params[i];
+      const top = row ? row[Math.min(99, row.length - 1)] || row[row.length - 1] || 0 : 0;
+      return { i, label, base, gear: add, total: base + add, cap: Math.max(1, top, (base + add) * 1.1), top, src };
+    });
+  }
+  /* critical chance in %: the class's traits plus the gear's (MV ex-parameter 2) */
+  function sheetCrit(f, actor) {
+    const c = f.Classes && f.Classes[actor.classId], sum = list => (list || []).filter(t => t.code === 22 && t.dataId === 2).reduce((s, t) => s + (t.value || 0), 0);
+    const base = Math.round(100 * sum(c && c.traits)), total = base + Math.round(100 * gearOf(f, actor).reduce((s, g) => s + (g ? sum(g.traits) : 0), 0));
+    return { base, gear: total - base, total };
+  }
+  /* what a gear piece would change if it went in a slot now (the in-game Change gear page) */
+  function gearSwap(f, actor, slot, itemId) {
+    const pool = slot === 0 ? f.Weapons : f.Armors, now = gearOf(f, actor)[slot], next = itemId ? pool && pool[itemId] : null;
+    return PARAMS.map((_, i) => ((next && next.params && next.params[i]) || 0) - ((now && now.params && now.params[i]) || 0));
+  }
+  /* what can go in a slot: slot 0 takes weapons, the others armor of that equip type (equipTypes[slot + 1]) */
+  function slotPool(f, slot) { return slot === 0 ? (f.Weapons || []).filter(x => x && x.name) : (f.Armors || []).filter(x => x && x.name && x.etypeId === slot + 1); }
+  /* a class stat row scaled so that its value at one level becomes a new value (the sheet's number edit) */
+  function scaleRow(row, level, value) {
+    row = (row || []).slice(); const now = row[Math.max(1, Math.min(row.length - 1, level))] || 0;
+    if (!now) { const d = value; return row.map((v, i) => i ? Math.max(0, Math.round((v || 0) + d)) : v); }
+    const k = value / now; return row.map((v, i) => i ? Math.max(0, Math.round((v || 0) * k)) : v);
+  }
+  function skillKind(s) { const t = s && s.damage ? s.damage.type : 0; if (t === 3 || t === 4) return "Recovery"; if (t === 1 || t === 2) return s.hitType === 2 ? "Spell" : "Strike"; if (t === 5 || t === 6) return "Drain"; return "Support"; }
+  function skillCost(s) { const p = []; if (s && s.mpCost) p.push(s.mpCost + " MP"); if (s && s.tpCost) p.push(s.tpCost + " TP"); return p.join(" · ") || "free"; }
+  function skillScope(s) { const x = s ? s.scope : 0; return x === 1 ? "one foe" : x === 2 ? "all foes" : x >= 3 && x <= 6 ? (x === 3 ? "a random foe" : (x - 2) + " random foes") : x === 7 || x === 9 ? "one friend" : x === 8 || x === 10 ? "all friends" : x === 11 ? "themselves" : "no one"; }
+  /* a damage formula in words: "a.atk * 4 - b.def * 2" -> "4 × Attack − 2 × their Defense" */
+  function formulaWords(fm) {
+    const name = { mhp: "Max HP", mmp: "Max MP", hp: "HP", mp: "MP", tp: "TP", atk: "Attack", def: "Defense", mat: "M. Attack", mdf: "M. Defense", agi: "Agility", luk: "Luck", level: "level" };
+    let s = String(fm || "").trim(); if (!s) return "";
+    s = s.replace(/\b([ab])\.(mhp|mmp|hp|mp|tp|atk|def|mat|mdf|agi|luk|level)\b\s*\*\s*(\d+(?:\.\d+)?)/g, "$3 * $1.$2");
+    s = s.replace(/\b([ab])\.(mhp|mmp|hp|mp|tp|atk|def|mat|mdf|agi|luk|level)\b/g, (_, w, k) => (w === "b" ? "their " : "") + name[k]);
+    return s.replace(/\s*\*\s*/g, " × ").replace(/\s*\/\s*/g, " ÷ ").replace(/(\S)\s*-\s*/g, "$1 − ").replace(/(\S)\s*\+\s*/g, "$1 + ").replace(/\s+/g, " ").trim();
+  }
+  /* the Items family split the way a player thinks of it: things to use, key items, then gear by slot */
+  function itemTabs(f) {
+    const sys = f.System || {}, et = sys.equipTypes || ["", "Weapon", "Shield", "Head", "Body", "Accessory"];
+    const tabs = [{ id: "use", kind: "items", label: "To use", icon: "flask", test: x => x.itypeId !== 2 }, { id: "key", kind: "items", label: "Key items", icon: "gem", test: x => x.itypeId === 2 },
+      { id: "weapons", kind: "weapons", label: "Weapons", icon: "sword", test: () => true }];
+    et.forEach((name, e) => { if (e < 2 || !name) return; tabs.push({ id: "slot" + e, kind: "armors", label: name, icon: "shield", etypeId: e, test: x => x.etypeId === e }); });
+    const loose = (f.Armors || []).some(x => x && x.name && !(x.etypeId >= 2 && et[x.etypeId]));
+    if (loose) tabs.push({ id: "slot0", kind: "armors", label: "Other armor", icon: "shield", test: x => !(x.etypeId >= 2 && et[x.etypeId]) });
+    return tabs;
+  }
+
   SW.dbm = { PARAMS, PKEYS, SCOPES, OCCASIONS, DAMAGE, ITYPES, HIT, EFFECTS, TRAITS, XPARAMS, KINDS, COLUMNS,
     classParam, expForLevel, traitText, effectText, summary, statLine, usage, usedText, damage, fighter, actorStats, duel, checks,
-    getPath, setPath, blank, curve, typeName };
+    getPath, setPath, blank, curve, typeName,
+    noteTag, setNoteTag, learnedSkills, deckOf, sheetStats, sheetCrit, gearSwap, slotPool, scaleRow, skillKind, skillCost, skillScope, formulaWords, itemTabs };
 })(typeof window !== "undefined" ? window : globalThis);

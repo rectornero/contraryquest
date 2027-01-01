@@ -51,3 +51,31 @@ test("readable pages: who speaks where, and skills without a type read cleanly",
   assert.doesNotMatch(M.summary("skills", sk, files), /undefined|type 0/);
   assert.ok(files.Actors.some(a => a && !a.faceName && a.characterName), "the demo has a party member with only a map sprite");
 });
+test("character sheet: notetags, deck, stats with a gear part, crit, gear swaps", () => {
+  let n = M.setNoteTag("", "CQ Sheet Title", "The lazy one"); assert.equal(n, "<CQ Sheet Title: The lazy one>");
+  n = M.setNoteTag("plugin stuff\n" + n, "CQ Sheet Title", "Drifter <of> dreams"); assert.equal(M.noteTag(n, "CQ Sheet Title"), "Drifter of dreams", "no brackets sneak into a tag");
+  assert.ok(n.startsWith("plugin stuff"), "other notes stay");
+  n = M.setNoteTag(n, "CQ Sheet Title", ""); assert.equal(n, "plugin stuff", "an empty value removes the tag");
+  assert.equal(M.noteTag("<CQ  sheet trait : Naps heal>", "CQ Sheet Trait"), "Naps heal", "read like the plugin: any case, extra spaces");
+  const nero = files.Actors[1];
+  const deck = M.deckOf(files, nero, 5).map(s => s.name); assert.deepEqual(plain(deck), ["Spark", "Shrug"], "first skills learned by level 5");
+  assert.deepEqual(plain(M.deckOf(files, Object.assign({}, nero, { note: "<CQ Deck: 8, 99, 3>" }), 5).map(s => s.name)), ["Nap", "Spark"], "the tag wins; missing ids are skipped");
+  const st = M.sheetStats(files, nero, 5);
+  const atk = st[2]; assert.equal(atk.total, M.actorStats(files, nero, 5)[2]); assert.equal(atk.gear, 8); assert.equal(atk.src[0].name, "Soup Ladle");
+  assert.equal(atk.top, files.Classes[1].params[2][99], "meters are measured against the class's level 99 value"); assert.ok(atk.cap >= atk.total);
+  assert.deepEqual(plain(M.sheetCrit(files, nero)), { base: 0, gear: 0, total: 0 });
+  const crit = M.sheetCrit(Object.assign({}, files, { Classes: [null, Object.assign({}, files.Classes[1], { traits: [{ code: 22, dataId: 2, value: 0.04 }] })] }), nero); assert.equal(crit.total, 4);
+  const d = M.gearSwap(files, nero, 0, 2); assert.equal(d[2], 3, "Old Broom hits 3 harder than the Soup Ladle"); assert.equal(d[6], -1);
+  assert.deepEqual(plain(M.slotPool(files, 2).map(a => a.name)), ["Sun Hat"], "slot 2 (Head) only takes head armor");
+  const row = M.scaleRow(files.Classes[1].params[0], 5, 680); assert.equal(row[5], 680); assert.equal(row[0], files.Classes[1].params[0][0]); assert.ok(row[99] > files.Classes[1].params[0][99]);
+});
+test("skills in words, and Items tabs the way a player thinks", () => {
+  assert.equal(M.formulaWords("a.atk * 4 - b.def * 2"), "4 × Attack − 2 × their Defense");
+  assert.equal(M.formulaWords("a.atk*4-b.def*2"), "4 × Attack − 2 × their Defense");
+  assert.equal(M.formulaWords("a.mhp / 4"), "Max HP ÷ 4");
+  assert.equal(M.skillKind(files.Skills[3]), "Spell"); assert.equal(M.skillKind(files.Skills[4]), "Recovery"); assert.equal(M.skillCost(files.Skills[1]), "free"); assert.equal(M.skillScope(files.Skills[6]), "all foes");
+  const tabs = M.itemTabs(files), ids = tabs.map(t => t.id); assert.deepEqual(plain(ids), ["use", "key", "weapons", "slot2", "slot3", "slot4"]);
+  assert.deepEqual(plain(tabs.map(t => t.label).slice(3)), ["Body", "Head", "Feet"], "armor tabs are named after the project's own slots");
+  assert.ok(files.Items.filter(x => x && tabs[1].test(x)).every(x => x.itypeId === 2));
+  const odd = M.itemTabs(Object.assign({}, files, { Armors: files.Armors.concat([{ id: 9, name: "Odd ring", etypeId: 7 }]) })); assert.equal(odd[odd.length - 1].label, "Other armor", "armor in an unknown slot still has a tab");
+});
