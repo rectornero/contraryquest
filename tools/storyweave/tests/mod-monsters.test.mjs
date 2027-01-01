@@ -45,6 +45,23 @@ test("Nero's fixes win over the guess", () => {
   const c = M.build(Object.assign(input(), { fixes: { MantisOrchid: "", Unicorn: "Ancient Owl A" } }));
   assert.ok(c.byKey["[rig] MantisOrchid"]); assert.equal(c.byKey["Ancient Owl A"].rig.key, "Unicorn"); assert.equal(c.byKey["Ancient Owl A"].rig.confidence, "set by you");
 });
+test("Bestiary: kinds and elements from names, Nero's moves win, numbers follow the order", () => {
+  assert.equal(M.kindOf("Slime"), "slimes"); assert.equal(M.kindOf("Skeleton Knight"), "undead", "first kind wins"); assert.equal(M.kindOf("Sea Dragon"), "dragons");
+  assert.equal(M.kindOf("Earthspirit"), "elementals", "joined words"); assert.equal(M.kindOf("Forest Catermoth"), "insects"); assert.equal(M.kindOf("Turtle Shell"), "dragons", "shell is not hell");
+  assert.equal(M.kindOf("Ancient Owls"), "birds", "plurals"); assert.equal(M.kindOf("Zeograth"), "other");
+  deepSame(M.elementsOf("Fire Ice Golem"), ["fire", "ice"]);
+  const c = M.bestiary(M.build(input()), { "Ancient Owl B": "giants" });
+  assert.equal(c.byKey["Ancient Owl A"].group, "birds"); assert.equal(c.byKey["Ancient Owl B"].group, "giants"); assert.ok(c.byKey["Ancient Owl B"].moved);
+  const nos = c.monsters.map(m => m.no); deepSame(nos, nos.map((_, i) => i + 1));
+  const order = M.GROUPS.map(g => g.id), proj = c.monsters.filter(m => m.source === "project").map(m => order.indexOf(m.group));
+  assert.ok(proj.every((v, i) => !i || v >= proj[i - 1]), "sorted by kind");
+  assert.ok(M.filter(c.monsters, { group: "birds" }).every(m => m.group === "birds")); assert.equal(M.filter(c.monsters, { q: "giants" }).length, 1, "kind names are searchable");
+});
+test("a new enemy shows up without matching every rig again", () => {
+  const inp = input(), c = M.build(inp); assert.equal(c.byKey["Ancient Owl A"].usedBy.length, 0);
+  M.refreshUse(c, inp.enemiesData.concat([{ id: 3, name: "Owl", battlerName: "Ancient Owl A", note: "" }]));
+  assert.equal(c.byKey["Ancient Owl A"].usedBy[0].label, "#3 Owl"); assert.equal(c.counts.used, 3);
+});
 test("filters", () => {
   const c = M.build(input()), L = c.monsters;
   assert.equal(M.filter(L, { show: "rigged" }).length, 5); assert.equal(M.filter(L, { show: "used" }).length, 2);

@@ -102,6 +102,24 @@
   const CAST = n => /^(Bust_|BG_)/.test(n) || /^(Actor\d|People\d|\d\d_)/.test(n) || ["Evil", "Monster", "Nature", "FacesetSet"].includes(n);
   const CLEAN = n => n.replace(/face ?set|resize|portrait|crop|bust pic|picture|bust/gi, " ").trim() || n;
 
+  function gameUse(enemiesData) {
+    const use = {}, rigUse = {};
+    (enemiesData || []).forEach(e => { if (!e) return; const label = "#" + e.id + " " + (e.name || "");
+      if (e.battlerName) (use[e.battlerName] = use[e.battlerName] || []).push({ id: e.id, label, hue: e.battlerHue || 0 });
+      const note = e.note || ""; let r; const re = /<DragonBone(?: Battler)?:\s*([^>]+)>/gi;
+      while ((r = re.exec(note))) (rigUse[r[1].trim()] = rigUse[r[1].trim()] || []).push({ id: e.id, label });
+      const sv = /<Sideview Battler:\s*([^>]+)>/i.exec(note); if (sv) (use[sv[1].trim()] = use[sv[1].trim()] || []).push({ id: e.id, label: label + " (sideview)" });
+      const idle = /<CQ Idle:/i.test(note); if (idle && e.battlerName) (use[e.battlerName] || []).forEach(u => { if (u.id === e.id) u.motion = true; }); });
+    return { use, rigUse };
+  }
+  /* after an edit to Enemies: who uses which picture, without matching every rig again */
+  M.refreshUse = function (cat, enemiesData) {
+    const { use, rigUse } = gameUse(enemiesData);
+    cat.monsters.forEach(m => { if (m.source === "project" && !m.key.startsWith("[rig] ")) m.usedBy = use[m.name] || []; m.rigs.forEach(r => { r.usedBy = rigUse[r.key] || []; }); });
+    cat.counts.used = cat.monsters.filter(m => m.source === "project" && m.usedBy.length).length;
+    return cat;
+  };
+
   M.build = function (input) {
     const mons = {}, list = [];
     const get = name => { if (!mons[name]) { const [, v] = splitVariant(name);
@@ -113,13 +131,7 @@
     (input.sv || []).forEach(f => { const b = BATCH.exec(f.name); if (b) get(b[1].trim()).batch = f; else get(f.name).sv = f; });
 
     /* game use: battlerName and note tags in Enemies.json */
-    const use = {}, rigUse = {};
-    (input.enemiesData || []).forEach(e => { if (!e) return; const label = "#" + e.id + " " + (e.name || "");
-      if (e.battlerName) (use[e.battlerName] = use[e.battlerName] || []).push({ id: e.id, label, hue: e.battlerHue || 0 });
-      const note = e.note || ""; let r; const re = /<DragonBone(?: Battler)?:\s*([^>]+)>/gi;
-      while ((r = re.exec(note))) (rigUse[r[1].trim()] = rigUse[r[1].trim()] || []).push({ id: e.id, label });
-      const sv = /<Sideview Battler:\s*([^>]+)>/i.exec(note); if (sv) (use[sv[1].trim()] = use[sv[1].trim()] || []).push({ id: e.id, label: label + " (sideview)" });
-      const idle = /<CQ Idle:/i.test(note); if (idle && e.battlerName) (use[e.battlerName] || []).forEach(u => { if (u.id === e.id) u.motion = true; }); });
+    const { use, rigUse } = gameUse(input.enemiesData);
     list.forEach(m => { m.usedBy = use[m.name] || []; if (/^(Actor\d|SF_|People|Evil|Monster\d?)/.test(m.name)) m.pack = "RPG Maker actor battler"; });
 
     /* rigs */
@@ -163,10 +175,65 @@
         guesses: proj.filter(m => m.rig && (m.rig.confidence === "guess" || m.rig.confidence === "likely")).length } };
   };
 
+  /* ---------- the Bestiary: kinds and elements from the words in a monster's name ----------
+     First kind whose words match wins, so "Skeleton Knight" is undead and "Sea Dragon" a dragon. Nero can move any
+     monster to another kind (kept per project). A word matches whole, or with a plural s/es. */
+  const W = s => s.split(" ");
+  M.GROUPS = [
+    { id: "slimes", label: "Slimes & oozes", words: W("slime slimei slimeii slimeiii ooze blob jelly gel pudding toxicube bacteria amoeba") },
+    { id: "undead", label: "Undead & ghosts", words: W("skeleton undead zombie ghost ghoul lich mummy reaper wraith banshee vampire vampiric jiangshi bone bonemask skull corpse death soulless shade wisp willowisp whisp specter spectre phantom revenant dullahan hollow breathless golgotha necromancer poltergeist thanatos nuckelavee scythe") },
+    { id: "demons", label: "Demons & fiends", words: W("demon devil imp succubus incubus archfiend fiend hell darklord oni asmodeus belzebub beelzebub baphomet hellspawn inferni lucifer sins horsemen devilimp") },
+    { id: "divine", label: "Angels & gods", words: W("angel archangel god goddess valkyrie seraph michael gabriel uriel celestial heaven sacred holy divine zodiac aries taurus gemini cancer leo virgo libra scorpio saggitarius sagittarius capricorn aquarius pisces athena poseidon hades hercules virtue raijin fujin ascended radiance sovereign fallenangel godess khronos artemis odin shiva nephilim evilgod time") },
+    { id: "eldritch", label: "Eldritch horrors", words: W("eldritch abomination tentacle gazer yoggoth azathoth nyarlathotep horror void cosmic corruption corrupted amalgamate monstrosity overmind alien xoer devourer nightmare conglomerate shaccad cthulhu oculus harbinger originator") },
+    { id: "dragons", label: "Dragons & reptiles", words: W("dragon drake wyvern wyrm hydra serpent snake naga lizard salamander raptor rex crocodile turtle tortoise cobra boa constrictor tiamat quetzalcoatl brachiosaur brachiosaurus basilisk reptile dragorian dino dinosaur frog toad lamia medusa gorgon jormungandr midgardsormr titanoboa dragoon") },
+    { id: "insects", label: "Insects & crawlers", words: W("insect spider ant bee hornet wasp mantis scorpion worm caterpillar butterfly butterflies beetle bug dragonfly drider snail swarm crawlies fly centipede larva moth locust cricket grasshopper widow") },
+    { id: "sea", label: "Sea creatures", words: W("sea shark fish crab crababoon octopus jellyfish mermaid lobster orca underwater kraken squid eel karkinos whale urchin hammerhead undeen sahuagin") },
+    { id: "birds", label: "Birds & bats", words: W("bird owl crow raven hawk eagle roc phoenix harpy cockatrice chicken parrot dodo duck avian feathered pegasus garuda griffin gryphon tengu bat penguin flightless zhu griphon griffon vulture peacock toucan") },
+    { id: "beasts", label: "Beasts", words: W("beast wolf fox tiger bear lion lioness boar bull rat bunny rabbit deer fawn horse ape gorilla panda squirrel cat dog hound goat sheep monkey feral critter animal jaguar yeti behemoth chimera cerberus hellhound garm werewolf mole stag elk unicorn alicorn kitsune carbuncle cow pig baboon hyena mammoth rhino elephant beef sphinx manticore predator predatory nue kirin manticora jackalope cupacabra chupacabra sabretooth warthog panther bighorn") },
+    { id: "plants", label: "Plants & fungi", words: W("plant tree flower mushroom shroom dryad cactus mandrake bush root thorn rose vegetable pumpkin maneater carnivorous treant vine moss fungus sakura jubokkin seed leaf weed sprout spora willow") },
+    { id: "elementals", label: "Elementals & spirits", words: W("elemental spirit spiritual fairy faerie fae pixie yokai orb ignis aquos ventoss sylph undine spawn kindred summon ifrit crystal flame snowman snowball snobros") },
+    { id: "constructs", label: "Constructs & machines", words: W("golem clockwork automaton automated mecha robot machine machinery cyber cyborg turret tank doll puppet mimic object toy armor armour gargoyle chest drill steampunk voidoll dynamo cannon assembling gemstone statue living possessed book library chess mimik weapon enchanted mech machina cookie gingerbread") },
+    { id: "giants", label: "Giants & titans", words: W("titan giant colossal colossus ogre troll cyclops goliath juggernaut gigas") },
+    { id: "beastfolk", label: "Goblins & beastfolk", words: W("goblin orc kobold gnoll minotaur gunblin lizardman ratman homnid centaur") },
+    { id: "people", label: "People & fighters", words: W("knight knightess warrior soldier mage magus archer bandit rogue assassin assasin samurai shogun daimyo priestess priest cultist hunter villager hero princess prince maiden pirate witch warlock sorceress thief mercenary guard guardsmen gunner fighter healer cleric paladin king queen emperor empress elf elves elven dwarf dwarves berserker people actor girl man maids merchant scholar alchemist summoner spellcaster caster shaman monk ninja swordsman hoplite gladius general captain commander lord master mistress dancer seer chronomancer drummer bomber rider scout grunt combatant lolita pawn bishop defender shielder slayer striker champion conqueror herald disciple exiled human tribe roman fencer fanatic sensei genji gawain valhalla prophet pharaoh claus godkiller") },
+    { id: "other", label: "Not sorted yet", words: [] }];
+  M.ELEMENTS = [
+    { id: "fire", label: "Fire", words: W("fire flame lava magma inferni ignis volcanic blaze inferno burning ember") },
+    { id: "ice", label: "Ice", words: W("ice frost snow glacier frostbitten winter blizzard frozen snowman") },
+    { id: "water", label: "Water", words: W("water aqua aquos tide undeen sea ocean") },
+    { id: "wind", label: "Wind", words: W("wind storm ventoss sky aerial gale") },
+    { id: "earth", label: "Earth", words: W("earth rock stone sand desert mountain pumice obsidian crystal gemstone diamond terran") },
+    { id: "thunder", label: "Thunder", words: W("thunder lightning static dynamo raijin volt") },
+    { id: "light", label: "Light", words: W("light holy sacred radiance sun celestial heaven golden angel") },
+    { id: "dark", label: "Dark", words: W("dark darkness shadow void night black darklord abyss evil cursed doom") },
+    { id: "poison", label: "Poison", words: W("toxic poison plague venom miasma toxicube") },
+    { id: "nature", label: "Forest", words: W("forest nature jungle wood wooden leaf") }];
+  const wordSets = list => list.map(g => Object.assign(g, { set: new Set(g.words) }));
+  wordSets(M.GROUPS); wordSets(M.ELEMENTS);
+  const hits = (toks, set) => toks.some(t => set.has(t) || (t.length > 3 && t.endsWith("s") && set.has(t.slice(0, -1))) || (t.length > 4 && t.endsWith("es") && set.has(t.slice(0, -2))));
+  /* joined names ("Earthspirit", "Gigagazer") get a second look: a kind word of 5+ letters inside one word */
+  const SHORT_OK = new Set(W("fish bear wolf moth bird worm crab frog toad"));
+  const inside = (toks, words) => toks.some(t => words.some(w => (w.length >= 5 || SHORT_OK.has(w)) && t.length > w.length && t.includes(w)));
+  M.kindOf = function (name) { const t = tokens(name);
+    const g = M.GROUPS.find(g => g.words.length && hits(t, g.set)) || M.GROUPS.find(g => g.words.length && inside(t, g.words)); return g ? g.id : "other"; };
+  M.elementsOf = function (name) { const t = tokens(name); return M.ELEMENTS.filter(e => hits(t, e.set)).map(e => e.id); };
+  M.groupLabel = id => (M.GROUPS.find(g => g.id === id) || M.GROUPS[M.GROUPS.length - 1]).label;
+  /* sorts the list the Bestiary way and numbers it: kind, then name. moved: {monsterKey: kindId} from Nero */
+  M.bestiary = function (cat, moved) {
+    moved = moved || {}; const order = {}; M.GROUPS.forEach((g, i) => { order[g.id] = i; });
+    cat.monsters.forEach(m => { const guess = M.kindOf(m.name + " " + (m.rig ? m.rig.key : ""));
+      m.kindGuess = guess; m.group = moved[m.key] && order[moved[m.key]] != null ? moved[m.key] : guess; m.moved = !!moved[m.key]; m.elements = M.elementsOf(m.name); });
+    cat.monsters.sort((a, b) => (a.source !== "project") - (b.source !== "project") || order[a.group] - order[b.group] || a.family.toLowerCase().localeCompare(b.family.toLowerCase()) || a.variant.localeCompare(b.variant));
+    cat.monsters.forEach((m, i) => { m.no = i + 1; });
+    return cat;
+  };
+
   /* ---------- filtering ---------- */
   M.filter = function (list, f) {
     const q = (f.q || "").toLowerCase().trim(), words = q ? q.split(/\s+/) : [];
     return list.filter(m => {
+      if (f.group && m.group !== f.group) return false;
+      if (f.element && !(m.elements || []).includes(f.element)) return false;
       if (f.show === "rigged" && !m.rigged) return false;
       if (f.show === "stills" && (m.rigged || m.source !== "project")) return false;
       if (f.show === "used" && !m.usedBy.length) return false;
@@ -175,7 +242,7 @@
       if (f.show === "project" && m.source !== "project") return false;
       if (f.show === "check" && !(m.rig && (m.rig.confidence === "guess" || m.rig.confidence === "likely"))) return false;
       if (f.size && m.pic) { const big = Math.max(m.pic.w || 0, m.pic.h || 0); if (f.size === "small" && big > 200) return false; if (f.size === "medium" && (big <= 200 || big > 450)) return false; if (f.size === "large" && big <= 450) return false; }
-      if (words.length) { const hay = (m.name + " " + m.pack + " " + (m.rig ? m.rig.key + " rigged " + m.rig.armatures.map(a => a.animations.map(x => x.name).join(" ")).join(" ") : "") + " " + m.usedBy.map(u => u.label).join(" ")).toLowerCase();
+      if (words.length) { const hay = (m.name + " " + m.pack + " " + (m.group ? M.groupLabel(m.group) : "") + " " + (m.rig ? m.rig.key + " rigged " + m.rig.armatures.map(a => a.animations.map(x => x.name).join(" ")).join(" ") : "") + " " + m.usedBy.map(u => u.label).join(" ")).toLowerCase();
         if (!words.every(w => hay.includes(w))) return false; }
       return true;
     });
