@@ -27,8 +27,8 @@ What it does:
 - Knock-outs: hit-stop, shake, 24 opaque pixel particles, collapse. The final blow: white flash, big shake, gold ring,
   zoom punch and 0.55 s at 0.2x speed (rule 7).
 - Ultimates open with a cut-in: a slanted band with the character's picture (from `img/pictures`, else their face).
-- Each actor has Attack, one skill, one ultimate (uses TP), Guard and Wait. Starchasers' drawn effects (slash, impact,
-  thrust, mark, zap, debris, flourish...) play on the targets, with the Starchasers audio crew's own sounds.
+- Each actor has Attack, one skill, one ultimate (uses TP), Guard and Wait. Drawn effects play on the targets (since
+  1 Jan 2027 drawn by CQ_BattleFX), with the Starchasers audio crew's own sounds.
 - Losing gives a free Second Chance (CQ canon) with one hint picked from the fight.
 
 No stock RPG Maker look (Nero, 30 Dec): the move menu, cards, banners and numbers are drawn by the plugin in our paper-and-ink style, with our own UI sounds. Fonts are plugin parameters (`Font face` / `Title font face`, optional files in `fonts/`), set to the game's own fonts on install.
@@ -41,13 +41,47 @@ Files that go into a game copy:
 |---|---|
 | `js/plugins/CQ_MapBattle.js` | `mv/plugins/CQ_MapBattle.js` |
 | `data/CQ_MapBattle.json` | written per game (see `mv/data/CQ_MapBattle.bench.json` for the shape) |
-| `img/system/CQMB_fx_*.png` | `mv/assets/fx/` (Starchasers SC-105-style drawn FX, AI-made, allowed for effects) |
+| `js/plugins/CQ_BattleFX.js` | `mv/plugins/CQ_BattleFX.js`, one line BELOW CQ_MapBattle in the plugin list (see CQ_BattleFX below) |
+| `img/system/CQFX_*.png` | `mv/assets/fx/` (Nano Banana, 1 Jan 2027, every file traced in `mv/assets/fx/PROVENANCE.md`) |
 | `audio/se/CQMB_*.ogg` / `.m4a` | `mv/assets/se/` (Starchasers audio crew, `tools/audio/fx_punch.py`, our own; UI blips `CQMB_ui_*` from `mv/tools/make_ui_sounds.py`) |
 
 The plugin adds moves to `$dataSkills` at load time from the config, and the config's `testMap` places foes on one
 map at load time, so the game's database and map files stay untouched. A title command ("Battle test") jumps there.
 Foes on any map: an event with the Note `<MB foe: ENEMY_ID>` (and `<MB group: NAME>`), trigger Event Touch, command
 `MapBattle start`.
+
+## CQ_BattleFX (skill effects, faints, banners, cutscenes; 1 Jan 2027)
+
+Nero asked for skill effects and impact as good as Starchasers' (impact frames, enemy faints that depend on the enemy,
+particles), phases at least as good as Starchasers' and ultimate cutscenes. `mv/plugins/CQ_BattleFX.js` goes below
+CQ_MapBattle and only changes how fights look, never how they play. CQ_MapBattle has small hooks for it
+(`MB.windup`, `MB.hitFx`, `MB.aftermath`, `MB.kit`, `MB.preloadMore`) and works alone without it.
+
+- Every blow (Starchasers' grammar): flash in place for 2 frames, then the knock with a shiver, a drawn hit spark on the
+  struck side, a burst of opaque pixel particles along the blow, chips of the foe's own pixels, dust on heavy hits.
+- Impact frames: the first hit of an ultimate, crits and blows taking 38% of HP or more cut to black with white
+  silhouettes and speed lines, then a white frame with black silhouettes (2 + 2 frames; the cards step away). Plugin
+  parameter `Impact frames`; off under Calm effects.
+- Skills: spells and heals open with a cast circle and gathering light; melee leans back; projectiles are drawn pixels
+  with a trail; the move's strip plays on contact; an aftermath follows (embers, motes).
+- Faints that fit the foe (11 styles): `shatter` (the foe's own pixels break and bounce), `melt`, `poof`, `flee`,
+  `wisp`, `crumble`, `wilt`, `embers`, `bubbles`, `bow`, `boss`. Chosen by config `enemies[id].faint`, else the
+  enemy's note `<MB faint: melt>`, else `boss` for bosses, else a guess from the name (slime melts, wolf runs off,
+  ghost drifts up; parameter `Faint guess`), else `poof`. Every faint first keeps the blow's weight (white, a beat of
+  stillness, a small shake). A friend who falls rests on the tile with circling stars until revived. Faints are soft:
+  foes are beaten, never hurt on screen.
+- Phase banners: an ink band slides in (gold edge for the crew, red for foes), the side's crest stamps in, the words and
+  "Round N" wipe in, then it slides out.
+- Ultimate cutscenes: gathering light with a closer camera, a slanted band over a drawn backdrop (recoloured per move:
+  `cutinTone` on the ult, else from its effect), letterbox bars, streaks, the picture sliding in, name and move stamped
+  in (OK skips), a white cut back, the blow, then the ult's aftermath (`ultFx`: `shock` or `pillar`).
+- AI pictures: effects only, each strip separate so Nero can curate or redraw any one. Every file's tool, chat, date,
+  prompt and cut command: `mv/assets/fx/PROVENANCE.md`. The first test's ChatGPT strips (`CQMB_fx_*`) are gone; their
+  names still work and map to the new strips.
+
+Reel: `node mv/bench/fxreel.js /tmp/bench/game /tmp/bench/reel` steps the bench frame by frame and saves every second
+frame (banner, spells, a forced crit, three ultimates, all faint styles, a friend resting, the foe banner, a boss
+faint); `ffmpeg -framerate 30 -i /tmp/bench/reel/f_%05d.png -pix_fmt yuv420p reel.mp4` plays it in real time.
 
 ### The cloud test bench
 

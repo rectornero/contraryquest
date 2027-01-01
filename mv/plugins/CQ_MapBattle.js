@@ -316,6 +316,14 @@ var Clock = {
     hitstop: function(sec) { this.stop = Math.max(this.stop, Math.round(sec * 60)); }
 };
 MB.clock = Clock;
+MB.FX = FX;
+// Drawn effect files: CQMB_fx_<name>.png unless an add-on (CQ_BattleFX) says otherwise.
+MB.stripFile = function(name) { return 'CQMB_fx_' + name; };
+// For add-ons that draw in the fight (CQ_BattleFX): the pieces they need from inside this plugin.
+MB.kit = {
+    fight: function() { return F; }, tw: function() { return TW; }, clock: Clock, wait: wait, ease: ease, clamp: clamp,
+    colours: C, calm: CALM, zoom: ZOOM, font: FONT, titleFont: TITLE_FONT, cfg: cfg, areaUnits: function(u, s, t) { return areaUnits(u, s, t); }
+};
 
 var _SA_update = Sprite_Animation.prototype.update;
 Sprite_Animation.prototype.update = function() {
@@ -612,7 +620,8 @@ MB.setupUnits = function() {
 };
 
 MB.preload = function() {
-    Object.keys(FX).forEach(function(n) { ImageManager.loadSystem('CQMB_fx_' + n); });
+    Object.keys(MB.FX).forEach(function(n) { ImageManager.loadSystem(MB.stripFile(n)); });
+    if (MB.preloadMore) MB.preloadMore(F);
     F.crew.forEach(function(u) {
         if (u.spec.cutin) ImageManager.loadPicture(u.spec.cutin);
         ImageManager.loadFace(u.battler.faceName());
@@ -1059,23 +1068,20 @@ MB.doAction = function*(u, spec, target) {
     F.focus = { x: (u.x + target.x) / 2, y: (u.y + target.y) / 2 };
     F.focusW = 0.5;
     var punch = spec._slot === 'ult';
-    if (spec._slot === 'ult' && u.isCrew) yield* MB.cutIn(u, spec);
+    if (spec._slot === 'ult' && u.isCrew) yield* MB.cutIn(u, spec, target);
     if (punch) $gameScreen.startZoom(Graphics.width / 2, Graphics.height / 2, ZOOM * 1.12, 8);
     b.useItem(skill);
     F.hudDirty = true;
     var reps = spec.repeats || 1;
     var targets = areaUnits(u, spec, target);
+    yield* MB.windup(u, spec, target, targets);
     note(u.name() + ' uses ' + spec.name + ' on ' + targets.map(function(t) { return t.name(); }).join(', '));
     for (var r = 0; r < reps; r++) {
         targets = targets.filter(function(t) { return t.alive(); });
         if (!targets.length) break;
         if (spec.shot) yield* MB.shot(u, target, spec);
         else if (spec.kind !== 'heal') yield* MB.lunge(u, target, 1);
-        var fx = FX[spec.fx] || FX.impact;
-        targets.forEach(function(t) { MB.playStrip(spec.fx || 'impact', t); });
-        var contact = 0;
-        for (var i = 0; i < fx[3]; i++) contact += fx[2][i] * 2;
-        yield* wait(contact);
+        yield* wait(MB.hitFx(u, spec, targets, r));
         MB.sfx(spec.sound || (spec.kind === 'heal' ? 'hit_sun' : 'impact'), 90, 100);
         targets.forEach(function(t) { MB.applyHit(u, skill, spec, t); });
         yield;
@@ -1083,11 +1089,24 @@ MB.doAction = function*(u, spec, target) {
         yield* wait(reps > 1 ? 10 : 18);
         if (F.result) break;
     }
+    MB.aftermath(u, spec, target, targets);
     if (punch && !F.result) $gameScreen.startZoom(Graphics.width / 2, Graphics.height / 2, ZOOM, 20);
     F.acting = null;
     F.focus = null; F.focusW = 0;
     F.hudDirty = true;
 };
+
+// Hooks an add-on (CQ_BattleFX) replaces: before the first hit, each hit's drawn effect (returns the frames until
+// contact), after the last hit.
+MB.windup = function*() {};
+MB.hitFx = function(u, spec, targets) {
+    var fx = FX[spec.fx] || FX.impact;
+    targets.forEach(function(t) { MB.playStrip(FX[spec.fx] ? spec.fx : 'impact', t); });
+    var contact = 0;
+    for (var i = 0; i < fx[3]; i++) contact += fx[2][i] * 2;
+    return contact;
+};
+MB.aftermath = function() {};
 
 MB.lunge = function*(u, t, dir) {
     var dx = Math.sign(t.x - u.x), dy = Math.sign(t.y - u.y);
@@ -1232,7 +1251,7 @@ MB.collapse = function*(t) {
 MB.playStrip = function(name, t) {
     var spec = FX[name];
     if (!spec) return;
-    var sp = new Sprite(ImageManager.loadSystem('CQMB_fx_' + name));
+    var sp = new Sprite(ImageManager.loadSystem(MB.stripFile(name)));
     sp.bitmap.smooth = false;
     var scale = t.isCrew ? 2 : clamp(Math.round(t.spec.size * 1.4), 2, 4);
     sp.scale.x = sp.scale.y = scale;
@@ -1482,8 +1501,8 @@ MB.cutIn = function*(u, spec) {
 };
 
 MB.victory = function*() {
-    // wait for the slow motion to finish
-    while (F.fx.length > 0 && Clock.slow > 0) yield;
+    // wait for the slow motion and any faint still playing (add-ons count them in F.busy)
+    for (var g = 0; g < 300 && ((F.fx.length > 0 && Clock.slow > 0) || F.busy > 0); g++) yield;
     yield* wait(20);
     var exp = 0, gold = 0;
     F.foes.forEach(function(u) { exp += u.battler.exp(); gold += u.battler.gold(); });
@@ -1606,7 +1625,12 @@ MB.update = function(scene) {
             if (u.flash > 0) u.flash--;
             if (u.guardGlint > 0) u.guardGlint--;
         });
-        F.fx = F.fx.filter(function(g) { return !g.next().done; });
+        // effects started by a running effect go into a fresh list, so none is lost to the filter
+        var running = F.fx;
+        F.fx = [];
+        var kept = running.filter(function(g) { return !g.next().done; });
+        if (!F) return;
+        F.fx = kept.concat(F.fx);
         if (F.main) {
             var r = F.main.next();
             if (r.done && F) { F.main = null; }
