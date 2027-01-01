@@ -171,7 +171,8 @@
       const seen = {};
       walk(sc.body, b => {
         if (b.t === "say" && ctx.cast && !has(ctx.cast, b.who) && !seen[b.who]) { seen[b.who] = 1; const c = closest(b.who, ctx.cast); note("name", "“" + b.who + "” isn't in the game" + (c ? ": did you mean " + c + "?" : "."), c, b.id); }
-        if (b.t === "go" && b.to && !has(names, b.to)) note("go", "GO leads to “" + b.to + "”, which isn't a scene yet.", closest(b.to, names), b.id);
+        if (b.t === "go" && b.to && !has(names, b.to) && !(ctx.maps && has(ctx.maps, placeOf(b.to).map))) { const c = closest(b.to, names) || (ctx.maps ? closest(placeOf(b.to).map, ctx.maps) : null);
+          note("go", "GO leads to “" + b.to + "”, which isn't a scene or a map yet" + (c ? ": did you mean " + c + "?" : "."), c, b.id); }
         if (b.t === "fight" && ctx.foes && b.foe && !has(ctx.foes, b.foe) && !has(ctx.foes, b.foe.replace(/s$/, ""))) { const c = closest(b.foe, ctx.foes) || closest(b.foe.replace(/s$/, ""), ctx.foes); note("fight", "No foe called “" + b.foe + "”" + (c ? ": did you mean " + c + "?" : "."), c, b.id); }
         if ((b.t === "give" || b.t === "take") && ctx.items && b.what && !has(ctx.items, b.what)) { const c = closest(b.what, ctx.items); note("item", "No item called “" + b.what + "”" + (c ? ": did you mean " + c + "?" : "."), c, b.id); }
         if (b.t === "choice" && b.options.length < 2) note("choice", "This choice has " + (b.options.length ? "one option" : "no options") + " so far.", null, b.id);
@@ -182,11 +183,13 @@
   }
 
   /* a scene played like the game: lines in order, a choice waits for a pick (the reader uses this) */
-  function steps(sc, picks) {
+  /* GO: a scene ends this scene and jumps there; GO: a place (a map, then a spot) moves everyone there and the scene goes on */
+  function goesToScene(b, sceneNames) { return b.t === "go" && (!sceneNames || has(sceneNames, b.to)); }
+  function steps(sc, picks, sceneNames) {
     const out = []; picks = picks || {};
     let stop = false;
     const run = list => { for (const b of list || []) { if (stop) return; out.push(b);
-      if (b.t === "go") { stop = true; return; }
+      if (b.t === "go" && goesToScene(b, sceneNames)) { stop = true; return; }
       if (b.t === "choice") { const o = b.options[picks[b.id]]; if (!o) { stop = true; return; } run(o.body); } } };
     run(sc.body); return out;
   }
@@ -223,12 +226,13 @@
     "SCENE: Marco owes you", "AFTER: Marco's bridge", "STORYLINE: Marco — help him or not; he remembers", "PLACE: Fourleaves Square", "TIME: evening", "",
     "Marco (happy): You held the plank. I owe you one, and I don't forget.",
     "NOTE: Comes back in Episode 1 at Marco's workshop.", "", "",
-    "SCENE: The long way", "AFTER: The bread morning", "STORYLINE: Hidden ways — skips you can find", "PLACE: Riverside", "",
+    "SCENE: The long way", "AFTER: The bread morning", "STORYLINE: Hidden ways — skips you can find", "PLACE: Fourleaves Square", "",
     "[A deer path behind the bakery. It skips the bridge altogether.]",
+    "GO: Riverside",
     "Nero (thinking): Nobody said I had to use the bridge.",
     "TAKE: Warm Loaf",
     "GO: The fallen oak", ""
   ].join("\n");
 
-  SW.wtext = { parse, serialize, item, typed, sayOf, fightOf, blankScene, walk, speakers, cast, stats, placeOf, check, closest, steps, newId: nid, FEELS, SAMPLE };
+  SW.wtext = { parse, serialize, item, typed, sayOf, fightOf, blankScene, walk, speakers, cast, stats, placeOf, check, closest, steps, goesToScene, newId: nid, FEELS, SAMPLE };
 })(typeof window !== "undefined" ? window : globalThis);

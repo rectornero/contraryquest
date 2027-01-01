@@ -164,3 +164,9 @@
 .wr-row.t-act .tx,.wr-row.t-note,.wr-row.t-act{background:transparent;border:0;box-shadow:none}
 .wr-row.t-act .tx:focus{background:rgba(217,154,30,.07)}
 .wr-row.t-note{padding:0;margin:2px 0}
+/* 1 Jan: a whole card takes the click; the next empty line waits under the scene */
+.wr-doc{min-height:100%;box-sizing:border-box}
+.wr-doc .wr-row{cursor:text}
+.wr-doc .wr-row.ghost .tx:not(:focus):empty::before{opacity:.45}
+.wr-doc .wr-row.ghost{opacity:.8}.wr-doc .wr-row.ghost:hover,.wr-doc .wr-row.ghost:focus-within{opacity:1}
+.chip3.go.place{border-color:var(--weld);color:var(--weld);border-style:dashed}

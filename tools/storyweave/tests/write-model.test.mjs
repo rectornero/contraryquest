@@ -79,3 +79,15 @@ test("STORYLINE names the thread a scene sits on, and survives a save", () => {
   assert.equal(ep.scenes[0].storyline, "Marco — help him or not; he remembers");
   assert.match(W.serialize(ep), /AFTER: Marco's bridge\nSTORYLINE: Marco — help him or not; he remembers\nPLACE: Riverside/);
 });
+
+test("GO: a place moves the scene on; GO: a scene ends it", () => {
+  
+  const ep = W.parse("SCENE: A\nPLACE: Square\n\n[Walk.]\nGO: Riverside, by the bridge\nNero: Here.\nGO: B\n\nSCENE: B\nPLACE: Riverside\n\nLena: Hi.\n", { cast: ["Nero", "Lena"] });
+  const a = ep.scenes[0], names = ep.scenes.map(s => s.name);
+  const st = W.steps(a, {}, names).map(b => b.t);
+  assert.deepEqual(plain(st), ["act", "go", "say", "go"]);
+  const notes = W.check(ep, { cast: ["Nero", "Lena"], maps: ["Square", "Riverside"] }).filter(n => n.kind === "go");
+  assert.equal(notes.length, 0);
+  const bad = W.check(W.parse("SCENE: A\nPLACE: Square\n\nGO: Nowhere\n"), { maps: ["Square"] }).filter(n => n.kind === "go");
+  assert.equal(bad.length, 1);
+});

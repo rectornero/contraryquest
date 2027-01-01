@@ -122,11 +122,11 @@
       h("span", { class: "x", title: "Close", onclick: e => { e.stopPropagation(); open = open.filter(n => n !== s.name); if (!open.length) open = [ep.scenes[0].name]; if (s.id === sceneId) sceneId = ep.scenes.find(x => x.name === open[open.length - 1]).id; SW.store.set(key("open:" + epKey), open); paintEditor(); } }, "×"))),
       ...allTakes().filter(t => t.scene && t.scene.toLowerCase() === sc.name.toLowerCase()).slice(0, 1).map(t => h("div", { class: "et rwt", onclick: () => { itab = "rw"; paintInspector(); } }, ic("rolewrite"), "Rolewrite · " + sc.name)));
     fmt = h("div", { class: "wr-fmt" }, h("span", { class: "lg" }, "Start a line with"), h("kbd", null, "Name:"), h("span", null, "speak"), h("kbd", null, "?"), h("span", null, "choice"),
-      h("kbd", null, "fight:"), h("kbd", null, "go:"), h("kbd", null, "..."), h("span", null, "write it for me"),
+      h("kbd", null, "fight:"), h("kbd", null, "go:"), h("span", null, "a scene or a place"), h("kbd", null, "..."), h("span", null, "write it for me"),
       h("button", { class: "rwb", onclick: askTakes }, ic("rolewrite"), "Ask Rolewrite for other takes"),
       h("span", { class: "grow" }), h("span", { class: "muted stats" }, st.lines + " lines · " + st.words + " words · " + fileOf(epKey).split("/")[1]));
-    doc = h("div", { class: "wr-doc", oninput: onInput, onkeydown: onKey, onfocusin: e => { lastFocus = e.target.closest("[data-f]"); paintStatus(); }, onpaste: onPaste });
-    ed.replaceChildren(tabsEl, fmt, h("div", { class: "wr-scroll" }, doc));
+    doc = h("div", { class: "wr-doc", oninput: onInput, onkeydown: onKey, onmousedown: onCardDown, onfocusin: e => { lastFocus = e.target.closest("[data-f]"); paintStatus(); }, onpaste: onPaste });
+    ed.replaceChildren(tabsEl, fmt, h("div", { class: "wr-scroll", onmousedown: onBelow }, doc));
     paintDoc();
   }
 
@@ -160,15 +160,27 @@
         h("button", { class: "add", title: "Add someone who is here but doesn't speak", onclick: e => addWho(e.currentTarget) }, ic("plus")))));
     const rows = [head, ...sceneNotes.filter(n => n.kind !== "draft").map(n => noteRow(n))];
     rows.push(...rowsOf(sc.body, { list: sc.body, depth: 0 }));
-    if (!sc.body.length) rows.push(h("div", { class: "wr-row t-act empty-hint" }, h("span", { class: "ln" }, ++lineNo),
-      h("div", { class: "tx", contenteditable: CE, "data-f": "new", "data-ph": "Write what happens, or start a line with a name and a colon…" })));
+    rows.push(ghostRow(!sc.body.length));
     rows.push(...takeCards(sc));
     rows.push(h("div", { class: "wr-legend" }, h("b", null, "How to write: "), "a line that starts with a name and a colon becomes that person's bubble (", h("code", null, "Marco (cheerful): Planks!"), "). ",
-      h("code", null, "?"), " starts a choice: Enter adds an option, Tab moves a line into it, Shift+Tab out. ", h("code", null, "fight:"), " ", h("code", null, "go:"), " ", h("code", null, "give:"), " ", h("code", null, "take:"), " ", h("code", null, "note:"),
+      h("code", null, "?"), " starts a choice: Enter adds an option, Tab moves a line into it, Shift+Tab out. ", h("code", null, "fight:"), " ", h("code", null, "go:"), " (a scene to jump to, or a place like ", h("code", null, "go: Riverside, by the bridge"), " to walk there and go on) ", h("code", null, "give:"), " ", h("code", null, "take:"), " ", h("code", null, "note:"),
       " make chips. ", h("code", null, "..."), " asks Claude to draft the line in your tone. Everything else is plain prose."));
     doc.replaceChildren(...rows);
     if (focus) focusAt(focus.id, focus.f, focus.at);
   }
+  /* the next, still empty line under the scene: click it (or below it) and write (Nero 1 Jan: "if I click the next line, a new line appears") */
+  function ghostRow(first) { return h("div", { class: "wr-row t-act empty-hint ghost" }, h("span", { class: "ln" }, ++lineNo),
+    h("div", { class: "tx", contenteditable: CE, "data-f": "new", "data-ph": first ? "Write what happens, or start a line with a name and a colon…" : "Next line…" })); }
+  /* a click anywhere on a card (face, margin, chip) lands in its text, not only on the words */
+  function onCardDown(e) {
+    if (e.button !== 0 || e.target.closest("[data-f],input,select,textarea,button,a,label,.mood,.cmenu,.wr-head,.wr-note,.take")) return;
+    const r = e.target.closest(".wr-row"); if (!r) return;
+    const el = r.querySelector('[data-f="text"]') || r.querySelector("[data-f]"); if (!el) return;
+    e.preventDefault(); if (r.dataset.id) focusAt(r.dataset.id, el.dataset.f, -1); else { el.focus(); }
+  }
+  /* a click in the empty space under the scene goes to the next line */
+  function onBelow(e) { if (e.target !== e.currentTarget && !e.target.classList.contains("wr-doc")) return; const g = doc && doc.querySelector(".ghost [data-f]"); if (!g) return;
+    const last = doc.querySelector(".ghost"); if (last && e.clientY < last.getBoundingClientRect().top) return; e.preventDefault(); g.focus(); }
   function renameRefs(old, nu) { if (!old || old === nu) return; ep.scenes.forEach(s => { if (s.after === old) s.after = nu; W.walk(s.body, b => { if (b.t === "go" && b.to === old) b.to = nu; }); }); }
   function addWho(btn) {
     const sc = scene(), have = W.cast(sc).map(n => n.toLowerCase()), list = castNames().filter(n => !have.includes(n.toLowerCase())).sort();
@@ -222,8 +234,11 @@
       return h("div", base, h("span", { class: "ln" }, n), h("div", { class: "chip3 fight" + (e ? "" : " unknown") }, foePic(b.foe, 24), h("span", { class: "k" }, "fight"), ed1("text", b.text, "Foe ×3, hard but fair, once"),
         h("button", { class: "btn small ghost", tabindex: "-1", title: "Place the foes on the map and simulate the fight", onclick: () => openFight(b) }, "On the map")));
     }
-    if (b.t === "go") return h("div", base, h("span", { class: "ln" }, n), h("div", { class: "chip3 go" }, ic("go"), h("span", { class: "k" }, "go"), ed1("to", b.to, "Next scene"),
-      ep.scenes.some(s => s.name === b.to) ? h("button", { class: "btn small ghost", tabindex: "-1", onclick: () => openScene(ep.scenes.find(s => s.name === b.to).id) }, "Open") : null));
+    if (b.t === "go") { const toScene = ep.scenes.find(s => s.name.toLowerCase() === String(b.to || "").toLowerCase()), gm = !toScene && b.to ? mapByName(W.placeOf(b.to).map) : null;
+      return h("div", base, h("span", { class: "ln" }, n), h("div", { class: "chip3 go" + (gm ? " place" : ""), title: gm ? "Everyone moves to " + gm.name + " and the scene goes on there" : "The scene ends and the story jumps to this scene" },
+        ic(gm ? "place" : "go"), h("span", { class: "k" }, gm ? "go to" : "go"), ed1("to", b.to, "A scene, or a place: map, spot"),
+        toScene ? h("button", { class: "btn small ghost", tabindex: "-1", onclick: () => openScene(toScene.id) }, "Open") : null,
+        gm ? h("button", { class: "btn small ghost", tabindex: "-1", onclick: () => SW.go({ mapId: gm.id }) }, "See the map") : null)); }
     if (b.t === "give" || b.t === "take") return h("div", base, h("span", { class: "ln" }, n), h("div", { class: "chip3 " + b.t }, ic("items"), h("span", { class: "k" }, b.t), ed1("what", b.what, "Item")));
     if (b.t === "note") return h("div", base, h("span", { class: "ln" }, n), h("div", { class: "chip3 note" }, h("span", { class: "k" }, "note to self"), ed1("text", b.text, "Never shown in the game")));
     if (b.t === "choice") {
@@ -247,7 +262,8 @@
   function onInput(e) {
     const el = e.target.closest("[data-f]"); if (!el) return; const sc = scene(), txt = el.textContent.replace(/\u00a0/g, " ");
     if (el.dataset.f === "new") { const t = { id: W.newId(), t: "act", text: "" }; sc.body.push(t); ix[t.id] = { item: t, list: sc.body, i: sc.body.length - 1, ctx: { list: sc.body, depth: 0 } };
-      el.dataset.f = "text"; const r = el.closest(".wr-row"); r.dataset.id = t.id; r.classList.remove("empty-hint");
+      el.dataset.f = "text"; el.dataset.ph = "What happens…"; const r = el.closest(".wr-row"); r.dataset.id = t.id; r.classList.remove("empty-hint", "ghost");
+      const g = ghostRow(false); g.querySelector(".ln").textContent = (+r.querySelector(".ln").textContent || 0) + 1; r.after(g);
       return convertOrSet(t, "text", txt); }
     const at = locate(el); if (!at || !at.L) return;
     convertOrSet(at.L.item, at.f, txt);

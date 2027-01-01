@@ -33,6 +33,9 @@
     else nodes = gamePages(epKey);
     picks = new Map(); at = Math.min(at, Math.max(0, nodes.length - 1)); pos = 0; rebuild();
   }
+  /* go: to a map (not a scene): the scene moves there and goes on */
+  function isPlaceGo(to) { if (!to) return false; const ep = SW.views.write && SW.views.write.episode ? SW.views.write.episode(epKey) : null;
+    if (ep && ep.scenes.some(s => s.name.toLowerCase() === String(to).toLowerCase())) return false; return !!K.mapByName(W.placeOf(to).map); }
   function firstOf(list, t) { let f = null; W.walk(list, b => { if (!f && b.t === t) f = b; }); return f; }
   function hasDraft(list) { let d = false; W.walk(list, b => { if (b.t === "say" && b.draft) d = true; }); return d; }
   function conv(list) { return (list || []).map(b => {
@@ -40,7 +43,7 @@
     if (b.t === "act") return { kind: "act", text: b.text };
     if (b.t === "choice") return { kind: "choice", q: b.q, options: b.options.map(o => ({ label: o.label, body: conv(o.body) })) };
     if (b.t === "fight") return { kind: "fight", foe: b.foe, count: b.count || 1, feel: b.feel, once: b.once };
-    if (b.t === "go") return { kind: "go", to: b.to };
+    if (b.t === "go") return { kind: "go", to: b.to, place: isPlaceGo(b.to) };
     if (b.t === "give" || b.t === "take") return { kind: b.t, item: b.what };
     return { kind: "note", text: b.text || "" }; }); }
 
@@ -72,7 +75,7 @@
   /* ---------- playback ---------- */
   function shows(b) { return b.kind !== "note" && (b.kind !== "detail" || details); }
   function rebuild() { flat = []; const n = nodes[at]; if (!n) return;
-    const run = list => { for (const b of list) { if (shows(b)) flat.push(b); if (b.kind === "go") return true;
+    const run = list => { for (const b of list) { if (shows(b)) flat.push(b); if (b.kind === "go" && !b.place) return true;
       if (b.kind === "choice") { const k = picks.get(b); if (k == null) return true; if (run(b.options[k].body)) return true; } } return false; };
     run(n.beats); pos = Math.min(pos, Math.max(0, flat.length)); }
   function cur() { return flat[pos] || null; }
@@ -80,7 +83,7 @@
     if (b && b.kind === "choice" && picks.get(b) == null) return SW.toast("Pick an option first.");
     if (pos < flat.length) { pos++; return paintPlay(); }
     const last = flat[flat.length - 1];
-    if (last && last.kind === "go" && last.to) { const i = nodes.findIndex(x => x.name.toLowerCase() === last.to.toLowerCase()); if (i >= 0) return playAt(i); }
+    if (last && last.kind === "go" && last.to && !last.place) { const i = nodes.findIndex(x => x.name.toLowerCase() === last.to.toLowerCase()); if (i >= 0) return playAt(i); }
     if (at < nodes.length - 1) playAt(at + 1); else { stopAuto(); SW.toast("That is the end of " + epName() + "."); } }
   function back() { if (pos > 0) { pos--; paintPlay(); } else if (at > 0) { playAt(at - 1); pos = Math.max(0, flat.length - 1); paintPlay(); } }
   function pick(b, k) { picks.set(b, k); rebuild(); pos = flat.indexOf(b) + 1; paintPlay(); }
@@ -117,8 +120,10 @@
   function spotXY(m, n) { if (n && n.ev) return { x: n.ev.x, y: n.ev.y }; const e = n && n.place.spot ? spotEvent(m, n.place.spot) : null;
     if (e) return { x: e.x, y: e.y }; const raw = m.raw || {}; return { x: Math.floor((raw.width || 17) / 2), y: Math.floor((raw.height || 13) / 2) }; }
 
+  /* where the scene stands now: its PLACE, or the last "go: map, spot" already played */
+  function moved(n) { if (!n || visitMap) return null; for (let i = Math.min(pos, flat.length - 1); i >= 0; i--) { const x = flat[i]; if (x && x.kind === "go" && x.place) { const pl = W.placeOf(x.to), m = K.mapByName(pl.map); if (m) return { m, spot: pl.spot }; } } return null; }
   function stage() {
-    const n = visitMap ? null : nodes[at], m = nodeMap(n), b = n ? cur() : null;
+    const n0 = visitMap ? null : nodes[at], mv = moved(n0), n = mv ? Object.assign({}, n0, { m: mv.m, ev: null, place: { map: mv.m.name, spot: mv.spot } }) : n0, m = nodeMap(n), b = n ? cur() : null;
     const box = h("div", { class: "rd-stage" });
     if (!m) { box.appendChild(h("div", { class: "rd-empty" }, n ? h("p", null, "This scene has no place on a map yet. Add a PLACE line in Write, for example “PLACE: Riverside, by the bridge”.") : emptyText()));
       if (n) box.appendChild(win(b)); box.appendChild(bar(n, m)); return box; }
@@ -180,7 +185,7 @@
   }
   function win(b) {
     const n = nodes[at];
-    if (!b) { const last = flat[flat.length - 1], to = last && last.kind === "go" ? (last.to || last.text) : (nodes[at + 1] ? nodes[at + 1].name : null);
+    if (!b) { const last = flat[flat.length - 1], to = last && last.kind === "go" && !last.place ? (last.to || last.text) : (nodes[at + 1] ? nodes[at + 1].name : null);
       return h("div", { class: "rd-win end", onclick: next }, h("div", { class: "tx" }, "End of “" + (n ? n.name : "") + "”" + (to ? ". Next: " + to + (nodes[at + 1] && nodes[at + 1].kind === "page" && !(last && last.kind === "go") ? " (" + nodes[at + 1].m.name + ")" : "") : ". That is the end of " + epName() + ".")), h("div", { class: "pause" }, to ? "▼ click or Enter" : "")); }
     if (b.kind === "line") { const who = b.who, face = b.face && !K.noFace(b.who) ? SW.render.face(b.face.sheet, b.face.index, b.who, 132) : (b.who ? K.avatar(b.who, b.mood || "", 132) : null);
       return h("div", { class: "rd-win", onclick: next }, who ? h("div", { class: "nm" }, who) : null, face ? h("div", { class: "fc" }, face) : null,
