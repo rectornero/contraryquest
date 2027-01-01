@@ -3,8 +3,8 @@
 // Contrary Quest: the Teraspark summon at the temple (on the map, with sprites)
 //=============================================================================
 /*:
- * @plugindesc v0.1 Teraspark summon: offer Terasparks to the crystal cluster,
- * sparks dance, a beam lights portals, walk to open them. Our own look only.
+ * @plugindesc v0.2 Teraspark summon: offer Terasparks to the crystal cluster,
+ * sparks dance, a beam lights doors, walk up to open them. Our own look only.
  * @author Contrary Quest studio
  *
  * @param Teraspark variable
@@ -43,8 +43,34 @@
  * @type number
  * @default 10000
  *
+ * @param Door sheet
+ * @desc Character sheet for the doors (img/characters). Empty = glowing rings on the floor instead of doors.
+ * @type file
+ * @dir img/characters/
+ * @default !fsm_Door12
+ *
+ * @param Door index
+ * @desc Which door on the sheet (0-7, like an event's character index).
+ * @type number
+ * @default 4
+ *
+ * @param Door pattern
+ * @desc Which column of that door (0-2). On REFMAP door sheets 1 is the one with light behind it.
+ * @type number
+ * @default 1
+ *
+ * @param Door arc
+ * @desc Width and depth in tiles of the half circle the doors stand on, behind and beside the crystals.
+ * The column in front of the crystals and the ones beside it stay clear.
+ * @default 6.5,4
+ *
+ * @param Door sound
+ * @desc Sound when a door swings open (audio/se). Empty = none.
+ * @default Door1
+ *
  * @param Portal region
- * @desc Region id marking the floor tiles where portals can open (nearest to the crystals first).
+ * @desc Optional: region id of floor tiles for the portals. When the map has such tiles they are used
+ * instead of the half circle (nearest to the crystals first).
  * @type number
  * @default 30
  *
@@ -86,6 +112,15 @@
  *   Note: <summon crystal>
  *   Page: Plugin Command  CQSummon offer
  *
+ * The portals are doors. Three ways to place them, first match wins:
+ *   1. Events with the note <summon door>: real doors the mapper put in the temple. With a picture of
+ *      their own, that door swings open (its four rows, like any MV door); with no picture, the plugin
+ *      draws the Door sheet there.
+ *   2. Tiles with the Portal region.
+ *   3. Nothing placed: the doors appear on a half circle behind and beside the crystals (Door arc),
+ *      keeping the path in front of the crystals clear.
+ * Doors block the way. Walk into one (or face it and press OK) to open it.
+ *
  * CQSummon offer    Opens the offer card (how many portals). While portals are open, it opens the rest.
  * CQSummon add N    Gives N Terasparks (when the plugin keeps its own count).
  *
@@ -98,7 +133,7 @@
  */
 
 var Imported = Imported || {};
-Imported.CQ_Summon = '0.1.0';
+Imported.CQ_Summon = '0.2.0';
 var CQ = CQ || {};
 
 (function() {
@@ -129,6 +164,11 @@ S.cfg = {
     pity6: Math.max(1, Number(P['6 star pity'] || 10000)),
     region: Number(P['Portal region'] || 30),
     altar: Number(P['Altar region'] || 0),
+    door: { sheet: String(P['Door sheet'] === undefined ? '!fsm_Door12' : P['Door sheet']).trim(),
+            index: Number(P['Door index'] === undefined ? 4 : P['Door index']) || 0,
+            pattern: Number(P['Door pattern'] === undefined ? 1 : P['Door pattern']) || 0,
+            sound: String(P['Door sound'] === undefined ? 'Door1' : P['Door sound']).trim() },
+    arc: String(P['Door arc'] || '6.5,4').split(',').map(Number),
     trinkets: String(P['Trinkets'] || '').split(',').map(Number).filter(function(n) { return n > 0; }),
     monsters: lines(P['Monsters']).map(sheet).filter(Boolean),
     heroes: lines(P['Hero classes']).map(function(l) {
@@ -236,6 +276,10 @@ function rgba(hex, a) {
     var n = parseInt(hex.slice(1), 16);
     return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
 }
+function hue(deg) {                // a blend colour going round the colour wheel
+    var h = (deg % 360) / 60, x = 1 - Math.abs(h % 2 - 1), c = [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h) % 6];
+    return [Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255), 150];
+}
 function glowBm(col) {
     return bm('glow' + col, 128, 128, function(c) {
         var g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -296,12 +340,51 @@ function sy(my) { return ($gameMap.adjustY(my) + 0.5) * th(); }
 function crystalEvent() {
     return $gameMap.events().filter(function(e) { return e.event() && /<summon crystal>/i.test(e.event().note || ''); })[0] || null;
 }
-function portalSpots(cx, cy) {
+function near(cx, cy) { return function(a, b) { return Math.hypot(a.x - cx, (a.y - cy) * 1.2) - Math.hypot(b.x - cx, (b.y - cy) * 1.2) || a.x - b.x; }; }
+function doorEvents() {
+    return $gameMap.events().filter(function(e) { return e.event() && /<summon door>/i.test(e.event().note || ''); });
+}
+function floorOk(x, y, taken) {
+    if (!$gameMap.isValid(x, y) || !$gameMap.isPassable(x, y, 2) || taken[x + ',' + y]) return false;
+    if ($gameMap.eventsXyNt(x, y).length || ($gamePlayer.x === x && $gamePlayer.y === y)) return false;
+    return $gameMap.isPassable(x, y + 1, 8) || $gameMap.isPassable(x, y, 4) || $gameMap.isPassable(x, y, 6);   // reachable
+}
+function arcSpots(cx, cy, n) {
+    // a half circle behind and beside the crystals: nearest columns first, both sides, centre path clear
+    var rx = S.cfg.arc[0] || 6.5, ry = S.cfg.arc[1] || 4, out = [], taken = {};
+    for (var dx = 2; dx <= Math.ceil(rx) + 4 && out.length < n; dx++) {
+        [-1, 1].forEach(function(side) {
+            if (out.length >= n) return;
+            var x = cx + side * dx, q = Math.min(1, dx / rx), y0 = Math.round(cy - ry * Math.sqrt(1 - q * q));
+            for (var k = 0; k < 5; k++) {
+                var y = y0 + [0, 1, -1, 2, -2][k];
+                if (floorOk(x, y, taken)) { taken[x + ',' + y] = true; out.push({ x: x, y: y }); return; }
+            }
+        });
+    }
+    return out;
+}
+function portalSpots(cx, cy, n) {
+    var evs = doorEvents();
+    if (evs.length) return evs.map(function(e) { return { x: e.x, y: e.y, ev: e }; }).sort(near(cx, cy));
     var out = [];
     for (var y = 0; y < $gameMap.height(); y++) for (var x = 0; x < $gameMap.width(); x++)
-        if ($gameMap.regionId(x, y) === S.cfg.region) out.push({ x: x, y: y, d: Math.hypot(x - cx, (y - cy) * 1.2) });
-    out.sort(function(a, b) { return a.d - b.d || a.x - b.x; });
-    return out;
+        if (S.cfg.region && $gameMap.regionId(x, y) === S.cfg.region) out.push({ x: x, y: y });
+    if (out.length) return out.sort(near(cx, cy));
+    return S.cfg.door.sheet ? arcSpots(cx, Math.round(cy), n) : [];
+}
+function loadDoorSheet() {
+    // loaded outside ImageManager's cache, so a missing file falls back to rings instead of stopping the game
+    var name = S.cfg.door.sheet;
+    if (!name) return null;
+    if (!cache['door:' + name]) {
+        var b = Object.create(Bitmap.prototype);
+        b._defer = true; b.initialize(); b._decodeAfterRequest = true;
+        b._loader = Bitmap.prototype._onError.bind(b);     // no retry screen: an error just means rings
+        b._requestImage('img/characters/' + encodeURIComponent(name) + '.png');
+        cache['door:' + name] = b;
+    }
+    return cache['door:' + name];
 }
 function easeOut(t) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3); }
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -318,11 +401,16 @@ function Run() {
     var ev = crystalEvent();
     this.cx = ev ? ev.x : $gamePlayer.x; this.cy = ev ? ev.y - 0.7 : $gamePlayer.y - 2;   // the cluster floats above its tile
     this.baseY = ev ? ev.y + 0.2 : $gamePlayer.y - 1;
+    this.doorBm = loadDoorSheet();
     this.wasMenu = $gameSystem.isMenuEnabled();
     $gameSystem.disableMenu();
 }
 Run.prototype.attach = function(spriteset, scene) {
-    if (spriteset) { spriteset._tilemap.addChild(this.ground); spriteset._tilemap.addChild(this.air); }
+    if (spriteset) {
+        var tm = spriteset._tilemap;
+        tm.addChild(this.ground); tm.addChild(this.air);
+        this.portals.forEach(function(p) { if (p.door && p.door.spr) tm.addChild(p.door.spr); });
+    }
     if (scene) scene.addChild(this.ui);
 };
 Run.prototype.add = function(layer, bitmap, o) {
@@ -335,14 +423,28 @@ Run.prototype.add = function(layer, bitmap, o) {
 Run.prototype.drop = function(o) { if (o.spr && o.spr.parent) o.spr.parent.removeChild(o.spr); o.dead = true; };
 Run.prototype.go = function(phase) { this.phase = phase; this.t = 0; };
 
+// ---- camera: from the offering until the doors are lit, keep the crystals, the doors and the party in view.
+// Afterwards the map scrolls with the player as usual (MV only scrolls once the player passes the middle).
+Run.prototype.camera = function() {
+    var ph = this.phase;
+    if (!(ph === 'offer' || ph === 'dance' || ph === 'consume' || ph === 'beam')) return;
+    var sw = $gameMap.screenTileX(), sh = $gameMap.screenTileY();
+    var top = this.cy - 1.2, bottom = Math.max($gamePlayer._realY + 1.2, this.baseY + 1.5);
+    this.portals.forEach(function(p) { top = Math.min(top, p.y - 1.6); bottom = Math.max(bottom, p.y + 1); });
+    var wy = bottom - top > sh ? top - 0.3 : (top + bottom) / 2 - sh / 2, wx = this.cx + 0.5 - sw / 2;
+    var dx = $gameMap.displayX(), dy = $gameMap.displayY(), k = 0.06;
+    if (Math.abs(wx - dx) + Math.abs(wy - dy) > 0.01) $gameMap.setDisplayPos(dx + (wx - dx) * k, dy + (wy - dy) * k);
+};
 Run.prototype.update = function() {
     this.t++;
+    this.camera();
     var f = this['up_' + this.phase];
     if (f) f.call(this);
     var self = this;
     this.fx.forEach(function(o) { if (!o.dead) { o.age++; if (o.tick) o.tick(o, self); if (o.spr) { o.spr.x = sx(o.mx) + (o.ox || 0); o.spr.y = sy(o.my) + (o.oy || 0); } } });
     this.fx = this.fx.filter(function(o) { return !o.dead; });
-    this.actors.forEach(function(a) { a.ch.update(); });
+    this.actors.forEach(function(a) { a.ch.update(); if (a.update) a.update(); });
+    this.portals.forEach(function(p) { if (p.door && p.door.place) p.door.place(); });
     if (this.card) this.card.tick();
     if (this.hint) this.hint.tick();
 };
@@ -371,10 +473,10 @@ Run.prototype.startOffer = function() {
     this.panel.close(); this.panel = null;
     S.addSparks(-this.count * S.cfg.price);
     this.results = S.roll(this.count);                 // charged and given now; the rest is the show
-    var spots = portalSpots(Math.round(this.cx), Math.round(this.baseY));
+    var spots = portalSpots(Math.round(this.cx), this.baseY, this.count);
     while (spots.length < this.count) spots.push({ x: Math.round(this.cx) + spots.length % 3 - 1, y: Math.round(this.baseY) + 2 + Math.floor(spots.length / 3) });
     var self = this;
-    this.portals = this.results.map(function(r, i) { return { x: spots[i].x, y: spots[i].y, res: r, open: false }; });
+    this.portals = this.results.map(function(r, i) { return { x: spots[i].x, y: spots[i].y, ev: spots[i].ev || null, res: r, open: false }; });
     // motes rise from the party: a few per Teraspark
     var givers = [$gamePlayer].concat($gamePlayer.followers().visibleFollowers());
     var n = Math.min(S.calm() ? 6 : 28, 4 + this.count * 3);
@@ -459,12 +561,40 @@ Run.prototype.up_beam = function() {
     if (this.t >= 14 + 26 + this.portals.length * 3 + 6) {
         this.drop(this.beam); this.drop(this.glow);
         this.lock = false;
-        this.hint = new Hint(this, 'Walk into a portal to open it. Touch the crystals to open the rest.');
+        this.hint = new Hint(this, this.portals.some(function(p) { return p.door; }) ?
+            'Walk up to a door to open it. Touch the crystals to open the rest.' :
+            'Walk into a portal to open it. Touch the crystals to open the rest.');
         this.go('walk');
     }
 };
+// ---- doors: an event's own door, or the Door sheet drawn here; rows are the opening steps (MV door style)
+Run.prototype.makeDoor = function(p) {
+    if (p.ev && p.ev.characterName()) {
+        var ev = p.ev;
+        return { ev: ev, step: 0, set: function(s) { this.step = s; ev._direction = [2, 4, 6, 8][s]; }, fade: function() {} };
+    }
+    var b = this.doorBm;
+    if (!b || (b.isError && b.isError()) || !b.isReady() || !b.width) return null;
+    var big = ImageManager.isBigCharacter(S.cfg.door.sheet), c = S.cfg.door;
+    var pw = b.width / (big ? 3 : 12), ph = b.height / (big ? 4 : 8);
+    var spr = new Sprite(b); spr.anchor.x = 0.5; spr.anchor.y = 1; spr.z = 3; spr.opacity = 0;
+    var tm = this.ground.parent;
+    if (tm) tm.addChild(spr);
+    var d = { spr: spr, step: 0, x: p.x, y: p.y,
+        set: function(s) {
+            this.step = s;
+            var col = (big ? 0 : (c.index % 4) * 3) + Math.min(2, c.pattern), row = (big ? 0 : Math.floor(c.index / 4) * 4) + s;
+            spr.setFrame(col * pw, row * ph, pw, ph);
+        },
+        fade: function(a) { spr.opacity = a; },
+        place: function() { spr.x = sx(p.x); spr.y = sy(p.y) + th() / 2; } };
+    d.set(0); d.place();
+    return d;
+};
 Run.prototype.lightPortal = function(p) {
     var col = TIER[p.res.tier];
+    p.door = this.makeDoor(p);
+    if (p.door) return this.lightDoor(p, col);
     p.ring = this.add('ground', ringBm(col), { add: true, mx: p.x, my: p.y + 0.15 });
     p.ring.tick = function(o) {
         var pulse = Math.sin(o.age / (p.res.tier >= 5 ? 6 : 10)) * 0.06;
@@ -476,11 +606,34 @@ Run.prototype.lightPortal = function(p) {
     se('open', 60 + p.res.tier * 8, 35);
 };
 
+Run.prototype.lightDoor = function(p, col) {
+    var d = p.door, self = this, tint = col === 'prism' ? '#ffffff' : col;
+    if (d.spr) {                                   // the door takes shape out of the light
+        var form = this.add('air', glowBm(SPARK), { add: true, mx: p.x, my: p.y - 0.5 });
+        form.tick = function(o, run) { var q = o.age / 22; d.fade(Math.min(255, o.age * 14)); o.spr.scale.x = 0.5 + q * 0.3; o.spr.scale.y = 0.9 + q * 0.3; o.spr.opacity = 230 * (1 - q); if (q >= 1) run.drop(o); };
+    }
+    // light seeps from under the door, in the colour of what waits behind it
+    // (normal blend, so it still shows on a white marble floor; a 6 star cycles through the colours)
+    p.ring = this.add('air', glowBm(col === 'prism' ? '#ffffff' : tint), { mx: p.x, my: p.y + 0.5 });
+    p.ring.tick = function(o) {
+        var pulse = Math.sin(o.age / (p.res.tier >= 5 ? 6 : 10)) * 0.1, k = Math.min(1, o.age / 18);
+        o.spr.scale.x = 0.62 * k * (1 + pulse); o.spr.scale.y = 0.22 * k * (1 + pulse);
+        o.spr.opacity = 190 + pulse * 300;
+        if (col === 'prism') o.spr.setBlendColor(hue(o.age * 3));
+    };
+    p.halo = this.add('air', glowBm(tint), { add: true, mx: p.x, my: p.y - 0.35 });
+    p.halo.tick = function(o) { o.spr.opacity = Math.min(o.age * 5, 75 + Math.sin(o.age / 8) * 25); o.spr.scale.x = 0.5; o.spr.scale.y = 0.95; };
+    se('open', 60 + p.res.tier * 8, 35);
+};
+Run.prototype.doorAt = function(x, y) {
+    return this.portals.filter(function(p) { return p.door && p.x === x && p.y === y; })[0] || null;
+};
+
 // ---- walk: the player is free; stepping into a portal opens it
 Run.prototype.up_walk = function() {
     if (!$gamePlayer.isMoving()) {
         var px = $gamePlayer.x, py = $gamePlayer.y, self = this;
-        var here = this.portals.filter(function(p) { return !p.open && p.x === px && p.y === py; })[0];
+        var here = this.portals.filter(function(p) { return !p.open && !p.door && p.x === px && p.y === py; })[0];
         if (!here && Input.isTriggered('ok')) {
             var d = $gamePlayer.direction(), fx = $gameMap.roundXWithDirection(px, d), fy = $gameMap.roundYWithDirection(py, d);
             here = this.portals.filter(function(p) { return !p.open && p.x === fx && p.y === fy; })[0];
@@ -504,7 +657,25 @@ Run.prototype.up_rest = function() {
     if (!this.queue.length && this.t > 60) this.toSummary();
 };
 Run.prototype.openPortal = function(p, withCard) {
+    if (p.open) return;
     p.open = true;
+    if (!p.door) return this.arrive(p, withCard);
+    var d = p.door, self = this, tint = TIER[p.res.tier] === 'prism' ? '#ffffff' : TIER[p.res.tier];
+    if (S.cfg.door.sound) AudioManager.playSe({ name: S.cfg.door.sound, volume: 80, pitch: 100, pan: 0 });
+    var swing = this.add('ground', glowBm(tint), { add: true, mx: p.x, my: p.y + 0.48 });
+    swing.spr.opacity = 0;
+    swing.tick = function(o, run) {
+        d.set(Math.min(3, Math.floor(o.age / 5)));
+        if (o.age === 16) run.arrive(p, withCard);
+        if (o.age >= 16) run.drop(o);
+    };
+    // the doorway keeps glowing in the tier's colour while it stands open
+    p.glowIn = this.add('air', glowBm(tint), { add: true, mx: p.x, my: p.y - 0.55 });
+    p.glowIn.tick = function(o) { o.spr.opacity = Math.min(150, o.age * 10) + Math.sin(o.age / 9) * 20; o.spr.scale.x = 0.38; o.spr.scale.y = 0.75; };
+    if (p.ring) { var prism = TIER[p.res.tier] === 'prism'; p.ring.tick = function(o) { o.spr.scale.x = 0.72; o.spr.scale.y = 0.34; o.spr.opacity = 215 + Math.sin(o.age / 9) * 30; if (prism) o.spr.setBlendColor(hue(o.age * 3)); }; }
+    if (p.halo) { this.drop(p.halo); p.halo = null; }
+};
+Run.prototype.arrive = function(p, withCard) {
     var r = p.res, self = this, col = TIER[r.tier] === 'prism' ? '#ffffff' : TIER[r.tier];
     se(r.tier >= 5 ? 'rare' : 'open', r.tier >= 5 ? 100 : 80 + r.tier * 10, 90);
     var col2 = this.add('air', beamBm(), { add: true, mx: p.x, my: p.y + 0.2 });
@@ -513,26 +684,27 @@ Run.prototype.openPortal = function(p, withCard) {
     var burst = this.add('air', glowBm(col), { add: true, mx: p.x, my: p.y - 0.3 });
     burst.tick = function(o, run) { var q = o.age / 24; o.spr.scale.x = o.spr.scale.y = 0.3 + q * (r.tier >= 5 ? 1.6 : 0.9); o.spr.opacity = 255 * (1 - q); if (q >= 1) run.drop(o); };
     if (r.tier === 6 && !S.calm()) { $gameScreen.startFlash([255, 255, 255, 200], 30); $gameScreen.startShake(3, 7, 20); }
-    if (p.ring) { p.ring.tick = function(o, run) { var q = o.age / 40; o.spr.opacity = Math.max(0, 255 - o.age * 4); o.spr.scale.x = o.spr.scale.y = 1 + q * 0.3; if (o.spr.opacity <= 0) run.drop(o); }; p.ring.age = 0; }
+    if (p.ring && !p.door) { p.ring.tick = function(o, run) { var q = o.age / 40; o.spr.opacity = Math.max(0, 255 - o.age * 4); o.spr.scale.x = o.spr.scale.y = 1 + q * 0.3; if (o.spr.opacity <= 0) run.drop(o); }; p.ring.age = 0; }
     if (p.halo) this.drop(p.halo);
+    var out = p.door ? 0.5 : 0;         // arrivals come out of the doorway and step forward
     // the arrival
     if (r.kind === 'trinket') {
-        var icon = this.add('air', ImageManager.loadSystem('IconSet'), { mx: p.x, my: p.y - 0.3, res: r });
+        var icon = this.add('air', ImageManager.loadSystem('IconSet'), { mx: p.x, my: p.y - 0.3 + out, res: r });
         var pw = 32, ix = r.icon % 16, iy = Math.floor(r.icon / 16);
         icon.spr.setFrame(ix * pw, iy * pw, pw, pw);
         icon.tick = function(o, run) {
-            if (o.age <= 30) { o.my = p.y - 0.3 - easeOut(o.age / 30) * 0.8; o.spr.scale.x = o.spr.scale.y = Math.min(1, o.age / 10); }
+            if (o.age <= 30) { o.my = p.y - 0.3 + out - easeOut(o.age / 30) * 0.8; o.spr.scale.x = o.spr.scale.y = Math.min(1, o.age / 10); }
             else if (o.age > 70) {       // into the bag
                 var q = easeOut((o.age - 70) / 22);
-                o.mx = lerp(p.x, $gamePlayer._realX, q); o.my = lerp(p.y - 1.1, $gamePlayer._realY - 0.8, q);
+                o.mx = lerp(p.x, $gamePlayer._realX, q); o.my = lerp(p.y - 1.1 + out, $gamePlayer._realY - 0.8, q);
                 o.spr.scale.x = o.spr.scale.y = 1 - q * 0.6;
                 if (q >= 1) run.drop(o);
             }
         };
     } else if (r.kind === 'axiom' && r.sealed) {
-        var sig = this.add('air', sigilBm(), { add: true, mx: p.x, my: p.y - 0.8 });
+        var sig = this.add('air', sigilBm(), { add: true, mx: p.x, my: p.y - 0.8 + out });
         sig.tick = function(o) { o.spr.rotation = o.age / 60; o.spr.scale.x = o.spr.scale.y = Math.min(1, o.age / 20) * (1 + Math.sin(o.age / 10) * 0.05); };
-        var halo6 = this.add('air', glowBm('#ffffff'), { add: true, mx: p.x, my: p.y - 0.8 });
+        var halo6 = this.add('air', glowBm('#ffffff'), { add: true, mx: p.x, my: p.y - 0.8 + out });
         halo6.tick = function(o) { o.spr.opacity = 110 + Math.sin(o.age / 7) * 40; };
         this.actors.push({ fx: [sig, halo6], res: r, ch: { update: function() {} } });
     } else {
@@ -545,6 +717,11 @@ Run.prototype.openPortal = function(p, withCard) {
         var a = { ch: ch, spr: spr, res: r, age: 0 };
         var fade = this.add('air', glowBm(col), { add: true, mx: p.x, my: p.y - 0.5 });
         fade.tick = function(o, run) { ch._opacity = Math.min(255, o.age * 12); o.spr.opacity = Math.max(0, 200 - o.age * 6); if (o.age > 40) run.drop(o); };
+        if (p.door) {                   // step out of the doorway, onto the floor in front
+            ch.setPosition(p.x, p.y); ch._realY = p.y - 0.15;
+            fade.tick = (function(t0) { return function(o, run) { t0(o, run); if (o.age === 8) { ch.setDirection(2); ch.moveStraight(2); if (r.kind === 'hero') a.turnLater = 16; } }; })(fade.tick);
+        }
+        a.update = function() { if (a.turnLater && --a.turnLater === 0) ch.turnTowardCharacter($gamePlayer); };
         if (r.kind === 'hero') { a.glow = this.add('air', glowBm(TIER[5]), { add: true, mx: p.x, my: p.y - 0.5 }); a.glow.tick = function(o) { o.mx = ch._realX; o.my = ch._realY - 0.5; o.spr.opacity = 80 + Math.sin(o.age / 8) * 30; o.spr.scale.x = 0.55; o.spr.scale.y = 0.8; }; ch.turnTowardCharacter($gamePlayer); }
         this.actors.push(a);
     }
@@ -574,7 +751,15 @@ Run.prototype.up_summary = function() {
                 else a.ch.moveStraight(2);
             }
         });
-        this.portals.forEach(function(p) { if (p.ring && !p.ring.dead) self.drop(p.ring); });
+        this.portals.forEach(function(p) {
+            if (p.ring && !p.ring.dead) self.drop(p.ring);
+            if (p.glowIn && !p.glowIn.dead) self.drop(p.glowIn);
+            if (p.door) {                 // the doors swing shut; the summoned ones fade back into light
+                var d = p.door, sh = self.add('ground', glowBm(SPARK), { add: true, mx: p.x, my: p.y });
+                sh.spr.opacity = 0;
+                sh.tick = function(o, run) { d.set(Math.max(0, 3 - Math.floor(o.age / 4))); if (o.age > 14) d.fade(Math.max(0, 255 - (o.age - 14) * 14)); if (o.age > 34) run.drop(o); };
+            }
+        });
         this.go('end');
     }
 };
@@ -585,7 +770,7 @@ Run.prototype.up_end = function() {
         a.ch._opacity = Math.max(0, 255 - self.t * 8);
         if (a.glow && !a.glow.dead) a.glow.spr.opacity = a.ch._opacity / 2;
     });
-    if (this.t >= 36) this.finish();
+    if (this.t >= 38) this.finish();
 };
 Run.prototype.finish = function() {
     var self = this;
@@ -594,6 +779,11 @@ Run.prototype.finish = function() {
     if (this.hint) this.hint.close();
     this.fx.forEach(function(o) { self.drop(o); });
     this.actors.forEach(function(a) { if (a.spr && a.spr.parent) a.spr.parent.removeChild(a.spr); });
+    this.portals.forEach(function(p) {
+        if (!p.door) return;
+        if (p.door.spr && p.door.spr.parent) p.door.spr.parent.removeChild(p.door.spr);
+        if (p.door.ev) p.door.set(0);                  // the temple's own doors end closed
+    });
     [this.ground, this.air, this.ui].forEach(function(s) { if (s.parent) s.parent.removeChild(s); });
     if (this.wasMenu) $gameSystem.enableMenu();
     S.run = null;
@@ -670,7 +860,7 @@ Panel.prototype.draw = function() {
     if (this.kind === 'summary') {
         var rs = run.results.slice().sort(function(a, b) { return b.tier - a.tier; });
         H = 92 + rs.length * 36; b = new Bitmap(W, H); paper(b, W, H);
-        b.fontSize = 26; b.textColor = INK; dt(b, 'The portals answered', 24, 14, W - 48, 32);
+        b.fontSize = 26; b.textColor = INK; dt(b, run.portals.some(function(p) { return p.door; }) ? 'The doors answered' : 'The portals answered', 24, 14, W - 48, 32);
         rs.forEach(function(r, i) {
             var y = 56 + i * 36;
             stars(b, 24, y + 7, r.tier, 14);
@@ -724,7 +914,7 @@ S.offer = function() {
 S.state = function() {
     var r = S.run;
     return r ? { phase: r.phase, t: r.t, lock: r.lock, count: r.count, open: r.portals.filter(function(p) { return p.open; }).length,
-                 portals: r.portals.map(function(p) { return [p.x, p.y, p.res.tier, p.open]; }), fx: r.fx.length } : null;
+                 portals: r.portals.map(function(p) { return [p.x, p.y, p.res.tier, p.open, p.door ? p.door.step : -1]; }), fx: r.fx.length } : null;
 };
 
 var _pc = Game_Interpreter.prototype.pluginCommand;
@@ -740,6 +930,29 @@ var _canMove = Game_Player.prototype.canMove;
 Game_Player.prototype.canMove = function() {
     if (S.run && S.run.lock) return false;
     return _canMove.call(this);
+};
+
+// doors block the way; walking into a closed one opens it
+var _playerCanPass = Game_Player.prototype.canPass;
+Game_Player.prototype.canPass = function(x, y, d) {
+    if (S.run && S.run.portals.length) {
+        var x2 = $gameMap.roundXWithDirection(x, d), y2 = $gameMap.roundYWithDirection(y, d);
+        if (S.run.doorAt(x2, y2)) return false;
+    }
+    return _playerCanPass.call(this, x, y, d);
+};
+var _touch = Game_Player.prototype.checkEventTriggerTouch;
+Game_Player.prototype.checkEventTriggerTouch = function(x, y) {
+    if (S.run && S.run.phase === 'walk') {
+        var p = S.run.doorAt(x, y);
+        if (p) { if (!p.open) S.run.openPortal(p, true); return; }
+    }
+    _touch.call(this, x, y);
+};
+var _startEvent = Game_Player.prototype.startMapEvent;
+Game_Player.prototype.startMapEvent = function(x, y, triggers, normal) {
+    if (S.run && S.run.doorAt(x, y)) return;          // a <summon door> event doesn't run its page mid-summon
+    _startEvent.call(this, x, y, triggers, normal);
 };
 
 var _createChars = Spriteset_Map.prototype.createCharacters;

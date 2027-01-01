@@ -253,7 +253,7 @@ plugins = [
     {"name": "Bench_Boot", "status": True, "description": "", "parameters": {}},
     {"name": "CQ_Summon", "status": True, "description": "", "parameters": {
         "Teraspark variable": "0", "Price per portal": "1", "Most portals at once": "10", "Odds 3/4/5": "75,22,3",
-        "6 star chance": "10000", "5 star pity": "90", "6 star pity": "10000", "Portal region": "30", "Altar region": "31",
+        "6 star chance": "10000", "5 star pity": "90", "6 star pity": "10000", "Portal region": "30", "Altar region": "31", "Door sheet": "",
         "Trinkets": "1,2,3",
         "Monsters": json.dumps("Stand-in beast: blob=Bench_Beasts:0\nStand-in beast: sprout=Bench_Beasts:1\nStand-in beast: shell=Bench_Beasts:2"),
         "Hero classes": json.dumps("Aria=2,3\nLaura=4\nMara=5,6\nNero=7"),
