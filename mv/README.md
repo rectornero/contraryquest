@@ -82,6 +82,13 @@ CQ_MapBattle and only changes how fights look, never how they play. CQ_MapBattle
 Reel: `node mv/bench/fxreel.js /tmp/bench/game /tmp/bench/reel` steps the bench frame by frame and saves every second
 frame (banner, spells, a forced crit, three ultimates, all faint styles, a friend resting, the foe banner, a boss
 faint); `ffmpeg -framerate 30 -i /tmp/bench/reel/f_%05d.png -pix_fmt yuv420p reel.mp4` plays it in real time.
+`REEL_FAINTS=own` lets every foe faint its own way (guessed from its name, then its picture's file name).
+
+Real-data bench: `python3 mv/bench/make_realbench.py /tmp/rbench/game <copy of the real project>` lays the real
+Route 1 map, tiles, crew, faces, fonts and foes (Database ids 5-9 and 13) over a bench game, with only our two
+plugins running. `--standin-foes` swaps the foe pictures for plain boxes of the same size (only their size is read),
+for a twin run whose frames can be looked at; Aekashics pictures are never opened. Nothing from the real project
+goes into git.
 
 ### The cloud test bench
 

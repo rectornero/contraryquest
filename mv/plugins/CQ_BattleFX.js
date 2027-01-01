@@ -579,8 +579,12 @@ FX.faintStyle = function(u) {
     if (tag && STYLES.indexOf(String(tag).trim()) >= 0) return String(tag).trim();
     if (u.spec.boss) return 'boss';
     if (!GUESS) return 'poof';
-    var name = String((data && data.name) || '').toLowerCase();
-    for (var i = 0; i < GUESSES.length; i++) if (GUESSES[i][1].test(name)) return GUESSES[i][0];
+    // the enemy's name first, then its picture's file name (pack files say what they show: "Nature Slime")
+    var names = [String((data && data.name) || ''), String((data && data.battlerName) || '')];
+    for (var n = 0; n < names.length; n++) {
+        var low = names[n].toLowerCase();
+        for (var i = 0; i < GUESSES.length; i++) if (GUESSES[i][1].test(low)) return GUESSES[i][0];
+    }
     return 'poof';
 };
 

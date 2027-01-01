@@ -131,14 +131,17 @@ const server = http.createServer((req, res) => {
       F.main = (function*() { for (;;) yield; })();
       F.foes.forEach(u => { if (!u.alive() || u.spec.boss) return; u.battler.setHp(1); });
     });
-    mark(label + ': ' + styles.join(', '));
+    mark(styles.every(x => x) ? label + ': ' + styles.join(', ') : label);
     for (const s of styles) {
-      await ev((style) => {
+      const said = await ev((style) => {
         const F = CQ.MapBattle.fight;
         const foes = F.foes.filter(u => u.alive());
         const i = foes.findIndex(u => !u.spec.boss);
-        CQ.BattleFX.testFaint(i, style);
+        const line = foes[i].battler.name() + ': ' + (style || CQ.BattleFX.faintStyle(foes[i]));
+        CQ.BattleFX.testFaint(i, style || undefined);
+        return line;
       }, s);
+      console.log('  faint', said);
       await film(36);
     }
     await film(70);
@@ -151,10 +154,16 @@ const server = http.createServer((req, res) => {
       u.battler.removeState(u.battler.deathStateId()); u.battler.setHp(u.battler.mhp);
     });
   });
-  await faintRound('faints 1', ['shatter', 'melt', 'poof', 'flee', 'wisp']);
-  await reviveFoes();
-  await film(10);
-  await faintRound('faints 2', ['crumble', 'wilt', 'embers', 'bubbles', 'bow']);
+  if (process.env.REEL_FAINTS === 'own') {
+    // each foe leaves its own way (config, note tag or the guess from its name and picture)
+    const n = await ev(() => CQ.MapBattle.fight.foes.filter(u => u.alive() && !u.spec.boss).length);
+    await faintRound('faints, each foe its own way', Array(n).fill(null));
+  } else {
+    await faintRound('faints 1', ['shatter', 'melt', 'poof', 'flee', 'wisp']);
+    await reviveFoes();
+    await film(10);
+    await faintRound('faints 2', ['crumble', 'wilt', 'embers', 'bubbles', 'bow']);
+  }
 
   // A friend falls: they rest (dizzy stars) instead of vanishing.
   await ev(() => {

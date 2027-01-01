@@ -597,8 +597,28 @@ MB.setupUnits = function() {
     var spots = [[leader.x, leader.y, leader.direction()]];
     $gamePlayer.followers().visibleFollowers().forEach(function(f) { spots.push([f.x, f.y, f.direction()]); });
     var startTp = cfg().startTp;
+    // friends never share a tile: followers still stacked on the leader (a new game, a transfer) or hidden get
+    // the nearest free walkable tile around the leader
+    var taken = {};
+    F.foeEvents.forEach(function(ev) { taken[ev.x + ',' + ev.y] = true; });
+    var freeSpot = function() {
+        for (var r = 1; r <= 4; r++) {
+            for (var dy = -r; dy <= r; dy++) {
+                for (var dx = -r; dx <= r; dx++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+                    var x = leader.x + dx, y = leader.y + dy;
+                    if (!$gameMap.isValid(x, y) || taken[x + ',' + y]) continue;
+                    if (![2, 4, 6, 8].some(function(d) { return $gameMap.isPassable(x, y, d); })) continue;
+                    return [x, y, leader.direction()];
+                }
+            }
+        }
+        return [leader.x, leader.y, leader.direction()];
+    };
     members.forEach(function(actor, i) {
-        var s = spots[Math.min(i, spots.length - 1)];
+        var s = spots[i];
+        if (!s || taken[s[0] + ',' + s[1]]) s = freeSpot();
+        taken[s[0] + ',' + s[1]] = true;
         var u = new MB_Unit(actor, true, s[0], s[1], s[2]);
         actor.onBattleStart();
         if (startTp != null) actor.setTp(Math.max(actor.tp, startTp));
