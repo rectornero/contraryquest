@@ -50,9 +50,9 @@
  * @default true
  *
  * @param Light sheets
- * @desc Character sheets that always glow, "name=radius #colour", one per line
+ * @desc Character sheets that always glow, "name=radius [#colour] [yOffset]", one per line
  * @type note
- * @default "!Flame=72 #ffb45a"
+ * @default "!Flame=72 #ffb45a\n!fsm_Flame01=64 #ffb45a\n!fsm_Flame02=64 #ffb45a"
  *
  * @param Own balloons
  * @desc Draw our own paper-and-ink balloons instead of img/system/Balloon.png
@@ -72,7 +72,7 @@
  * @param Head rows
  * @desc Rows from the top of a 48 px cell kept as they are (the head). Scaled for other cell sizes.
  * @type number
- * @default 29
+ * @default 31
  *
  * @help
  * ============================================================================
@@ -130,7 +130,7 @@ CQ.MapLook = CQ.MapLook || {};
         lights: bool(P['Lights'], true),
         balloons: bool(P['Own balloons'], true),
         tall: true,
-        headRows: num(P['Head rows'], 29)
+        headRows: num(P['Head rows'], 31)
     };
 
     //-------------------------------------------------------------------------
@@ -146,8 +146,8 @@ CQ.MapLook = CQ.MapLook || {};
     };
     ML.lightSheets = {};
     lines(note(P['Light sheets'])).forEach(function(l) {
-        var m = /^(.+?)\s*=\s*(\d+)\s*(#[0-9a-fA-F]{6})?/.exec(l);
-        if (m) ML.lightSheets[m[1]] = { radius: Number(m[2]), color: m[3] || '#ffb45a', dy: -24 };
+        var m = /^(.+?)\s*=\s*(\d+)\s*(#[0-9a-fA-F]{6})?\s*(-?\d+)?/.exec(l);
+        if (m) ML.lightSheets[m[1]] = { radius: Number(m[2]), color: m[3] || '#ffb45a', dy: m[4] ? Number(m[4]) : -24 };
     });
     ML.tallActors = {};
     lines(note(P['Tall actors'])).forEach(function(l) {

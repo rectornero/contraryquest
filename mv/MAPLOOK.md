@@ -10,9 +10,9 @@ makes chosen characters taller. It draws everything itself and needs no files.
 | Shadows | Soft oval under every walking character. Not under `!` objects, tiles, vehicles or "below characters" events. Shrinks while jumping. | `Shadows`, `Shadow opacity`, `Shadow size`; `<no shadow>` in an event note or page comment |
 | Breathing | A character standing still rises one pixel, then settles (one clean pixel, no wobble). | `Breathing`, `Breathing period` |
 | Grade | Colour grade over the map (morning, day, evening, night, none) with a vignette; changes fade over one second. | `Grade`, `Grade variable` (1-4), map note `<look: evening>`, command `MapLook grade night` |
-| Lights | Warm glow, stronger at evening and night, drawn above the grade. | `<light: 96>` or `<light: 96 #ffc070 -24>` in a note or page comment; `Light sheets` |
+| Lights | Warm glow, stronger at evening and night, drawn above the grade. | `<light: 96>` or `<light: 96 #ffc070 -24>` in a note or page comment; `Light sheets` (`!fsm_Flame02=64 #ffb45a -48`; defaults cover `!Flame`, `!fsm_Flame01`, `!fsm_Flame02`) |
 | Balloons | Our paper-and-ink balloons for Show Balloon Icon (same ids 1-10). | `Own balloons` |
-| Tall sprites | Body stretch: the top `Head rows` of a cell stay as drawn, the rows below are spread over a taller cell. | `Tall actors` (`Nero=11`), `Tall sheets` (`PFC_01:2=11`), `Head rows` (29 of 48) |
+| Tall sprites | Body stretch: the top `Head rows` of a cell stay as drawn, the rows below are spread over a taller cell. | `Tall actors` (`Nero=11`), `Tall sheets` (`PFC_01:2=11`), `Head rows` (31 of 48; measured on PFC_01/02 on the PC: chin at row 29 standing, 30 on walk frames) |
 
 Commands: `MapLook on|off`, `MapLook grade <name|auto>`, `MapLook shadows on|off`, `MapLook tall on|off`.
 Script: `CQ.MapLook.set({...})`, `CQ.MapLook.state()`.
@@ -37,3 +37,12 @@ git clone --depth 1 https://github.com/rpgtkoolmv/corescript /tmp/corescript
 python3 mv/bench/maplook/make_bench.py /tmp/corescript /tmp/mlbench/game
 node mv/bench/maplook/run.js /tmp/mlbench/game /tmp/mlbench/out
 ```
+
+## PC test, 1 Jan 2027 (test copy on Hephaestus)
+
+- Installed last in the test copy with Tall actors `Nero=11`, `Laura=11`. Hash of the copied file matched.
+- No console errors in about 20 minutes on Fourleaves, Market Town and the church. No clashes seen with Yanfly, CQ_BookUI, CQ_PackArt or the HUD. The HUD stays above the grade. Breathing keeps the scale from YEP_ScaleSprites.
+- Update time: 0.68 ms off, 0.71 ms on, 0.72 ms at night. Same frame rate.
+- Head rows 29 cut into the chin (chin sits on row 29 when standing, row 30 on walk frames), so the default is now 31.
+- REFMAP candles are `!fsm_Flame01/02`, now in the default Light sheets. Wall sconces glowed about one tile low; give that sheet its own offset in Light sheets (for example `-48`) once we know which sheet the sconces use.
+- Open: the grade does not follow the game clock yet. Set `Grade variable` to the clock variable, or add `<look: ...>` map notes.
