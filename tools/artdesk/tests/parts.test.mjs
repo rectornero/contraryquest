@@ -157,8 +157,46 @@ test("kit files keep every pixel, frame flag and doll", () => {
 
 test("proportion guides fit a 64 px person under a 74 px door", () => {
   const g = P.guides(3.5), top = g.find(x => x.label === "top of head").y, ground = g.find(x => x.label === "ground").y;
+  assert.equal(ground, FH - 1, "feet on the bottom row, like MV sprites");
   assert.equal(ground - top, 64); assert.ok(ground < FH);
   const chin = g.find(x => x.label === "chin").y;
   assert.ok(Math.abs((chin - top) - 64 / 3.5) <= 1);
   for (let i = 1; i < g.length; i++) assert.ok(g[i].y > g[i - 1].y);
+});
+
+test("body stretch row map is CQ_MapLook's: head rows kept, the rest spread", () => {
+  const map = P.rowMap(48, 31, 11);
+  assert.equal(map.length, 59);
+  for (let r = 0; r < 31; r++) assert.equal(map[r], r);
+  assert.equal(map[58], 47);
+  for (let i = 1; i < map.length; i++) assert.ok(map[i] >= map[i - 1]);
+  const g = P.guides("stretch", { head: 31, extra: 11 });
+  assert.equal(g.find(x => x.label === "ground").y, FH - 1);
+  assert.equal(g.find(x => x.label === "top of head").y, 13 + 5);
+  for (let i = 1; i < g.length; i++) assert.ok(g[i].y > g[i - 1].y);
+});
+
+test("generator-style part: key regions become slots, frames get the stretch (synthetic test picture)", () => {
+  const main = { w: 144, h: 192, data: new Uint8ClampedArray(144 * 192 * 4) }, key = { w: 144, h: 192, data: new Uint8ClampedArray(144 * 192 * 4) };
+  const put = (img, x, y, rgb) => { const i = (y * 144 + x) * 4; img.data[i] = rgb[0]; img.data[i + 1] = rgb[1]; img.data[i + 2] = rgb[2]; img.data[i + 3] = 255; };
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) for (let y = 5; y < 48; y++) for (let x = 18; x < 30; x++) {
+    const X = col * 48 + x, Y = row * 48 + y;
+    if (y < 29) { put(main, X, Y, y < 10 ? [251, 220, 200] : [249, 193, 157]); put(key, X, Y, [249, 193, 157]); }
+    else if (x === 18) { put(main, X, Y, [0, 0, 0]); put(key, X, Y, [255, 255, 255]); }
+    else { put(main, X, Y, y > 44 ? [40, 40, 70] : [80, 80, 120]); put(key, X, Y, [174, 134, 130]); }
+  }
+  assert.deepEqual({ ...P.generatorInfo("TV_Clothing1_p24.png") }, { kind: "Clothing1", num: "24", key: false, layer: "top" });
+  assert.equal(P.generatorInfo("TV_Body_p01_c.png").key, true);
+  const p = P.createPart("g", "body");
+  const r = P.importGenerator(p, main, key, { head: 31, extra: 11 });
+  assert.equal(r.regions, 2);
+  assert.equal(P.drawnCount(p), 12);
+  const off = FH - 59;
+  assert.equal(p.mat[idx(0, 1, 20, off + 20)], M.SKIN); assert.equal(p.sh[idx(0, 1, 20, off + 20)], 2);
+  assert.equal(p.sh[idx(0, 1, 20, off + 6)], 3, "lighter skin = light shade");
+  assert.equal(p.mat[idx(0, 1, 20, FH - 1)], M.A, "cloth stands on the bottom row");
+  assert.equal(p.sh[idx(0, 1, 20, FH - 1)], 1, "darker cloth = shadow");
+  assert.equal(p.mat[idx(0, 1, 18, FH - 5)], M.DARK);
+  assert.equal(p.mat[idx(0, 1, 20, off + 4)], 0, "nothing above the head");
+  assert.throws(() => P.importGenerator(p, { w: 48, h: 48, data: new Uint8ClampedArray(48 * 48 * 4) }, key), /144 x 192/);
 });

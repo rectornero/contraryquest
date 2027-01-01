@@ -58,7 +58,11 @@ The way our own map sprites get made (Nero's pick, 1 Jan 2027): **people draw ev
 A person draws each part once by hand; the tool stacks the parts, recolours them, fills the frames that are copies,
 and exports MV sheets. Nothing in it draws a body part by itself.
 
-- **Frame**: 48 x 72 (a person about 64 px tall, about 3.5 heads, under the 74 px REFMAP doors). A sheet is 3 columns
+- **Frame**: 48 x 72, feet on the bottom row like MV's own sprites. The default guides show the **in-game stretch**
+  (Nero 1 Jan: "the version we want for the game should be the stretch we use in the maker"): CQ_MapLook's body stretch,
+  head rows 31 kept and 11 px more body, so an RTP-size 43 px person becomes about 54 px. The numbers sit under
+  "Guides, stretch and walk bob" and should match CQ_MapLook's Head rows and Tall actors. Fully hand-drawn guides
+  (3, 3.5 or 4 heads, 64 px) are there too; both fit under the 74 px REFMAP doors. A sheet is 3 columns
   (step A, standing, step B) x 4 rows (down, left, right, up) = `$Name.png` 144 x 288. MV takes the frame size from the
   picture, so no plugin is needed. If CQ_MapLook lists the actor under **Tall actors**, take the name out.
 - **Draw parts**: one part per layer, back to front: behind the body (capes, long hair), base body, legs, feet, top,
@@ -81,6 +85,12 @@ and exports MV sheets. Nothing in it draws a body part by itself.
 - **Export**: `$Name.png` (144 x 288) or an 8-slot sheet (576 x 576, frames 48 x 72) for `img/characters`.
 - **Other editors**: Export part PNG gives a 144 x 288 sheet in the drawing colours; draw on it in Pixelorama, Aseprite
   or anything else and Open a part PNG brings it back (each colour snaps to the nearest slot shade).
+- **RPG Maker generator parts (for learning, Nero 1 Jan)**: "Open RPG Maker generator parts…" takes walk parts from an
+  MV `Generator\TV` folder (each `TV_…png` with its `TV_…_c.png` colour key, many pairs at once). Each key region becomes a
+  colour slot, its colours become the four shades, and every frame gets the body stretch. Layers follow the file name
+  (Body, FrontHair, RearHair, Clothing, Cloak, AccA, AccB, Glasses…); change them in This part. The parts carry a
+  **learning** mark: the generator's terms allow editing them for MV games only and forbid sharing or selling them, so
+  kits that hold them stay on the PC and out of the repository.
 - **Save kit / Open kit** keep every part and doll in one `.json` file; the kit also stays in this browser.
 - A new kit starts with an empty **Base body**: draw that first.
 

@@ -211,3 +211,4 @@ details.block[open]>summary::before{content:"▾"}
 #dlWalk4{width:192px;height:288px;image-rendering:pixelated;border-radius:10px;border:1.5px solid var(--rule)}
 .walkbox{display:flex;flex-direction:column;gap:6px}
 .doorbox{max-width:480px}
+.ptile small.learn{background:var(--saffron);color:#fff;border-radius:5px;padding:0 4px}

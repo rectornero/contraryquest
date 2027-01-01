@@ -34,12 +34,35 @@
      the upper body dips one pixel; legs are not shifted (they need drawing in each step anyway). */
   const DEFAULT_BOB = { head: [1, 0, 1], torso: [1, 0, 1], legs: [0, 0, 0] };
 
-  /* Proportion guide lines for a 48 x 72 frame (lines only, never exported). A person is about 64 px tall, so
-     they fit under the 74 px REFMAP doors. heads = how many head heights tall. */
-  function guides(heads = 3.5) {
-    const ground = 70, top = 6, tall = ground - top, head = tall / heads;
-    const chin = Math.round(top + head);
-    const rest = ground - chin;
+  /* Body stretch, the same as CQ_MapLook's "Tall actors" (Nero 1 Jan: "the version we want for the game should be
+     the stretch we use in the maker"): the top head rows of a 48 px RTP-size cell stay as drawn, the rows under
+     them are spread over head + extra rows. Default = MapLook's Head rows 31, extra 11 (a 43 px person -> 54 px). */
+  const DEFAULT_STRETCH = { head: 31, extra: 11 };
+  function rowMap(ph, head, extra) {
+    const out = [], body = ph - head, nb = body + extra;
+    for (let r = 0; r < head; r++) out.push(r);
+    for (let k = 0; k < nb; k++) out.push(head + Math.min(body - 1, Math.floor((k + 0.5) * body / nb)));
+    return out;
+  }
+  /* Proportion guide lines for a 48 x 72 frame (lines only, never exported). Feet stand on the frame's bottom row,
+     like MV's own sprites. guide "stretch" = the in-game MapLook look (RTP top of head row 5, chin row 29, then the
+     stretch); a number = a fully hand-drawn person 64 px tall, that many heads. */
+  function guides(guide = "stretch", stretch = DEFAULT_STRETCH) {
+    const ground = FH - 1;
+    if (guide === "stretch") {
+      const off = FH - (48 + stretch.extra), map = rowMap(48, stretch.head, stretch.extra);
+      const at = srcRow => off + Math.max(0, map.findIndex(r => r >= srcRow));
+      return [
+        { y: at(5), label: "top of head" },
+        { y: at(29), label: "chin" },
+        { y: off + stretch.head, label: "stretch starts" },
+        { y: at(38), label: "waist" },
+        { y: at(43), label: "knees" },
+        { y: ground, label: "ground" }
+      ];
+    }
+    const heads = +guide || 3.5, top = ground - 64, head = 64 / heads;
+    const chin = Math.round(top + head), rest = ground - chin;
     return [
       { y: top, label: "top of head" },
       { y: chin, label: "chin" },
@@ -58,11 +81,11 @@
   function createPart(name, layer) {
     return { id: newId("p"), name: name || "New part", layer: LAYER[layer] ? layer : "top",
       mat: new Uint8Array(N), sh: new Uint8Array(N), own: new Array(ROWS * COLS).fill(false),
-      mirrorRight: true, autoSteps: true, upFront: null, rev: 0 };
+      mirrorRight: true, autoSteps: true, upFront: null, learn: null, rev: 0 };
   }
   function clonePart(p) {
     const c = createPart(p.name + " copy", p.layer);
-    c.mat.set(p.mat); c.sh.set(p.sh); c.own = p.own.slice(); c.mirrorRight = p.mirrorRight; c.autoSteps = p.autoSteps; c.upFront = p.upFront;
+    c.mat.set(p.mat); c.sh.set(p.sh); c.own = p.own.slice(); c.mirrorRight = p.mirrorRight; c.autoSteps = p.autoSteps; c.upFront = p.upFront; c.learn = p.learn;
     return c;
   }
   function createDoll(name, kit) {
@@ -73,7 +96,7 @@
   }
   function createKit() {
     const kit = { app: "tzero-artdesk-parts", v: 1, frame: { w: FW, h: FH }, bob: JSON.parse(JSON.stringify(DEFAULT_BOB)),
-      heads: 3.5, preview: Object.assign({}, AD.sprite.DEFAULT_COLORS), parts: [], dolls: [] };
+      guide: "stretch", stretch: Object.assign({}, DEFAULT_STRETCH), preview: Object.assign({}, AD.sprite.DEFAULT_COLORS), parts: [], dolls: [] };
     kit.parts.push(createPart("Base body", "body"));
     kit.dolls.push(createDoll("First doll", kit));
     return kit;
@@ -235,6 +258,76 @@
     return { pixels, snapped: off };
   }
 
+
+  /* ---------- RPG Maker MV Character Generator parts (for learning) ----------
+     A generator walk part is TV_<Kind>_pNN.png (144 x 192, coloured) plus TV_<Kind>_pNN_c.png, whose colours say which
+     region each pixel belongs to. Each region becomes one colour slot, its colours become the four shades, and every
+     frame gets the body stretch, standing on the bottom row of the 48 x 72 frame. Use only inside MV games: the
+     generator's terms allow editing for MV games and forbid sharing or selling the parts. */
+  const GEN_KEYS = [
+    { rgb: [249, 193, 157], slot: "SKIN" }, { rgb: [44, 128, 203], slot: "IRIS" }, { rgb: [79, 65, 60], slot: "HAIR" }
+  ];
+  const GEN_LAYER = { Body: "body", FrontHair: "hair", RearHair: "back", Clothing: "top", Clothing1: "top", Clothing2: "top",
+    Cloak: "back", AccA: "over", AccB: "hat", Glasses: "head", Beard: "head", Ears: "head", Tail: "back", Wing: "back" };
+  function generatorInfo(fileName) {
+    const m = /^TV_([A-Za-z]+?)(\d*)_p(\d+)(_c)?\.png$/i.exec(String(fileName || ""));
+    if (!m) return null;
+    const kind = m[1] + m[2];
+    return { kind, num: m[3], key: !!m[4], layer: GEN_LAYER[kind] || GEN_LAYER[m[1]] || "over" };
+  }
+  function importGenerator(part, main, key, stretch = DEFAULT_STRETCH) {
+    if (main.w !== 144 || main.h !== 192) throw new Error(`A generator walk part is 144 x 192. This one is ${main.w} x ${main.h}.`);
+    if (!key || key.w !== 144 || key.h !== 192) throw new Error("The colour key (the _c.png next to it) is missing or not 144 x 192.");
+    const m = M(), C = AD.color, n = 144 * 192, slotOf = new Uint8Array(n), keyName = i => key.data[i * 4 + 3] ? (key.data[i * 4] << 16 | key.data[i * 4 + 1] << 8 | key.data[i * 4 + 2]) : -1;
+    /* regions by size: known keys keep their meaning, the others become main cloth, second cloth, trim, leather, metal */
+    const count = new Map();
+    for (let i = 0; i < n; i++) { if (!main.data[i * 4 + 3]) continue; const k = keyName(i); if (k >= 0 && k !== 0xFFFFFF) count.set(k, (count.get(k) || 0) + 1); }
+    const known = new Map(GEN_KEYS.map(g => [g.rgb[0] << 16 | g.rgb[1] << 8 | g.rgb[2], m[g.slot]]));
+    const rest = [m.A, m.B, m.C, m.LEATHER, m.METAL], slotFor = new Map();
+    [...count.entries()].sort((a, b) => b[1] - a[1]).forEach(([k]) => slotFor.set(k, known.get(k) || rest.shift() || m.METAL));
+    const L = (i) => C.hexToOklch(C.rgbToHex([main.data[i * 4], main.data[i * 4 + 1], main.data[i * 4 + 2]])).l;
+    for (let i = 0; i < n; i++) {
+      if (!main.data[i * 4 + 3]) continue;
+      const k = keyName(i);
+      if (slotFor.has(k)) slotOf[i] = slotFor.get(k);
+      else { const l = L(i); slotOf[i] = l < 0.3 ? m.DARK : l > 0.88 ? m.EYEW : m.METAL; }
+    }
+    /* shades per slot: the most used colour is the base, lighter ones the light, darker ones shadow and deep */
+    const shadeOf = new Uint8Array(n), bySlot = new Map();
+    for (let i = 0; i < n; i++) if (slotOf[i]) {
+      const c = main.data[i * 4] << 16 | main.data[i * 4 + 1] << 8 | main.data[i * 4 + 2];
+      if (!bySlot.has(slotOf[i])) bySlot.set(slotOf[i], new Map());
+      const mm = bySlot.get(slotOf[i]); mm.set(c, (mm.get(c) || 0) + 1);
+    }
+    const shadeMap = new Map();
+    for (const [slot, cols] of bySlot) {
+      const list = [...cols.entries()].map(([c, k]) => ({ c, k, l: C.hexToOklch(C.rgbToHex([c >> 16 & 255, c >> 8 & 255, c & 255])).l })).sort((a, b) => a.l - b.l);
+      const map = new Map();
+      if (slot === m.DARK) list.forEach(e => map.set(e.c, 0));
+      else {
+        const base = list.reduce((a, b) => (b.k > a.k ? b : a)), bi = list.indexOf(base);
+        list.forEach((e, j) => map.set(e.c, j === bi ? 2 : j > bi ? 3 : (bi - j <= Math.ceil(bi / 2) ? 1 : 0)));
+      }
+      shadeMap.set(slot, map);
+    }
+    for (let i = 0; i < n; i++) if (slotOf[i]) shadeOf[i] = shadeMap.get(slotOf[i]).get(main.data[i * 4] << 16 | main.data[i * 4 + 1] << 8 | main.data[i * 4 + 2]);
+    /* stretch each frame and stand it on the bottom row */
+    const extra = Math.max(0, Math.min(FH - 48, stretch.extra | 0)), map = rowMap(48, Math.min(48, stretch.head | 0), extra), off = FH - map.length;
+    part.mat.fill(0); part.sh.fill(0);
+    for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
+      for (let r = 0; r < map.length; r++) {
+        const sy = row * 48 + map[r], ty = row * FH + off + r;
+        for (let x = 0; x < FW; x++) {
+          const si = sy * 144 + col * 48 + x, ti = ty * SW + col * FW + x;
+          part.mat[ti] = slotOf[si]; part.sh[ti] = slotOf[si] ? shadeOf[si] : 0;
+        }
+      }
+      part.own[fi(row, col)] = hasPixels(part.mat, row, col);
+    }
+    part.rev++;
+    return { regions: slotFor.size };
+  }
+
   /* ---------- files ---------- */
   function packPart(p) {
     const out = []; let i = 0;
@@ -256,10 +349,10 @@
     }
   }
   function serialize(kit) {
-    return JSON.stringify({ app: kit.app, v: 1, saved: new Date().toISOString(), frame: kit.frame, bob: kit.bob, heads: kit.heads,
+    return JSON.stringify({ app: kit.app, v: 1, saved: new Date().toISOString(), frame: kit.frame, bob: kit.bob, guide: kit.guide, stretch: kit.stretch,
       preview: kit.preview,
       parts: kit.parts.map(p => ({ id: p.id, name: p.name, layer: p.layer, own: p.own.map(Number).join(""), mirrorRight: p.mirrorRight,
-        autoSteps: p.autoSteps, upFront: p.upFront, px: packPart(p) })),
+        autoSteps: p.autoSteps, upFront: p.upFront, learn: p.learn || undefined, px: packPart(p) })),
       dolls: kit.dolls.map(d => ({ id: d.id, name: d.name, pick: d.pick, colors: d.colors, outline: d.outline, shading: d.shading })) });
   }
   function deserialize(text) {
@@ -268,12 +361,13 @@
     if (d.frame && (d.frame.w !== FW || d.frame.h !== FH)) throw new Error(`This kit uses ${d.frame.w} x ${d.frame.h} frames; this Art Desk draws ${FW} x ${FH}.`);
     const kit = createKit(); kit.parts = []; kit.dolls = [];
     kit.bob = Object.assign(JSON.parse(JSON.stringify(DEFAULT_BOB)), d.bob || {});
-    kit.heads = d.heads || 3.5;
+    kit.guide = d.guide || (d.heads ? d.heads : "stretch");
+    kit.stretch = Object.assign({}, DEFAULT_STRETCH, d.stretch);
     kit.preview = Object.assign({}, AD.sprite.DEFAULT_COLORS, d.preview);
     for (const s of d.parts) {
       const p = createPart(s.name, s.layer); p.id = s.id || p.id;
       p.own = String(s.own || "").padEnd(ROWS * COLS, "0").split("").slice(0, ROWS * COLS).map(c => c === "1");
-      p.mirrorRight = s.mirrorRight !== false; p.autoSteps = s.autoSteps !== false; p.upFront = s.upFront == null ? null : !!s.upFront;
+      p.mirrorRight = s.mirrorRight !== false; p.autoSteps = s.autoSteps !== false; p.upFront = s.upFront == null ? null : !!s.upFront; p.learn = s.learn || null;
       unpackPart(p, s.px); kit.parts.push(p);
     }
     for (const s of d.dolls || []) {
@@ -288,7 +382,8 @@
   /* How much of a part is drawn by hand: for the parts list. */
   function drawnCount(part) { return part.own.filter(Boolean).length; }
 
-  AD.parts = { FW, FH, COLS, ROWS, SW, SH, DIRS, STEPS, LAYERS, LAYER, DEFAULT_BOB, guides, fi,
+  AD.parts = { FW, FH, COLS, ROWS, SW, SH, DIRS, STEPS, LAYERS, LAYER, DEFAULT_BOB, DEFAULT_STRETCH, rowMap, guides, fi,
+    generatorInfo, importGenerator,
     createPart, clonePart, createDoll, createKit, resolve, adopt, release, clearFrame, setPixel, frameSource, frameStatus, hasPixels,
     zFor, dollParts, stack, colorSheet, renderDoll, renderPart, frameOf, crop, eightSheet, importPart, snapTable,
     serialize, deserialize, drawnCount };

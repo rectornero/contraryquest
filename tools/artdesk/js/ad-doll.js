@@ -79,7 +79,7 @@
         const n = P.drawnCount(p);
         tiles.append(el("button", { class: "ptile" + (p.id === part().id ? " on" : ""), title: `${p.name}: ${n} of 12 frames drawn by hand`,
           onclick: () => { S.part = p.id; S.undo = []; S.redo = []; refreshAll(); } },
-          partThumb(p, kit().preview, body && p !== body ? [body] : []), el("span", {}, p.name), el("small", {}, n ? `${n}/12 drawn` : "empty")));
+          partThumb(p, kit().preview, body && p !== body ? [body] : []), el("span", {}, p.name), p.learn ? el("small", { class: "learn", title: p.learn }, "learning") : el("small", {}, n ? `${n}/12 drawn` : "empty")));
       }
       box.append(head, tiles);
     }
@@ -153,7 +153,7 @@
     if ($("#dlGuides").checked) {
       g.strokeStyle = "rgba(176,58,46,.35)"; g.beginPath(); g.moveTo(FW / 2 * Z + 0.5, 0); g.lineTo(FW / 2 * Z + 0.5, c.height); g.stroke();
       g.font = "11px 'Alegreya Sans',sans-serif"; g.textAlign = "right";
-      for (const gl of P.guides(k.heads)) {
+      for (const gl of P.guides(k.guide, k.stretch)) {
         g.strokeStyle = gl.label === "ground" ? "rgba(124,140,34,.75)" : "rgba(61,111,168,.45)"; g.setLineDash(gl.label === "ground" ? [] : [6, 4]);
         g.beginPath(); g.moveTo(0, gl.y * Z + 0.5); g.lineTo(c.width, gl.y * Z + 0.5); g.stroke(); g.setLineDash([]);
         g.fillStyle = "rgba(35,48,90,.7)"; g.fillText(gl.label, c.width - 4, gl.y * Z - 3);
@@ -306,14 +306,23 @@
   }
   function renderKitSettings() {
     const box = $("#dlKitSet"); box.innerHTML = "";
-    const heads = el("select", {}, [3, 3.5, 4].map(h => el("option", { value: h, selected: +kit().heads === h }, `${h} heads tall`)));
-    heads.onchange = () => { kit().heads = +heads.value; changed("pixels"); };
+    const heads = el("select", {}, el("option", { value: "stretch", selected: kit().guide === "stretch" }, "In-game stretch (CQ_MapLook)"),
+      [3, 3.5, 4].map(h => el("option", { value: h, selected: +kit().guide === h }, `Hand-drawn, ${h} heads, 64 px`)));
+    heads.onchange = () => { kit().guide = heads.value === "stretch" ? "stretch" : +heads.value; changed("pixels"); };
+    const num = (label, key, min, max, title) => {
+      const inp = el("input", { type: "number", min, max, step: 1, value: kit().stretch[key], title });
+      inp.onchange = () => { kit().stretch[key] = Math.max(min, Math.min(max, Math.round(+inp.value || 0))); changed("pixels"); };
+      return el("label", { class: "gopt", title }, label, inp);
+    };
     const bobRow = anchor => {
       const inp = el("input", { type: "number", min: -2, max: 2, step: 1, value: kit().bob[anchor][0] });
       inp.onchange = () => { const v = Math.max(-2, Math.min(2, Math.round(+inp.value || 0))); kit().bob[anchor] = [v, 0, v]; changed(); };
       return el("label", { class: "gopt" }, `${cap(anchor)} dips`, inp, "px in steps");
     };
-    box.append(el("label", { class: "field" }, el("span", {}, "Guides"), heads), bobRow("head"), bobRow("torso"), bobRow("legs"),
+    box.append(el("label", { class: "field" }, el("span", {}, "Guides"), heads),
+      el("div", { class: "row wrap" }, num("Head rows", "head", 0, 48, "Rows of a 48 px cell kept as drawn (CQ_MapLook: Head rows)"), num("Extra px", "extra", 0, 24, "How much taller the body gets (CQ_MapLook: Tall actors =N)")),
+      el("p", { class: "hint" }, "Match CQ_MapLook's Head rows and Tall actors numbers. Used by the guides and by generator parts you open."),
+      bobRow("head"), bobRow("torso"), bobRow("legs"),
       el("p", { class: "hint" }, "The dip only moves auto step frames. Frames you draw stay exactly as drawn."));
   }
 
@@ -440,6 +449,38 @@
       A.toast(`${r.pixels} pixels in${r.snapped ? `; ${r.snapped} moved to the nearest slot colour` : ""}.`, 4200);
     } catch (e) { A.toast(e.message, 5000); }
   }
+
+  /* RPG Maker generator parts: pick TV_*.png files together with their _c.png keys (any number of pairs). */
+  function pickFiles(accept) {
+    return new Promise(res => {
+      const inp = $("#fileIn"); inp.value = ""; inp.accept = accept || ""; inp.multiple = true;
+      inp.onchange = () => { const f = [...inp.files]; inp.multiple = false; res(f); }; inp.click();
+    });
+  }
+  async function importGeneratorParts() {
+    const r = await A.dialog("Open RPG Maker generator parts (for learning)", b => b.append(
+      el("p", {}, "Pick walk parts from a Generator\\TV folder: each TV_….png together with its TV_…_c.png. You can pick many pairs at once."),
+      el("p", { class: "hint" }, `Every frame gets the body stretch (head rows ${kit().stretch.head}, ${kit().stretch.extra} px taller), the same as CQ_MapLook. The parts are marked "learning": the generator's terms allow editing them for MV games only, and never sharing or selling them, so keep kits that hold them on your PC.`)),
+      [["Cancel", ""], ["Pick files…", "ok"]]);
+    if (r.value !== "ok") return;
+    const files = await pickFiles("image/png"); if (!files.length) return;
+    const byName = new Map(files.map(f => [f.name, f]));
+    let made = 0, skipped = [];
+    for (const f of files) {
+      const info = P.generatorInfo(f.name); if (!info || info.key) continue;
+      const keyFile = byName.get(f.name.replace(/\.png$/i, "_c.png"));
+      if (!keyFile) { skipped.push(f.name + " (no _c.png)"); continue; }
+      try {
+        const main = A.imageToRGBA(await A.readImage(f)), key = A.imageToRGBA(await A.readImage(keyFile));
+        const p = P.createPart(`${info.kind} ${info.num}`, info.layer);
+        P.importGenerator(p, main, key, kit().stretch);
+        p.learn = "Learning part from RPG Maker MV's Character Generator (" + f.name + "). MV games only; never share or sell.";
+        kit().parts.push(p); S.part = p.id; made++;
+      } catch (e) { skipped.push(f.name + ": " + e.message); }
+    }
+    changed();
+    A.toast(`${made} generator part${made === 1 ? "" : "s"} in` + (skipped.length ? `; skipped ${skipped.join(", ")}` : ""), 5000);
+  }
   async function loadPic(kind) {
     const f = await A.pickFile("image/*"); if (!f) return;
     try {
@@ -499,8 +540,12 @@
     $("#dlClear").onclick = () => { pushUndo(); P.adopt(part(), kit(), S.row, S.col); P.clearFrame(part(), S.row, S.col); changed("pixels"); };
     document.querySelectorAll("#dlPrevDir button").forEach(b => b.onclick = () => { S.prevDir = +b.dataset.d; document.querySelectorAll("#dlPrevDir button").forEach(x => x.classList.toggle("on", x === b)); renderPreview(); });
     $("#dlImport").onclick = importPartPng;
+    $("#dlGenerator").onclick = importGeneratorParts;
     $("#dlExportPart").onclick = () => A.downloadRGBA(P.renderPart(part(), kit()), "part-" + AD.cast.safeName(part().name) + ".png");
-    $("#dlExport").onclick = () => A.downloadRGBA(P.renderDoll(doll(), kit()), "$" + AD.cast.safeName(doll().name) + ".png");
+    $("#dlExport").onclick = () => {
+      A.downloadRGBA(P.renderDoll(doll(), kit()), "$" + AD.cast.safeName(doll().name) + ".png");
+      if (P.dollParts(doll(), kit()).some(p => p.learn)) setTimeout(() => A.toast("This doll wears learning parts from RPG Maker's generator: fine inside our MV game, never to share or sell.", 5200), 2500);
+    };
     $("#dlExport8").onclick = buildSheet;
     $("#dlMapPic").onclick = () => loadPic("map");
     $("#dlCmpPic").onclick = () => loadPic("cmp");
