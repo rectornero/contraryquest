@@ -1,6 +1,6 @@
 # TZERØ Art Desk
 
-Two drawing tools for Contrary Quest, in one page that works offline. Open `index.html` from disk in Chrome or Edge.
+Three drawing tools for Contrary Quest, in one page that works offline. Open `index.html` from disk in Chrome or Edge.
 Nothing is uploaded anywhere: work is kept in this browser and in files you save.
 
 ## Character maker
@@ -52,6 +52,38 @@ resting), opening, outer corners, where the eyes look, wink, both brows (or the 
 shapes) and extras (blush, tear, tears, sweat drop, sparkle, puffed cheeks). "Back to the template" undoes it, "Give it
 to the whole cast" copies it to everyone. Each mood shows short drawing notes. Cast files from before (8 faces) still open.
 
+## Parts doll (hand-drawn sprites, 48 x 72)
+
+The way our own map sprites get made (Nero's pick, 1 Jan 2027): **people draw every pixel, the tool does the chores.**
+A person draws each part once by hand; the tool stacks the parts, recolours them, fills the frames that are copies,
+and exports MV sheets. Nothing in it draws a body part by itself.
+
+- **Frame**: 48 x 72 (a person about 64 px tall, about 3.5 heads, under the 74 px REFMAP doors). A sheet is 3 columns
+  (step A, standing, step B) x 4 rows (down, left, right, up) = `$Name.png` 144 x 288. MV takes the frame size from the
+  picture, so no plugin is needed. If CQ_MapLook lists the actor under **Tall actors**, take the name out.
+- **Draw parts**: one part per layer, back to front: behind the body (capes, long hair), base body, legs, feet, top,
+  over the top (belts, scarves), head and face, hair, headwear, held item. Capes go over the body and held items behind
+  it when the character faces up (a per-part switch changes that).
+  - Pixels are **colour slots** (skin, hair, eyes, eye white, main cloth, second cloth, trim, leather, metal, line) in four
+    shades (deep shadow, shadow, base, light). Each doll picks its own colours, so one hair part serves every redhead and
+    every brunette.
+  - **Auto frames**: draw the standing frame of a row and its two step frames copy it, moved by the walk bob (upper body
+    dips 1 px on steps; legs stay). Right-facing frames copy the left-facing ones mirrored. Drawing on an auto frame makes
+    it yours, starting from what it showed; **Back to auto** gives it up. The frame grid marks each one ✎ drawn, ↻ from
+    standing, ⇋ mirrored.
+  - Under the part: the base body or a whole doll, faint, never saved into the part. Onion skin, mirror drawing for
+    front and back views, proportion guides (top of head, chin, shoulders, waist, hips, knees, ground; 3, 3.5 or 4 heads).
+  - **Reference picture** beside the canvas, never under it, not saved in the kit (so pack art never ends up in our files).
+  - Tools: pencil, eraser (or right click), fill, line, picker. Keys B E G L I, arrows change frame, Ctrl Z / Ctrl Y.
+- **Dress dolls**: pick a part for each layer, colour the doll (suggestions, outfit sets, readability notes), outline
+  "as drawn" or an added outline. **Door check** shows the doll as MV places it, next to a 74 px door; a screenshot of
+  one of our maps can go behind and an MV walk sheet can stand beside it for comparison (both stay on screen only).
+- **Export**: `$Name.png` (144 x 288) or an 8-slot sheet (576 x 576, frames 48 x 72) for `img/characters`.
+- **Other editors**: Export part PNG gives a 144 x 288 sheet in the drawing colours; draw on it in Pixelorama, Aseprite
+  or anything else and Open a part PNG brings it back (each colour snaps to the nearest slot shade).
+- **Save kit / Open kit** keep every part and doll in one `.json` file; the kit also stays in this browser.
+- A new kit starts with an empty **Base body**: draw that first.
+
 ## Drawing board
 
 A layered canvas for your own art.
@@ -76,6 +108,9 @@ A layered canvas for your own art.
 
 - All templates are our own maths (`js/ad-hair.js`, `js/ad-sprite.js`, `js/ad-face.js`, `js/ad-guides.js`). Nothing is
   traced or derived from pack art (Popular Fantasy Character Pack, Aekashics, RTP, REFMAP) and no AI makes characters.
+- The character maker's templates are drawn by code, so they are stand-ins and sketches. Characters that ship are drawn
+  by hand in Parts doll, whose code never draws a body part (`js/ad-parts.js` only stacks, recolours, mirrors, copies
+  step frames and exports).
 - The page reads and writes only the files you pick. It never touches the MV project by itself.
 - No network, no server, no timers beyond on-screen animation.
 
@@ -90,8 +125,10 @@ A layered canvas for your own art.
 | `js/ad-face.js` | face templates and the sixteen moods (expression values, words, drawing notes) |
 | `js/ad-cast.js` | characters, touch-ups, MV sheet layouts, cast files |
 | `js/ad-maker.js` | character maker page |
+| `js/ad-parts.js` | parts doll model: layers, colour slots, auto frames, stacking, kit files, MV sheets |
+| `js/ad-doll.js` | parts doll page |
 | `js/ad-guides.js` | guides and construction templates |
 | `js/ad-board.js` | drawing board page |
 | `js/ad-app.js` | page shell, dialogs, downloads, browser storage |
 
-Tests (no browser needed): `node --test tools/artdesk/tests/artdesk.test.mjs`
+Tests (no browser needed): `node --test tools/artdesk/tests/*.test.mjs`
