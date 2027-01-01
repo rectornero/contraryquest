@@ -50,14 +50,26 @@ Parameter line: `Nero=idle:Nero_idle,run:Nero_run`. A missing file only warns in
 First match wins: `Region floors` (`5=wood`), terrain tag (`<floor 1: wood>` in the tileset note, or
 `Terrain floors`), map note `<floor: stone>`, tileset note `<floor: wood>`, bush tiles (grass), then a guess from the
 tile's colour (green grass, blue water, grey stone, brown dirt outdoors or wood on tilesets matching
-`Indoor tilesets` or maps with `<indoor>`), then `Default floor`. The colour guess means most maps need no tagging; tag
+`Indoor tilesets` or maps with `<indoor>`; indoors green never reads as grass, it looks at the tile below), then
+`Default floor`. The colour guess means most maps need no tagging; tag
 only where it guesses wrong (for example a red carpet).
 
 ## Install in a game copy
 
 1. `js/plugins/CQ_FieldFeel.js`, after CQ_MapLook if both are on (either order works; both keep each other's scale).
 2. Copy `mv/assets/se/CQFF_*.ogg` and `.m4a` to `audio/se/`.
-3. Set `Font` to the game's own font, and `Walk styles` for the cast.
+3. Set `Font` to the game's own font (ContraryQuest: `FellPica, FellEnglish, GameFont`, like CQ_BookUI), and `Walk styles`
+   for the cast.
+
+### With the plugins ContraryQuest already runs
+
+- **YEP_FootstepSounds** (on in the game): with `Yanfly footsteps = party` (default) our floor sounds replace Yanfly's
+  for Nero and the followers, so steps never double; townsfolk keep Yanfly's steps. `keep` leaves Yanfly's alone and
+  turns ours off. Either way the Footsteps setting on our page still silences the party's steps.
+- **YEP_OptionsCore** (on): the "Field feel ›" line joins the `Visual` category (the first category if there is no
+  Visual), and so also shows under `All`. CQ_BookUI paints the Options screen, our page keeps its own paper look.
+- **YEP_PartySystem** (on): followers come from the battle party, so add members with `addActor`, not by editing
+  `_actors`, or they don't walk behind Nero.
 
 ## Cloud bench
 
@@ -76,6 +88,27 @@ read dirt, grass, stone, wood (terrain tag), water (colour) and dirt along the l
 gives one bump and the player moves on the very next frame; one frame after a key press during the group sit, no idle
 moment is left and the player is moving; Screen shake Off/Small/Full gives power 0 / 1.75 / 5 for a power-5 shake; drawn
 idle sheet replaces the placeholder; no console errors.
+
+### In a copy of the real game (pack art, never in git)
+
+`mv/bench/fieldfeel-real/` runs the plugin inside a cloud copy of the actual ContraryQuest folder (data, js, fonts and
+only the pictures and sounds the chosen maps ask for, copied read-only from the PC), beside all 255 plugins. The copy
+lives in `/tmp` and is never committed. `Real_Boot.js` skips the title and puts the party on a map
+(`index.html?map=3&x=20&y=11&party=1,5,6,7`).
+
+```
+node mv/bench/fieldfeel-real/run_real.js http://localhost:8123 /tmp/real check   # floors, Yanfly steps, bump, idle, Options
+node mv/bench/fieldfeel-real/run_real.js http://localhost:8123 /tmp/realclip clip
+python3 mv/bench/fieldfeel-real/make_clip_real.py /tmp/realclip <game copy> out.mp4
+```
+
+The cloud draws the full game at about 12 fps, so `clip` stops the game's loop and steps it one 1/60 s frame at a time,
+keeping every second frame: the clip plays at true speed, and sounds are placed by the game frame they played on.
+
+Real game, 1 Jan 2027 (Nero's House 1F and Fourleaves, party Nero, Aria, Laura, Charlotte): floors read wood in the
+hall, stone in the kitchen, dirt and grass outside; no Yanfly `Move1` step from the party; one bump while holding into
+a wall; the group sits when idle and any key ends it; "Field feel ›" shows under Options > Visual and opens our page;
+Reduced motion turns on from there; no console errors.
 
 Known limits (v0.1): poses are placeholders (see Art); events only get a walk style when tagged `<walk: lazy>`;
 NPC footsteps are silent; not yet tried in the real game or beside CQ_Core, CQ_MapLook and the Yanfly plugins.

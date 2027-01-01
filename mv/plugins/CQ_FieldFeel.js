@@ -78,6 +78,13 @@
  * @type boolean
  * @default true
  *
+ * @param Yanfly footsteps
+ * @type select
+ * @option party
+ * @option keep
+ * @desc Only if YEP_FootstepSounds is on. party: our floor sounds replace Yanfly's for the party (NPCs keep Yanfly's). keep: Yanfly's stay, ours are off.
+ * @default party
+ *
  * @param Options name
  * @default Field feel
  *
@@ -156,6 +163,7 @@ var CQ = CQ || {};
         defaultFloor: P['Default floor'] || 'dirt',
         optionsEntry: bool(P['Options entry'], true),
         optionsName: P['Options name'] || 'Field feel',
+        yanflySteps: String(P['Yanfly footsteps'] || 'party').toLowerCase() === 'keep' ? 'keep' : 'party',
         font: P['Font'] || 'GameFont'
     };
     FF.drawn = {};
@@ -338,7 +346,7 @@ var CQ = CQ || {};
         if (h < 0) h += 360;
         if (s < 0.16) return l > 0.82 ? 'dirt' : 'stone';      // very light and grey: snow or sand, soft steps
         if (h >= 180 && h <= 255 && s > 0.25) return 'water';
-        if (h >= 65 && h <= 170) return 'grass';
+        if (h >= 65 && h <= 170) return indoor ? '' : 'grass';  // indoors green is a rug or a cupboard, not grass
         if (h >= 12 && h < 65) return indoor ? 'wood' : 'dirt';
         return '';
     }
@@ -360,6 +368,18 @@ var CQ = CQ || {};
         AudioManager.playSe({ name: 'CQFF_step_' + floor + '_' + take, volume: Math.round(FF.cfg.stepVolume * k * share),
                               pitch: 92 + Math.floor(Math.random() * 17), pan: 0 });
     };
+    // YEP_FootstepSounds plays one sound per step for the player, followers and events.
+    // The party's steps are ours (floor-aware, and the Footsteps setting turns them off),
+    // so Yanfly's stop for the party only; townsfolk keep theirs.
+    if (Imported.YEP_FootstepSounds && FF.cfg.yanflySteps !== 'keep') {
+        var _GP_processFootstep = Game_Player.prototype.processFootstepSound;
+        Game_Player.prototype.processFootstepSound = function() {
+            if (FF.cfg.yanflySteps === 'keep') return _GP_processFootstep.call(this);
+        };
+        Game_Follower.prototype.canPlayFootsteps = function() { return FF.cfg.yanflySteps === 'keep' &&
+            this.isVisible() && Game_Character.prototype.canPlayFootsteps.call(this); };
+    }
+    FF.ownSteps = function() { return !(Imported.YEP_FootstepSounds && FF.cfg.yanflySteps === 'keep'); };
     FF.playBump = function() {
         var k = FF.stepsK();
         if (k) AudioManager.playSe({ name: 'CQFF_bump', volume: Math.round(Math.min(100, FF.cfg.stepVolume * 1.4) * k), pitch: 95 + Math.floor(Math.random() * 10), pan: 0 });
@@ -610,7 +630,7 @@ var CQ = CQ || {};
         if (style.dip && FF.walkOn()) { f.dip = style.dip; f.dipT = 5; }
         if (kind === 'event') return;
         var floor = this.cqffFloor();
-        FF.playStep(floor, kind === 'player' ? 1 : FF.cfg.followerStep);
+        if (FF.ownSteps()) FF.playStep(floor, kind === 'player' ? 1 : FF.cfg.followerStep);
         if (FF.calm()) return;
         if (kind === 'player' ? (dash || f.stepN % 2 === 0) : (dash && f.stepN % 2 === 0)) FF.puff(floor, ch, dash ? 'run' : 'walk');
     };
@@ -938,7 +958,29 @@ var CQ = CQ || {};
     FF.openOptions = function() { SceneManager.push(Scene_CQFieldFeel); };
 
     // One line in the game's own Options opens our page.
-    if (FF.cfg.optionsEntry) {
+    // With YEP_OptionsCore the list comes from its categories, so the line joins one of them
+    // (the "Visual" one if there is one, else the first) instead of every list.
+    if (FF.cfg.optionsEntry && Imported.YEP_OptionsCore && window.Yanfly && Yanfly.Param && Yanfly.Param.OptionsCategories) {
+        (function() {
+            var cats = Yanfly.Param.OptionsCategories, cat = null;
+            cats.forEach(function(c) { if (!cat && /visual/i.test(String(c.Name))) cat = c; });
+            cat = cat || cats[0];
+            if (!cat || !cat.OptionsList) return;
+            var J = JSON.stringify;
+            cat.OptionsList.push({
+                Name: FF.cfg.optionsName,
+                HelpDesc: J('Walk feel, idle moments, follower drift, footsteps, screen shake\nand reduced motion.'),
+                Symbol: 'cqffPage',
+                ShowHide: J('show = true;'), Enable: J('enabled = true;'), Ext: J('ext = 0;'),
+                MakeCommandCode: J('this.addCommand(name, symbol, enabled, ext);'),
+                DrawItemCode: J('var rect = this.itemRectForText(index);\nthis.resetTextColor();\nthis.changePaintOpacity(true);\n' +
+                                'this.drawOptionsName(index);\nthis.drawText("\u203A", rect.x, rect.y, rect.width, "right");'),
+                ProcessOkCode: J('SoundManager.playOk();\nCQ.FieldFeel.openOptions();'),
+                CursorRightCode: J(''), CursorLeftCode: J(''),
+                DefaultConfigCode: J(''), SaveConfigCode: J(''), LoadConfigCode: J('')
+            });
+        })();
+    } else if (FF.cfg.optionsEntry) {
         var _WO_makeCommandList = Window_Options.prototype.makeCommandList;
         Window_Options.prototype.makeCommandList = function() {
             _WO_makeCommandList.call(this);
