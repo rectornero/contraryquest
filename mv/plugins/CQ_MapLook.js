@@ -31,7 +31,7 @@
  * @default 150
  *
  * @param Grade
- * @desc Colour grade when the map says nothing: none, morning, day, evening, night
+ * @desc Colour grade when the map says nothing: none, morning, day, evening, night, lamplight
  * @default day
  *
  * @param Grade variable
@@ -105,7 +105,7 @@
  *
  * Plugin commands
  *   MapLook on | off          everything on or off (for before/after captures)
- *   MapLook grade <name>      none, morning, day, evening, night
+ *   MapLook grade <name>      none, morning, day, evening, night, lamplight
  *   MapLook shadows on|off
  *   MapLook tall on|off       taller sprites on or off
  *
@@ -196,7 +196,9 @@ CQ.MapLook = CQ.MapLook || {};
         morning: { sat: 0.90, gain: [1.04, 1.01, 0.95], lift: [6, 4, 0],       vig: 0.8, light: 0.30 },
         day:     { sat: 0.92, gain: [1.03, 1.00, 0.94], lift: [3, 1, -2],      vig: 1.0, light: 0.25 },
         evening: { sat: 0.86, gain: [1.06, 0.94, 0.84], lift: [6, 0, -4],      vig: 1.5, light: 0.75 },
-        night:   { sat: 0.62, gain: [0.62, 0.68, 0.88], lift: [-2, 2, 10],     vig: 2.0, light: 1.00 }
+        night:   { sat: 0.62, gain: [0.62, 0.68, 0.88], lift: [-2, 2, 10],     vig: 2.0, light: 1.00 },
+        // no colour change and no vignette, full lamp glow: for games whose own plugin already darkens the night
+        lamplight: { sat: 1.00, gain: [1.00, 1.00, 1.00], lift: [0, 0, 0],     vig: 0.0, light: 1.00 }
     };
     var GRADE_BY_VAR = [null, 'morning', 'day', 'evening', 'night'];
     // "6-10=morning" / "4=night" lines (or comma separated) from the Grade map parameter.
