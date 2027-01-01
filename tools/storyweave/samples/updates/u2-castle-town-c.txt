@@ -1,0 +1,82 @@
+# EPISODE 2 UPDATE · Castle Town C · Office proposal for Nero to steer (30 Dec 2026)
+# Each moment: how it goes TODAY, then directions. Off-route = distance from today's canon. Nothing here is canon.
+# Summons here are in-world only: earned in play, never bought with money (the game sells chapters).
+#! title: Episode 2 update · Castle Town C
+#! sub: The broke guild, Laura's ledger, the first job and the first Abyss Break, with the town's summon gate as the new piece.
+#! parts: A=The guild; B=The job; C=The town; D=The Break
+#! group: Episodes 0–4 · update proposals
+#! episode: E2
+
+=== A01 | The guild hall | scene
+note: TODAY: half the shops shuttered; the guild hall is empty; Laura, the last member, knows Nero's name and his debt to the coin.
+Laura (stern): Eleven thousand four hundred and six.
+Nero: Is that my member number?
+Laura: It's your debt. Your member number is one. You're the only member.
+> Keep it {go A02; off 0; why: The best first meeting in the game. No change needed.}
+> Nero offers to sell the guild on the spot; Laura shows him the clause that sells HIM with it {go A02; off 1; why: Pays off the "sell the guild, buy a hammock" plan if the prologue uses it. Same scene, new spine.; set sell_clause}
+> Laura is not the last member: Pim, member #42, a runner who never stops, is the other one, and he wants Nero gone {go A02; off 2; why: Adds a small rival at home. Needs a new face; Pim exists as a side character already.; set pim_rival}
+
+=== A02 | The summoning circle | scene
+note: TODAY: no summon gate exists. Monsters move into town through befriending (Wind Invoker, Trangor). The Wishing Shrine (Abyss gacha) waits in Ep 4. NEW piece for Nero's in-world summons.
+-- Under the dust in the guild's back room, a circle of old brass is set into the floor. It hums when Nero steps on it.
+Laura (worried): Don't. Your father used it to call workers when the guild was rich. It stopped answering when he stopped paying it.
+Nero: Paying it what?
+Laura: Favours. Lots of favours.
+> No summon gate: monsters still come only by befriending, the circle stays a memory of better days {go B01; off 0; why: Closest to today. Creature collection grows only through play, with no chance at all.; set no_gate}
+> The circle calls only creatures you have befriended, to work in town; it costs guild favours earned by jobs, no chance involved {go B01; off 1; why: An in-world summon gate that fits "everything reachable": nothing random, nothing paid. Feeds the life-sim and town rebuild.; set gate_befriended}
+> The circle calls a creature at random from those the region knows, paid with favours earned in play; Aria's kind can be contracted through it later {go B01; off 2; why: Nero's "in-world gacha": a summon gate for town workers and a portal for contracting party members. Earned only, never money; needs care so it never feels like the Abyss machines.; set gate_random}
+
+=== B01 | The first job | scene
+note: TODAY: one job on the board, from a client who won't give a name (the Demon Lord's courier). Sewer, then the Thieves' Hideout, the second Helland Artifact.
+Laura: Anonymous clients pay late.
+Nero: Clients pay?
+-- The job card shows a seal Laura looks at a little too long.
+> Keep the job and both dungeons {go B02; off 0; why: Works today and teaches gathering and diplomacy.}
+> Add a hidden skip through the Sewer: a grate that only opens if you remember the smell joke from earlier {go B02; off 1; why: A creative, funny skip past the hardest dungeon stretch. Off the main line.; set sewer_skip}
+> Make the Thieves' Hideout the episode's real wall: hard fights unless you talk the thieves into joining {go B02; off 1; why: Hard main story, with diplomacy as the clever way through. Rewards players who talk.; set hard_hideout}
+
+=== B02 | Payday and the town | scene
+note: TODAY: the client pays, the ledger moves; the Wind Invoker and Trangor move in; the first lot is rebuilt; gabs change after each rebuild.
+-- The ledger moves for the first time in years. Laura almost smiles. She stops herself just in time.
+Trangor (happy): I will sell bread. I will be terrible at it.
+Nero: Welcome to the guild.
+> Keep the rebuild loop as it is {go C01; off 0; why: The core loop is designed and installed.}
+> Turn the rebuild into the first real life-sim layer: each creature has a job, a home and a small daily want {go C01; off 1; why: The long-term creature collection and life sim start here, using the town the player is already fixing.; set life_town}
+> Add Nero's own corner: a back room with a hammock he can buy, then never gets to use {go C01; off 1; why: A tiny, very visible "happy life" goal in the hub. Every episode ends with the hammock still waiting.; set hammock_room}
+
+=== C01 | The Break | scene
+note: TODAY: the first Abyss Break hits Route 1 and the forest; monsters on the old road; the Mystery Forest loses its guides; boss Hush.
+-- The road home looks the same. It isn't. Trees repeat. A bird flies past twice.
+Lena (worried): Nina says the river ran uphill this morning. I told her not to be silly. Then I looked.
+> Keep the Break as dangerous monsters on a known road {go C02; off 0; why: Clear and already designed.}
+> The Break makes reality glitch for real: repeated trees, a path that loops, a wall you can walk through, all explained in lore as the world wearing thin {go C02; off 2; why: Nero's "intentional glitches explained in lore". Players who learn the glitches find skips; the story never needs them.; set break_glitches}
+> Hush, the boss, is a glitch itself: it steals sound, so the fight is played half by reading what you can't hear {go C02; off 2; why: A very hard, memorable boss that fits the glitch lore. Needs careful design for accessibility.; set hush_glitch}
+
+=== C02 | Laura joins | scene
+note: TODAY: Laura joins "because someone has to keep the receipts"; helpless outside the office.
+Laura (worried): I'm coming. Someone has to keep the receipts.
+Nero: Out there? With the monsters?
+Laura: The monsters keep receipts too. Badly.
+> Keep it {go D01; off 0; why: Her joining line is perfect.}
+> Laura joins and brings the guild's rules: she can file a "leave of absence" that lets the party skip one hard fight per episode, once, by paperwork {go D01; off 2; why: A hidden creative skip that is pure character. The skip is earned and rare, never on the main line's final boss.; set paperwork_skip}
+> Laura stays at the desk this episode and joins in Episode 3 {go D01; off 2; why: Makes her joining a bigger moment, but leaves Episode 2's party thin.; set laura_late}
+
+=== D01 | What Episode 2 becomes | scene
+[if gate_befriended]
+-- The brass circle answers now, but only to friends.
+[/if]
+[if gate_random]
+-- The brass circle hums for anyone who brings favours. Laura keeps a page just for it.
+[/if]
+[if no_gate]
+-- The brass circle stays quiet. Friends come on foot.
+[/if]
+[if break_glitches]
+-- On the old road, a bird still flies past twice. Some players will learn to use that.
+[/if]
+[if hammock_room]
+-- In the back room, a hammock. Unused. Waiting.
+[/if]
+Laura (stern): Eleven thousand, two hundred and six.
+Nero: We're rich.
+[end Episode 2 update path chosen]

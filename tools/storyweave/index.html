@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TZERØ RPG Weaver</title>
+<link rel="icon" href="icons/weaver.svg" type="image/svg+xml">
+<link rel="icon" href="icons/weaver-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/weaver-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1C2647">
+<!-- TZERØ RPG Weaver (formerly StoryWeave): a story editor for Contrary Quest (RPG Maker MV). Runs from disk in Chrome or Edge, no server,
+     no network. Reads the MV project folder only (never writes to it). Faces, tiles and sprites are drawn from that
+     folder in this browser and are never copied anywhere. -->
+<link rel="stylesheet" href="css/storyweave.css">
+<link rel="stylesheet" href="css/sw-chrome.css">
+<!-- module styles: one line each, see MODULES.md -->
+<link rel="stylesheet" href="css/mod-mapkit.css">
+<link rel="stylesheet" href="css/mod-battles.css">
+<link rel="stylesheet" href="css/mod-toolkit.css">
+<link rel="stylesheet" href="css/mod-music.css">
+<link rel="stylesheet" href="css/mod-monsters.css">
+<link rel="stylesheet" href="css/mod-write.css">
+<link rel="stylesheet" href="css/mod-browse.css">
+<link rel="stylesheet" href="css/mod-reader.css">
+<link rel="stylesheet" href="css/mod-checks.css">
+<link rel="stylesheet" href="css/mod-weave2.css">
+<link rel="stylesheet" href="css/mod-desk.css">
+<link rel="stylesheet" href="css/mod-battle-play.css">
+</head>
+<body>
+<div id="app">
+  <header id="loom">
+    <div class="brand"><img class="appicon" src="icons/weaver.svg" alt="">RPG Weaver <small>TZERØ</small></div>
+    <div id="proj"></div>
+    <div id="find" title="Find anything (Ctrl+K)"><span>Find a map, event, line, flag or step…</span><kbd>Ctrl K</kbd></div>
+    <div id="stepper">
+      <span>Story step</span>
+      <button class="sbtn" id="prevstep" title="Previous story step ( [ )">◀</button>
+      <div id="track" title="Drag to move through the story"></div>
+      <button class="sbtn" id="nextstep" title="Next story step ( ] )">▶</button>
+      <input id="stepnum" type="number" min="0" step="1" value="0" title="Type a step">
+      <span id="steplabel"></span>
+    </div>
+  </header>
+  <nav id="rail">
+    <button class="ri on" data-icon="map" data-view="map" title="Map (M)"><i></i>Map</button>
+    <button class="ri i2" data-icon="weave" data-view="weave" title="Weave (W)"><i></i>Weave</button>
+    <button class="ri i3" data-icon="story" data-view="story" title="Story in order (S)"><i></i>Story</button>
+    <button class="ri i4" data-icon="proposals" data-view="props" title="Proposals (P)"><i></i>Proposals</button>
+    <button class="ri i8" data-icon="scenes" data-view="scenes" title="Scenes (E)"><i></i>Scenes</button>
+    <button class="ri i7" data-icon="cast" data-view="cast" title="Cast (C)"><i></i>Cast</button>
+    <button class="ri i5" data-icon="notes" data-view="notes" title="Notes (N)"><i></i>Notes<span class="count hidden"></span></button>
+    <div class="rail-gap"></div>
+    <button class="ri i6 open" data-icon="open" title="Open a project"><i></i>Open</button>
+    <button class="ri helpb" data-icon="help" title="Shortcuts (?)"><i style="border-radius:50%;border-style:dotted"></i>Help</button>
+  </nav>
+  <main>
+    <section class="view" id="v-map"></section>
+    <section class="view" id="v-weave"></section>
+    <section class="view" id="v-story"></section>
+    <section class="view" id="v-props"></section>
+    <section class="view" id="v-notes"></section>
+    <section class="view" id="v-scenes"></section>
+    <section class="view" id="v-cast"></section>
+  </main>
+</div>
+
+<div class="overlay" id="welcome">
+  <div class="panel welcome">
+    <svg class="threads" viewBox="0 0 260 160"><path d="M0 40 C80 10 140 110 260 60" stroke="#B03A2E" stroke-width="5" fill="none"/><path d="M0 80 C90 50 150 140 260 100" stroke="#D99A1E" stroke-width="5" fill="none"/><path d="M0 120 C70 90 160 40 260 140" stroke="#3D6FA8" stroke-width="5" fill="none"/><path d="M20 160 C60 60 200 120 240 0" stroke="#7C8C22" stroke-width="5" fill="none"/></svg>
+    <h1>TZERØ RPG Weaver</h1>
+    <p class="lead">See your maps, where every event happens, and how they weave into the story. Explore proposals beside the canon.</p>
+    <div class="choices">
+      <button class="choice main" id="w-open"><b>Open my MV project</b><span>Pick the Contrary Quest folder (the one with Game.rpgproject). RPG Weaver only reads it.</span></button>
+      <button class="choice" id="w-demo"><b>Try the demo village</b><span>A tiny made-up project with sample lines and placeholder art, to learn the tool.</span></button>
+      <button class="choice hidden" id="w-reopen" style="grid-column:1/-1"><b>Reopen</b><span>Same folder as last time. Your step, map and notes come back.</span></button>
+    </div>
+    <div class="progress hidden"><i></i></div>
+    <div class="status muted" style="margin-top:8px;min-height:20px"></div>
+    <p class="small">Nothing leaves this computer: no server, no upload, no network. Faces, tiles and sprites are drawn from your project in this browser only. RPG Weaver never writes to the MV project; drafts and notes go to a story folder you choose.</p>
+    <input type="file" id="folderInput" webkitdirectory multiple class="hidden">
+  </div>
+</div>
+<div class="overlay hidden" id="palette"><div class="panel palette"><input placeholder="Find a map, event, line, flag, proposal, or type a step number…"><div class="res"></div>
+  <div class="hint"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div></div>
+<div class="overlay hidden" id="help"><div class="panel help">
+  <h2>Shortcuts</h2>
+  <table>
+    <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd></td><td>Find anything: maps, events, lines, flags, proposals, a step number</td></tr>
+    <tr><td><kbd>M</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>E</kbd> <kbd>C</kbd> <kbd>N</kbd></td><td>Map, Weave, Story in order, Proposals, Scenes, Cast, Notes</td></tr>
+    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous / next story step</td></tr>
+    <tr><td><kbd>Tab</kbd> <kbd>Shift</kbd> <kbd>Tab</kbd></td><td>Next / previous event on the map</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Previous / next map</td></tr>
+    <tr><td><kbd>F</kbd> <kbd>+</kbd> <kbd>−</kbd>, wheel, drag</td><td>Fit, zoom and move the map</td></tr>
+    <tr><td>Double-click a door</td><td>Walk through to the map it leads to</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close the card or this window</td></tr>
+  </table>
+  <p class="muted" style="font-size:13px">Awake events are solid at the current step, asleep ones are faint. "Awake" is a best guess from the story step and the flags that are on by then.</p>
+  <button class="btn closeh">Close</button>
+</div></div>
+<div class="overlay hidden" id="modal"><div class="panel modal"><h2></h2><pre></pre><div class="row"></div></div></div>
+<div id="toast"></div>
+
+<script src="js/sw-mv.js"></script>
+<script src="js/sw-tiles.js"></script>
+<script src="js/sw-check.js"></script>
+<script src="js/sw-rolewrite.js"></script>
+<script src="js/sw-samples.js"></script>
+<script src="js/sw-drafts.js"></script>
+<script src="js/sw-demo.js"></script>
+<script src="js/sw-scene.js"></script>
+<script src="js/sw-icons.js"></script>
+<script src="js/sw-http.js"></script>
+<script src="js/sw-app.js"></script>
+<script src="js/sw-clickhint.js"></script>
+<script src="js/sw-chrome.js"></script>
+<script src="js/sw-write-model.js"></script>
+<script src="js/sw-pack.js"></script>
+<script src="js/sw-kit.js"></script>
+<script src="js/sw-cast.js"></script>
+<script src="js/sw-edit.js"></script>
+<script src="js/sw-render.js"></script>
+<script src="js/sw-view-map.js"></script>
+<script src="js/sw-view-weave.js"></script>
+<script src="js/sw-view-story.js"></script>
+<script src="js/sw-view-props.js"></script>
+<script src="js/sw-view-notes.js"></script>
+<script src="js/sw-view-scenes.js"></script>
+<script src="js/sw-view-cast.js"></script>
+<!-- modules: one line each, see MODULES.md -->
+<script src="js/mod-battles-model.js"></script>
+<script src="js/mod-mapkit-model.js"></script>
+<script src="js/mod-mapkit.js"></script>
+<script src="js/mod-explorer.js"></script>
+<script src="js/mod-mapedit.js"></script>
+<script src="js/mod-events.js"></script>
+<script src="js/mod-cutscene.js"></script>
+<script src="js/mod-battles.js"></script>
+<script src="js/mod-demo-extra.js"></script>
+<script src="js/mod-database-model.js"></script>
+<script src="js/mod-database.js"></script>
+<script src="js/mod-bonds-model.js"></script>
+<script src="js/mod-bonds.js"></script>
+<script src="js/mod-route-model.js"></script>
+<script src="js/mod-route.js"></script>
+<script src="js/mod-sound-model.js"></script>
+<script src="js/mod-sound.js"></script>
+<script src="js/mod-text-model.js"></script>
+<script src="js/mod-text.js"></script>
+<script src="js/mod-music-analyze.js"></script><script src="js/mod-music.js"></script>
+<script src="js/mod-monsters-motion.js"></script>
+<script src="js/mod-monsters-model.js"></script>
+<script src="js/mod-monsters.js"></script>
+<script src="js/mod-write.js"></script>
+<script src="js/mod-browse.js"></script>
+<script src="js/mod-reader.js"></script>
+<script src="js/mod-checks.js"></script>
+<script src="js/mod-weave2.js"></script>
+<script src="data/desk-snapshot.js"></script>
+<script src="js/mod-desk.js"></script>
+<script src="js/mod-battle-play.js"></script>
+</body>
+</html>

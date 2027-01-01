@@ -1,0 +1,73 @@
+# EPISODE 3 UPDATE · Enetia and the coast · Office proposal for Nero to steer (30 Dec 2026)
+# Each moment: how it goes TODAY, then directions. Off-route = distance from today's canon. Nothing here is canon.
+#! title: Episode 3 update · Enetia
+#! sub: Charlotte and Wilhelm, the first save-the-city job, Alfred's heroes and the Undertow, retold for antiheroes who'd rather go home.
+#! parts: A=Arrival; B=The heroes; C=The Break; D=Home
+#! group: Episodes 0–4 · update proposals
+#! episode: E3
+
+=== A01 | Enetia | scene
+note: TODAY: the guild's second job sends Nero to Enetia, the Town of Water; the artifact lies in Seaside Cove; Enetia is the dating-sim showcase.
+-- Canals, cafés, a festival that never quite ends. Nero breathes in.
+Nero: This. This is the life. I'm retiring here.
+Laura (stern): You're here to work.
+Nero: I'm here to retire while working.
+> Keep Enetia as the flirting showcase {go A02; off 0; why: Works and gives the dating sim its stage.}
+> Enetia becomes the Someday list's dream town: Nero keeps finding the house he wants, and the job keeps getting in the way {go A02; off 1; why: Makes the "happy life" goal concrete and keeps it out of reach in a fun way.; set dream_house}
+> Add the life-sim: a canal-side job board where the party can work small honest jobs between story beats {go A02; off 1; why: Life-sim seed in a town built for it, with no new art beyond REFMAP's Town of Water.; set canal_jobs}
+
+=== A02 | Charlotte and Wilhelm | scene
+note: TODAY: they join together; one of Charlotte's wild spells and one of Wilhelm's rages are how they first get in trouble with Nero.
+Charlotte (annoyed): That fireball was a warning shot.
+Nero: It hit me.
+Charlotte: You were in the way of the warning.
+Wilhelm (worried): I'm so sorry. I'll carry you. I'm good at carrying.
+> Keep their joining {go B01; off 0; why: Installed and funny.}
+> They aren't heroes either: they are running from the mage academy's bill and the mercenary guild's contract, and see Nero's guild as a place to hide {go B01; off 1; why: Every party member becomes an outlier running from a "main quest" of their own. Strong for the new theme.; set runaways}
+> They join only if you win their trust through a hard optional fight that Wilhelm starts by mistake {go B01; off 2; why: Harder, and makes the party earned. Changes their first scene's tone.; set hard_join}
+
+=== B01 | Alfred's heroes | scene
+note: TODAY: Enetia's job becomes the first save-the-city quest; Nero's party first meets Alfred's canon party; Friedrich is celebrated, Nero's party gets no credit.
+Alfred (calm): Stand back, citizens. Heroes are here.
+Nero: Great. You handle it. We'll be at the café.
+-- Behind them, the canal begins to rise.
+> Keep the meeting as written {go C01; off 0; why: The rivalry and the "no credit" joke both stand.}
+> Nero's party really tries to leave the city-saving to the heroes, and keeps being dragged back by small kindnesses {go C01; off 1; why: The antihero theme in action: they don't want the main quest, but they can't walk past a person in trouble.; set dragged_back}
+> Swap roles for one scene: the heroes get stuck in red tape, and only the slacker guild can act, because nobody expects anything of it {go C01; off 2; why: A twist that says what the game is about. Friedrich still gets the parade.; set red_tape}
+
+=== C01 | The Undertow | scene
+note: TODAY: an Abyss Break hits Enetia itself, the first one the player sees up close; boss the Undertow; a sea monster is befriended and moves to Castle Town C.
+-- The water doesn't flood. It forgets which way is down.
+Charlotte (worried): My spells are going sideways.
+Wilhelm: Your spells always go sideways.
+Charlotte: MORE sideways.
+> Keep the Break and the Undertow {go C02; off 0; why: Designed and installed.}
+> The Break flips the canals: a glitched Enetia where boats sail on rooftops, and a hidden skip lets you ride the current past the hardest stretch {go C02; off 2; why: Intentional glitches you can use, explained by the Break. The skip is hidden and optional.; set canal_glitch}
+> The Undertow is a very hard, patient boss that pulls the party apart; only flaw combos bring them back together {go C02; off 1; why: Hard, and it makes the party's weakness the answer, which is the game's pillar.; set hard_undertow}
+
+=== C02 | The sea friend | scene
+note: TODAY: a sea monster is befriended and moves to Castle Town C.
+Old Brine (happy): Hrrrm. You smell like a guild that needs a sea-hound.
+Nero: We don't have a sea.
+Old Brine: You will have a sea-hound. Then you will need a sea.
+> Keep it {go D01; off 0; why: Fine as it is.}
+> The sea friend joins the town only if you have room: the first time the player must plan homes for creatures {go D01; off 1; why: A gentle life-sim choice that makes collecting matter.; set homes}
+> If the summon circle exists, Old Brine is the first friend it can call back whenever the town needs fish {go D01; off 1; why: Shows the in-world summon gate doing honest work, with no chance and no money.; set brine_circle}
+
+=== D01 | What Episode 3 becomes | scene
+[if dream_house]
+-- The little house on the canal is still for sale. Nero checked twice.
+[/if]
+[if runaways]
+-- Three runaways now. A guild of people avoiding something.
+[/if]
+[if dragged_back]
+-- They tried to leave. They didn't.
+[/if]
+[if canal_glitch]
+-- On a quiet night, a boat still sails across a rooftop in Enetia.
+[/if]
+Friedrich (proud): Enetia thanks its heroes.
+Nero: You're welcome.
+Friedrich: I wasn't talking to you.
+[end Episode 3 update path chosen]

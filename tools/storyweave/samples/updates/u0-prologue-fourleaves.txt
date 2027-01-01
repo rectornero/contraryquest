@@ -1,0 +1,92 @@
+# PROLOGUE UPDATE · Fourleaves, three days and a departure · Office proposal for Nero to steer (30 Dec 2026)
+# How to read it: every moment shows how the scene goes TODAY (installed canon), then a short taste of the update.
+# Each option is a direction for that beat. Off-route = how far it moves from today's canon (0 keep, 3 big change).
+# Nothing here is canon. Nero owns the story: adopt a path to get an Office draft he rewrites by hand.
+#! title: Prologue update · Fourleaves
+#! sub: The three days and Day 4, retold for the new direction: a harder game, antiheroes running toward a happy life, in-world summons.
+#! parts: A=Morning; B=Errands; C=Festival; D=Day 4
+#! group: Episodes 0–4 · update proposals
+#! episode: P
+
+=== A01 | Waking up | scene
+note: TODAY: Agata wakes Nero; he fetches Crisp Bread from Lena. Plain tutorial morning.
+-- Morning in Fourleaves. A rooster performs. Nobody asked it to.
+Agata (stern): Up. The bread won't fetch itself.
+Nero (sleepy): It could. If it believed in itself.
+-- On the nightstand, a scrap of paper in Nero's handwriting: "SOMEDAY: hammock. Two hammocks. No mornings."
+> Keep the morning as it is, polish the jokes {go B01; off 0; why: Today's opening works and is short. The new theme arrives later, with the guards.}
+> Add the Someday list: Nero's own plan for a happy, lazy life, a page he keeps adding to {go B01; off 1; why: Puts "running toward a happy life" on screen from minute one. Every episode can add a line, and the ending can read it back.; set someday_list}
+> Open on a flash-forward: Nero in the hammock, then the Quest stamp lands on his chest and we rewind {go B01; off 2; why: A strong hook for the antihero theme, but it shows the destination before the journey. Costs one extra map and a scene to build.; set flashforward}
+
+=== B01 | Errands | scene
+note: TODAY: bread from Lena, Marco asks for bridge wood, the Chopping Axe, the fallen oak, the bridge. Fights are gentle.
+Marco (happy): The bridge broke. Again. I need planks. The old oak fell by the river.
+Nero: You know, a man could live on this side of the river forever.
+Marco: You live on this side of the river already.
+Nero (thought): And look how well it's going.
+> Keep the errands gentle: the real difficulty starts in Episode 1 {go B02; off 0; why: A soft start for players new to the game. But the new direction asks for continuous challenge, so the first real fight comes late.}
+> Make the fallen oak the first honest fight: hard, readable, retried for free with the Second Chance {go B02; off 1; why: Teaches the core promise early: the party never gets strong, the player gets good, and failing costs only a joke.; set hard_oak}
+> Hide a first creative skip: wade the shallows at night past the bridge job, if you notice the stepping stones {go B02; off 2; why: Plants "hidden skips" in the prologue, so players learn the world rewards noticing. The skip must stay off the main line: the bridge still matters for Day 4.; set first_skip}
+
+=== B02 | The odd tile | scene
+note: TODAY: nothing like this exists. New idea for "intentional glitches, explained in lore".
+-- By the well, one paving stone flickers. For a blink it is a stone, then nothing, then a stone again.
+Nero: Agata. The ground just blinked.
+Agata (worried): Then don't stand on it. Help me with the washing.
+-- She doesn't look at the stone. She looks east, toward Forest Spring, the way people look at a relative's empty chair.
+> Leave glitches out of the prologue: they arrive with the first Abyss Break in Episode 2 {go C01; off 1; why: Keeps the prologue cosy. Glitches then read as "the Breaks broke the world", which is clean lore.}
+> Plant one silent glitch here, and Agata's look toward the spring (grandpa's seal is thin) {go C01; off 2; why: Ties "reality is breakable" to grandpa and the Abyss from day one. A careful player can step through it and find a tiny secret.; set glitch_seed}
+> No glitches at all in the story; skips stay physical (climbing, swimming, timing) {go C01; off 0; why: Safest reading of today's canon, but it drops one of Nero's new pillars, intentional glitches explained in lore.; set no_glitches}
+
+=== C01 | Three days | scene
+note: TODAY: three days of village life ending in the festival; friendships and gabs, missed-forever farewells on Day 4.
+-- Day 2. The village has opinions about the new hunter, Mirta. Mirta has opinions about the village. Nobody shares them.
+Lena (happy): Festival in two days. Bring a lantern. Or a friend with one.
+Nero: I'll bring a friend. Possibly made of lantern.
+> Keep the three days as they are {go C02; off 0; why: Installed and working. The life-sim seed is already there in trust and farewells.}
+> Make the three days the first taste of the life sim: you choose how to spend each afternoon, and the village remembers {go C02; off 1; why: Points at the long-term creature and life-sim future (Contrary Worlds folded in) without new art. Uses friendships the slice already has.; set life_sim_days}
+> At the festival, a lost little monster (an Aekashics creature) follows Nero home and becomes his first town worker in Episode 2 {go C02; off 2; why: Starts creature collection in the prologue. Needs one Aekashics battler and a home for it; never AI-drawn.; set first_creature}
+
+=== C02 | Mirta | scene
+note: TODAY: Mirta (Aria in disguise) is the gossip of the village; she slips away before the guards come on Day 4.
+-- At the festival, Mirta stands at the edge of the lantern light, like someone who borrowed a body for the evening.
+Aria (shy): Hunters don't dance.
+Nero: Lucky me. I don't hunt.
+> Keep Mirta as she is {go D01; off 0; why: Her backwards romance starts here and works as written.}
+> Show the contract: Aria glances at a mark on her wrist that glows when she is given an order, a hint at how demons are bound to orders {go D01; off 1; why: Sets up the in-world "portal and contracts" idea for party members later, so summons have a story reason, not a shop.; set contract_mark}
+> Mirta asks Nero to run away with her, half joking; he says yes, half joking; Day 4 makes both of them liars {go D01; off 2; why: Makes the running-away theme personal and romantic early. Changes her arc's first beat, so it needs Nero's own hand.; set run_away_offer}
+
+=== D01 | Day 4: the stamp | scene
+note: TODAY: Luxenheim guards arrive: dad is gone, the guild and its debt in Castle Town C are Nero's. Aria flees the guards; Nero goes after her.
+Sergeant Vell (stern): By order of the Empire. Your father's guild, its hall, its debts. Sign here.
+Nero: What if I don't?
+Sergeant Vell: Then sign here.
+-- The paper carries a stamp: TOTALLY MANDATORY.
+> Keep Day 4 as it is {go E01; off 0; why: A clean push out of the village, two reasons at once (the debt and Aria).}
+> Nero tries to run from the guards and the Quest: a short chase he cannot win, played for laughs {go E01; off 1; why: Puts the antihero theme into play, not just words: he runs FROM the main quest, and the world keeps catching him.; set chase}
+> Nero signs only to buy time, planning to sell the guild and buy the hammock; the debt makes that impossible {go E01; off 2; why: Gives him a selfish, very human plan that the story keeps bending into friendship. Strong spine for the whole first half.; set sell_plan}
+
+=== E01 | What the prologue becomes | scene
+[if someday_list]
+-- The Someday list goes in Nero's pack, folded twice. It will get longer.
+[/if]
+[if hard_oak]
+-- The oak taught the rule: lose, laugh, try again.
+[/if]
+[if first_skip]
+-- Somewhere, a stepping stone waits for the players who look.
+[/if]
+[if glitch_seed]
+-- The stone by the well still blinks, now and then. Agata still doesn't look at it.
+[/if]
+[if first_creature]
+-- A small monster trots behind the cart, carrying a lantern it found.
+[/if]
+[if chase]
+-- Nero ran. The road ran with him.
+[/if]
+[if sell_plan]
+-- In the margin of the debt paper: "sell guild, buy hammock, retire at 18".
+[/if]
+Nero (thought): Fine. One quest. Then home, and nobody asks me for anything ever again.
+[end Prologue update path chosen]

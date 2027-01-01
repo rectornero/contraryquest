@@ -1,0 +1,94 @@
+/* RPG Weaver · Cast & props (31 Dec 2026, mockup H): people | places | music, with foes, items, sounds, pictures below. */
+.br.on{display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--paper)}
+.br .ic{display:inline-flex;width:15px;height:15px}.br .ic svg{width:100%;height:100%}
+.br-top{display:flex;align-items:center;gap:14px;padding:8px 14px;border-bottom:1px solid var(--rule);background:var(--panel);font-size:14px;color:var(--ink2)}
+.br-q{margin-left:auto;width:300px;border-radius:3px}
+.br-cols{display:grid;grid-template-columns:1.05fr 1.15fr .9fr;gap:10px;padding:10px;min-height:0}
+.br-col{background:var(--panel2);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;overflow:auto;min-height:0}
+.br-col h2{font-size:19px;margin:0 0 8px}.br-col h2 small{font:500 12.5px "Alegreya Sans";color:var(--ink3);margin-left:6px}
+.br .sh{font:700 11.5px "Alegreya Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:12px 0 6px}
+.br .small{font-size:13px}
+.br-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.br-people .pc{border:1px solid var(--rule);border-radius:3px;background:#fff;padding:6px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.br-people .pc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#FFF8E6}
+.br-people .pc .face{width:50px;height:50px;border-radius:3px;border-width:1.5px}
+.br-people .pc b{font-size:13px}.br-people .pc small{font-size:11px;color:var(--ink3)}
+.br-person{margin-top:10px;border-top:1px solid var(--rule2);padding-top:10px}
+.br-person .pt{display:flex;gap:12px}.br-person .pt .face{width:96px;height:96px;border-radius:4px}
+.br-person h3{font-size:22px}.br-person p{margin:2px 0 6px}
+.br .cp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.br .cp .grow{flex:1}
+.chip4{font:700 12.5px ui-monospace,Consolas,monospace;border:1px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);padding:2px 7px}
+.chip4.g{background:var(--weld);border-color:var(--weld);color:#fff}.chip4.s{font-family:"Alegreya Sans";font-weight:700}
+.chip4:hover{filter:brightness(.96)}
+.br-moods{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.br-moods .mo{border:1px solid var(--rule);border-radius:3px;background:#fff;padding:3px 0;display:flex;flex-direction:column;align-items:center}
+.br-moods .mo .face{width:46px;height:46px;border-radius:2px;border-width:1px}.br-moods .mo small{font-size:11px;color:var(--ink2)}
+.br .lk{display:block;font-size:13.5px;color:var(--woad);cursor:pointer;padding:2px 0}
+.br-maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;max-height:190px;overflow:auto;padding-bottom:2px}
+.br-maps .mt{border:1px solid var(--rule);border-radius:3px;background:#fff;padding:4px;text-align:left}
+.br-maps .mt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.br-maps .mt canvas{width:100%;height:auto;display:block;image-rendering:pixelated;margin-bottom:3px}
+.br-maps .mt b{display:block;font-size:13px}.br-maps .mt small{font-size:11.5px;color:var(--ink3)}
+.br-map{position:relative;margin-top:10px;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.br-map canvas.big{width:100%;height:auto;display:block;image-rendering:pixelated}
+.br-map .tag{position:absolute;transform:translate(-50%,-130%);background:var(--loom);color:#F4EEDF;border:0;border-radius:3px;font-size:11.5px;font-weight:700;padding:1px 6px;white-space:nowrap}
+.br-map .tag:hover{background:var(--saffron);color:var(--loom)}
+.br .spots{display:flex;flex-wrap:wrap;gap:4px}
+.br-music{display:flex;flex-direction:column;gap:5px}
+.br-music .mu{display:flex;align-items:center;gap:9px;border:1px solid var(--rule);border-radius:3px;background:#fff;padding:6px 8px}
+.br-music .mu.on{border-color:var(--woad);background:#F1F6FC}
+.br-music .pl{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--woad);background:transparent;color:var(--woad);padding:7px;display:inline-flex;flex:none}
+.br-music .mu.on .pl{background:var(--woad);color:#fff}
+.br-music .mn{flex:1;min-width:0}.br-music .mn b{display:block;font-size:14px}.br-music .mn small{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-lower{border-top:1px solid var(--rule);background:#EFE7D3;display:flex;flex-direction:column;min-height:0}
+.br-ltabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--rule)}
+.br-ltabs button{border:0;background:transparent;font-weight:700;font-size:13px;color:var(--ink3);padding:6px 12px;border-bottom:2px solid transparent}
+.br-ltabs button.on{color:var(--ink);border-bottom-color:var(--madder)}
+.br-low{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;overflow:auto;align-content:flex-start}
+.br-low .lt{display:flex;align-items:center;gap:7px;border:1px solid var(--rule);border-radius:3px;background:#fff;padding:4px 9px;font-size:13px}
+.br-low .lt small{color:var(--ink3)}
+
+/* 1 Jan: one tab row, one full panel per tab (Nero: "unclear tab") */
+.br-tabs{display:flex;align-items:flex-end;gap:2px;padding:8px 14px 0;border-bottom:1px solid var(--rule);background:var(--panel)}
+.br-tabs button{display:flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:0;background:transparent;font:700 14px "Alegreya Sans";color:var(--ink3);padding:6px 12px;border-radius:3px 3px 0 0}
+.br-tabs button.on{background:var(--paper);border-color:var(--rule);color:var(--ink);margin-bottom:-1px}
+.br-tabs .n{font-size:11.5px;background:var(--rule2,#E4DAC2);color:var(--ink2);border-radius:2px;padding:0 5px}
+.br-tabs .br-q{margin:0 0 6px auto;width:240px}
+.br-help{padding:6px 16px;font-size:13.5px;color:var(--ink2)}
+.br-body{min-height:0;overflow:auto;padding:0 14px 14px}
+.br-body>.br-col{height:100%;box-sizing:border-box}
+.br-body.t-people>.br-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,460px);grid-template-rows:auto minmax(0,1fr) auto;column-gap:14px}
+.br-body.t-people>.br-col>h2{grid-column:1/3}
+.br-body.t-people .br-people{grid-column:1;align-content:start;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.br-body.t-people .br-people .pc .face{width:64px;height:64px}
+.br-body.t-people .br-person{grid-column:2;grid-row:2;margin:0;border:0;border-left:1px solid var(--rule2);padding:0 0 0 14px;overflow:auto}
+.br-body.t-people .br-more{grid-column:1/3}
+.br-body.t-places>.br-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px}
+.br-body.t-places>.br-col>h2{grid-column:1/3}.br-body.t-places .br-maps{max-height:none;overflow:auto;align-content:start}
+.br-body.t-places>.br-col>div:last-child{overflow:auto}
+.br-body .br-lower{border:0;background:transparent}.br-body .br-low{padding:4px 0}
+.br-more{margin-top:10px;border-top:1px solid var(--rule2);padding-top:8px}.br-more summary{cursor:pointer;font-weight:700;color:var(--ink2);font-size:14px}
+.br-morelist{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.br-morelist .lt{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:3px;background:#fff;padding:2px 8px 2px 3px;font-size:13px}
+.br-morelist .lt .face{width:26px;height:26px;border:0}.br-morelist .lt small{color:var(--madder)}
+.br-who{display:flex;flex-direction:column;gap:6px}
+.br-who .wtop{display:flex;align-items:center;gap:12px;font-size:13.5px;padding:4px 0}.br-who .wtop .muted{flex:1}
+.br-who .whead,.br-who .wrow{display:grid;grid-template-columns:170px 150px 150px minmax(0,1fr) 120px;gap:12px;align-items:center}
+.br-who .whead{font:700 11.5px "Alegreya Sans";letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding:0 10px}
+.br-who .wrow{background:#fff;border:1px solid var(--rule);border-left:4px solid var(--saffron);border-radius:3px;padding:8px 10px}
+.br-who .wrow.ok{border-left-color:var(--weld);background:#FAFCF5}
+.br-who .wn{display:flex;flex-direction:column}.br-who .wn b{font-size:16px}.br-who .wn small{font-size:12px}
+.br-who .wn .bust{color:var(--madder);margin-top:2px}
+.br-who .wc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px}
+.br-who .wc .face{width:56px;height:56px;border-radius:3px}.br-who .face.none{display:flex;align-items:center;justify-content:center;background:#EEE6D2;color:var(--ink3)}
+.br-who .sw{display:flex;gap:5px;align-items:center;font-size:12.5px}
+.br-who .wm{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.br-who .wm .m{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--rule2);border-radius:3px;padding:3px}
+.br-who .wm .m.usual{border-color:var(--woad)}.br-who .wm .m .face{width:40px;height:40px;border:0}
+.br-who .field.tiny{width:100%;font-size:11.5px;padding:1px 4px;border-radius:2px;min-width:0}
+.br-who .wa{display:flex;justify-content:flex-end}
+
+/* People grouped: main cast (pack), guards and strangers, Fourleaves */
+.br-groups{display:flex;flex-direction:column;gap:14px}
+.br-grp .gh{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line,#d8cfb8)}
+.br-grp .gh b{font-size:14px;color:var(--ink)}.br-grp .gh small{color:var(--ink2);font-size:12px}

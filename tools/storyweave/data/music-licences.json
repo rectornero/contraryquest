@@ -1,0 +1,188 @@
+{
+  "packs": {
+    "rtp": {
+      "name": "RPG Maker MV RTP",
+      "eulaFiles": [],
+      "publisher": "Gotcha Gotcha Games (formerly KADOKAWA / Degica)",
+      "commercialUse": "yes",
+      "engines": "RPG Maker MV only. Other engines (Godot etc.) need written consent from Gotcha Gotcha Games. Other RPG Makers: unclear (forum staff reportedly allow it if you own both, not in the EULA text).",
+      "credit": "required: state in the game's documents that it was made with RPG Maker MV, plus '©2015 GOTCHA GOTCHA GAMES/YOJI OJIMA'",
+      "redistribution": "Only inside a game made with RPG Maker MV. Never on its own; the EULA says materials 'may not be distributed, etc. independently'. Players must be told not to extract them.",
+      "notes": "No licence file in the RTP folders; terms are the RPG Maker MV EULA at https://rpgmakerweb.com/eula (checked 2026-12-31). Art. 5(2): games may be distributed 'whether for fee or gratis'. Art. 5(1) and Appendix Art. 2: materials (text, music, images) are 'used solely for User Games created with the Software'; using them in games made with other creation tools needs written consent. So a Godot version may NOT use RTP music unless Gotcha Gotcha Games agrees in writing. Trailers, streams: the EULA lets you 'screen, public broadcast, or make transmittable' your game; a separate rule for trailers or videos using the music is not stated (unclear). Official forum, July 2026 (https://guild.rpgmakerofficial.com/t/topic/2267): staff say licences have not changed. Older local readmes use the notice 'Copyright (C) 2015 KADOKAWA CORPORATION./YOJI OJIMA.'; the current EULA asks for the Gotcha Gotcha Games notice. Many sample projects and the game folder hold copies of these tracks; they follow these terms.",
+      "summary": "Free to use in your RPG Maker MV game, also when you sell it, if you add the RPG Maker MV credit line. Not allowed in a Godot version without written permission from Gotcha Gotcha Games.",
+      "checked": "2026-12-31"
+    },
+    "rtp-2000": {
+      "name": "RPG Maker 2000 remixes",
+      "eulaFiles": [],
+      "publisher": "Gotcha Gotcha Games / KADOKAWA",
+      "commercialUse": "unclear",
+      "engines": "Most likely RPG Maker MV only, like the RTP (no own licence found)",
+      "credit": "unclear: probably the same as the RTP ('©2015 GOTCHA GOTCHA GAMES/YOJI OJIMA' plus a 'made with RPG Maker MV' note)",
+      "redistribution": "Assume only inside an RPG Maker MV game, never on its own (no own licence found)",
+      "notes": "10 tracks in dlc/ExtraAssets/2000bgm (also copied into BaseResource_Compressed/audio/2000bgm). They match the 10 remastered RPG Maker 2000 tracks sold as 'RPG Maker MV - Add-on Vol.1: RM2k Rearrange Soundtrack & SE' (formerly Season Pass Vol.1), https://store.steampowered.com/app/444890. Whether they came with the MV base install or that add-on is unclear. Neither the Steam page nor https://rpgmakerweb.com/eula names separate terms for them, so the MV EULA most likely applies: commercial games allowed, RPG Maker only, Godot needs written consent. Trailers, streams: unclear.",
+      "summary": "No own licence was found; they very likely follow the same rules as the RPG Maker MV default music. Treat them as RPG Maker MV only, and ask Gotcha Gotcha Games before using them anywhere else.",
+      "checked": "2026-12-31"
+    },
+    "fsm-castle": {
+      "name": "FSM Castle and Town",
+      "eulaFiles": [
+        "dlc/Castle and Town/FSM_Castle and Town Tiles_EULA.pdf",
+        "dlc/Castle and Town/FSM マップ素材集 ～城と城下町セット～_利用規約_はじめにお読みください.pdf"
+      ],
+      "publisher": "REFMAP (creator), Degica Co., LTD (publisher)",
+      "commercialUse": "unclear",
+      "engines": "Pack licence: any engine ('You may use this DLC in any game development engine you wish'). But the music here is borrowed sample music: RPG Maker DS soundtrack tracks and tracks of unknown origin, so for the music: unclear.",
+      "credit": "required: '(C) REFMAP' in the game's documents, plus a note that the pack is used",
+      "redistribution": "Only inside an encrypted game; no sharing of the files or your edits on their own",
+      "notes": "EULA 2019-07-26. REFMAP's own assets: commercial and non-commercial games allowed, any engine, trailers ok ('Limited advertising use is also allowed', screenshots, videos). The EULA never mentions music, and the pack has no music folder of its own: all audio sits in the sample project. Of the new tracks, 6 are tagged 'RPG Maker DS PREMIUM SOUNDTRACK' (Artist ENTERBRAIN): '09 The road ahead', '10 Pleasant travel', '19 Castle excellent', '22 Cave where demon lives', '24 Dark cloud tower', '32 Dance party of blessing'; 22, 24 and 32 are not even in the DS Resource Pack. Others have no tags and unknown origin: 03_A_Hero_s_Return, hiraketabasho, ichibadoori, kuraimichinookuhe, machinami, melkia, sonomachihayuruyakani, soyokazegatooruhiroba, VXA_Town6. The rest are RTP copies. Whether REFMAP's licence covers this borrowed sample music is unclear; ask support@rpgmakerweb.com before shipping it. Streams: not mentioned.",
+      "summary": "The pack's own graphics may be used in any engine and in paid games with the credit '(C) REFMAP', but the pack has no music of its own. Its sample-project music is borrowed from other RPG Maker products, so check with Degica before using any of it.",
+      "checked": "2026-12-31"
+    },
+    "ds-pack": {
+      "name": "RPG Maker DS Resource Pack",
+      "eulaFiles": [
+        "dlc/DS Resource Pack/RPG Maker DS Resource Pack for MV_EULA.pdf",
+        "dlc/DS Resource Pack/RPGツクールDS グラフィック＆音楽素材集 for MV_はじめにお読みください (1).pdf"
+      ],
+      "publisher": "Gotcha Gotcha Games (creator), Degica Co., LTD (publisher)",
+      "commercialUse": "yes",
+      "engines": "RPG Maker only: RPG Maker MV, or other RPG Makers if you own both. 'You may not use these materials in other game-development software.'",
+      "credit": "required: '[Copyright](C) Gotcha Gotcha Games Inc.' and 'Artists: Archeia, EvilEagles, Liberty' in the game's documents (the Japanese readme lists Archeia, EvilEagles, Tobby Ong, Caz)",
+      "redistribution": "Only inside an encrypted game; no sharing of the files or your edits on their own",
+      "notes": "EULA 2019-10-15. Users 'can create, distribute, or sell their original game' with it. Japanese readme: not usable with non-Tsukuru game tools or self-made programs. Trailers ok ('Limited advertising use is also allowed', screenshots, videos); streams not mentioned. The 20 BGM are tagged 'RPG Maker DS PREMIUM SOUNDTRACK' (KADOKAWA). Contrary Quest's audio folder already uses 10 of these tracks: they cannot go into a Godot version. Character pictures and faces may not be edited (not relevant to music).",
+      "summary": "Fine for your RPG Maker MV game, also a paid one, with the Gotcha Gotcha Games credit and artist names. Not allowed in a Godot version, so the 10 DS tracks Contrary Quest uses would need replacing there.",
+      "checked": "2026-12-31"
+    },
+    "fsm-desert": {
+      "name": "FSM Desert Town and Ruins",
+      "eulaFiles": [
+        "dlc/FSM - Desert Town and Ruins Tiles/FSM - Desert Town and Ruins Tiles_EULA.docx.pdf",
+        "dlc/FSM - Desert Town and Ruins Tiles/FSMマップ素材集 - 砂漠の町と遺跡セット_はじめにお読みください.pdf"
+      ],
+      "publisher": "REFMAP (creator), Degica Co., LTD (publisher)",
+      "commercialUse": "yes",
+      "engines": "any engine ('may be used with any game development software')",
+      "credit": "required: '(C) REFMAP' in the game's documents, plus a note that the pack is used",
+      "redistribution": "Only inside an encrypted game; no sharing of the files or your edits on their own",
+      "notes": "EULA 2021-04-19: 'This is an open license', not restricted to RPG Maker. The bonus BGM (material/special/bgm, tags 'Ladio/Shiromfly', manual credits 'BGM Asset Creation: Shiromfly') is the pack's own music. The English guide says BGM terms 'are exactly the same as the image assets''. Crediting the composer is not required but is a nice extra. Trailers ok ('Limited advertising use is also allowed', screenshots, videos); streams not mentioned. A few RTP copies sit in the sample project; those follow the RTP terms.",
+      "summary": "The desert music by Shiromfly is part of the pack and may be used in paid games in any engine, Godot included, if you credit '(C) REFMAP'. Keep the game files encrypted and never share the music files on their own.",
+      "checked": "2026-12-31"
+    },
+    "fsm-autumn": {
+      "name": "FSM Autumn Woods and Rural",
+      "eulaFiles": [
+        "dlc/FSM Autumn Woods and Rural Tiles/FSM Autumn Woods and Rural Tiles_EULA.pdf",
+        "dlc/FSM Autumn Woods and Rural Tiles/FSM マップ素材集 ～秋の森と農村セット～_はじめにお読みください.pdf"
+      ],
+      "publisher": "REFMAP (creator), Degica Co., LTD (publisher)",
+      "commercialUse": "unclear",
+      "engines": "Pack licence: any engine (open licence). The music is borrowed sample music, so for the music: unclear.",
+      "credit": "required: '(C) REFMAP' in the game's documents, plus a note that the pack is used",
+      "redistribution": "Only inside an encrypted game; no sharing of the files or your edits on their own",
+      "notes": "EULA 2019-12-26, same open licence as Castle and Town ('any game development engine you wish'). The EULA never mentions music and the pack has no music folder: audio only in the sample project. '14 Town of meeting' is tagged 'RPG Maker DS PREMIUM SOUNDTRACK' (DS pack terms: RPG Maker only). boukensyanoayumi, kewashiiyamamichi, nodokanamura, sotonosekai have no tags and unknown origin. The rest are RTP copies. Trailers ok for REFMAP assets; streams not mentioned.",
+      "summary": "The pack's own graphics may be used in any engine with the credit '(C) REFMAP', but it has no music of its own. The sample-project music comes from other sources, so check before using it.",
+      "checked": "2026-12-31"
+    },
+    "fsm-beginnings": {
+      "name": "FSM Town of Beginnings",
+      "eulaFiles": [
+        "dlc/FSM-Town_Of_Beginnings_Tiles/FSM-Town_Of_Beginnings_Tiles_EULA.txt",
+        "dlc/FSM-Town_Of_Beginnings_Tiles/はじめにお読みください.txt",
+        "dlc/FSM-Town_Of_Beginnings_Tiles/RPGアツマールへの投稿について.txt"
+      ],
+      "publisher": "REFMAP (creator), DEGICA Co., LTD (publisher)",
+      "commercialUse": "unclear",
+      "engines": "unclear: section III allows 'other game-development software', but section IV.2 names only RPG Maker MV, VX Ace and other RPG Maker entries. The Japanese terms allow tools other than RPG Maker MV. The music is borrowed sample music on top of that.",
+      "credit": "required: '[Copyright](C) REFMAP' and 'Publisher: Degica, Co. LTD' in the game's documents",
+      "redistribution": "Only inside an encrypted game; no sharing of the files or your edits on their own. Unencrypted web posting needs the extra REFMAP rules in the Atsumaru text file.",
+      "notes": "EULA 2016-11-01 (older wording). REFMAP's own assets: commercial or non-commercial games allowed. The EULA never mentions music and the pack has no music folder: audio only in the sample project. '17 Came to the frontier' and '20 Sacred place' are tagged 'RPG Maker DS PREMIUM SOUNDTRACK' (DS pack terms: RPG Maker only). Untagged, unknown origin: Broken Blossoms, City (Down Town), Stelawieve of Flower and Water, The Lively Villege, The Thing We Saw on That Level, Welcome to A Town of Craftsmen. Contrary Quest's audio folder already ships 4 of these (Broken Blossoms, Stelawieve of Flower and Water, The Lively Villege, Welcome to A Town of Craftsmen): their licence is unclear; ask support@rpgmakerweb.com. Trailers ok for REFMAP assets ('Limited advertising use is also allowed'); streams not mentioned.",
+      "summary": "The pack's own graphics may go into paid games with the REFMAP and Degica credit, but it has no music of its own. Contrary Quest already uses 4 sample tracks of unknown origin from this pack, so ask Degica whether that is allowed.",
+      "checked": "2026-12-31"
+    },
+    "fsm-woods": {
+      "name": "FSM Woods and Cave",
+      "eulaFiles": [
+        "dlc/FSM_Woods_and_Cave_Tiles/FSM-woods-and-cave-tiles_EULA.txt",
+        "dlc/FSM_Woods_and_Cave_Tiles/FSMマップ素材集 ～森と洞窟セット～_はじめにお読みください.txt",
+        "dlc/FSM_Woods_and_Cave_Tiles/RPGアツマールへの投稿について.txt"
+      ],
+      "publisher": "REFMAP (creator), DEGICA Co., LTD (publisher)",
+      "commercialUse": "unclear",
+      "engines": "unclear: section III allows 'other game-development software', but section IV.2 names only RPG Maker MV, VX Ace and other RPG Maker entries. The Japanese terms allow tools other than RPG Maker MV. The music is borrowed sample music on top of that.",
+      "credit": "required: '[Copyright](C) REFMAP' and 'Publisher: Degica, Co. LTD' in the game's documents",
+      "redistribution": "Only inside an encrypted game; no sharing of the files or your edits on their own. Unencrypted web posting needs the extra REFMAP rules in the Atsumaru text file.",
+      "notes": "EULA 2017-06-22, same wording as Town of Beginnings. The EULA never mentions music and the pack has no music folder: audio only in the sample project. '22 Cave where demon lives' is tagged 'RPG Maker DS PREMIUM SOUNDTRACK' and is not in the DS Resource Pack. Untagged, unknown origin: boukensyanoayumi, kewashiiyamamichi, kiginozawameki, kodainoeichi, nodokanamura, seireinomichibiki, sotonosekai. Contrary Quest's audio folder already ships kiginozawameki: its licence is unclear; ask support@rpgmakerweb.com. Trailers ok for REFMAP assets; streams not mentioned.",
+      "summary": "The pack's own graphics may go into paid games with the REFMAP and Degica credit, but it has no music of its own. Contrary Quest already uses one sample track (kiginozawameki) of unknown origin from this pack, so ask Degica first.",
+      "checked": "2026-12-31"
+    },
+    "kadokawa-plugins": {
+      "name": "Kadokawa plugin samples",
+      "eulaFiles": [],
+      "publisher": "KADOKAWA (plugins); audio is RPG Maker MV RTP",
+      "commercialUse": "yes",
+      "engines": "RPG Maker MV only (RTP terms)",
+      "credit": "required: as for the RTP ('©2015 GOTCHA GOTCHA GAMES/YOJI OJIMA' plus a 'made with RPG Maker MV' note)",
+      "redistribution": "Only inside an RPG Maker MV game, never on its own",
+      "notes": "readme.txt only explains how to install the plugins (TouchUI, Gacha, GachaBook, SlotMachine); there is no audio licence. All 36 audio files in samples/ share their names with RTP tracks (different file sizes, so probably other encodes), so the RPG Maker MV EULA applies: https://rpgmakerweb.com/eula. Godot needs written consent. Trailers, streams: as for the RTP (unclear).",
+      "summary": "The music in these plugin samples is the RPG Maker MV default music, so the RTP rules apply. Fine in your RPG Maker MV game with the RPG Maker credit, not in Godot.",
+      "checked": "2026-12-31"
+    },
+    "magic-sf": {
+      "name": "Magic and SF Pack",
+      "eulaFiles": [
+        "dlc/Magic_and_SFPack(for_v1.6)/README.txt"
+      ],
+      "publisher": "KADOKAWA / Gotcha Gotcha Games; audio is RPG Maker MV RTP",
+      "commercialUse": "yes",
+      "engines": "RPG Maker MV only (RTP terms)",
+      "credit": "required: as for the RTP ('©2015 GOTCHA GOTCHA GAMES/YOJI OJIMA' plus a 'made with RPG Maker MV' note)",
+      "redistribution": "Only inside an RPG Maker MV game, never on its own",
+      "notes": "README.txt only credits the tilesets (BIT/O, metsss), plugins (Sanshiro) and sample map, and ends with 'Copyright (C) 2015 KADOKAWA CORPORATION./YOJI OJIMA.' It has no audio terms. All 28 audio files in Sample_Project share their names with RTP tracks, so the RPG Maker MV EULA applies: https://rpgmakerweb.com/eula. Godot needs written consent. Trailers, streams: as for the RTP (unclear).",
+      "summary": "This pack adds no new music; its sample project only holds RPG Maker MV default music. Use it under the RTP rules: fine in RPG Maker MV with the credit, not in Godot.",
+      "checked": "2026-12-31"
+    },
+    "parallax": {
+      "name": "Parallax Resource Pack",
+      "eulaFiles": [
+        "dlc/parallax_Resource_Pack/sample_project/README.txt",
+        "dlc/parallax_Resource_Pack/sample_project/js/plugins/『RPGツクールMV　プラグイン集』使用条件.txt"
+      ],
+      "publisher": "KADOKAWA / Gotcha Gotcha Games; audio is RPG Maker MV RTP",
+      "commercialUse": "yes",
+      "engines": "RPG Maker MV only (RTP terms)",
+      "credit": "required: as for the RTP ('©2015 GOTCHA GOTCHA GAMES/YOJI OJIMA' plus a 'made with RPG Maker MV' note)",
+      "redistribution": "Only inside an RPG Maker MV game, never on its own",
+      "notes": "README.txt (Japanese) only credits the parallax art (BIT/O) and plugins (Kannazuki Sasuke, Triacontane) and names RPG Maker MV 1.5.2. The plugin terms file covers plugins only: they may ship only with games made with RPG Maker MV. All 52 audio files in sample_project share their names with RTP tracks, so the RPG Maker MV EULA applies: https://rpgmakerweb.com/eula. Godot needs written consent. Trailers, streams: as for the RTP (unclear).",
+      "summary": "This pack adds no new music; its sample project only holds RPG Maker MV default music. Use it under the RTP rules: fine in RPG Maker MV with the credit, not in Godot.",
+      "checked": "2026-12-31"
+    },
+    "fes-pack": {
+      "name": "RPG Maker FES Resource Pack",
+      "eulaFiles": [
+        "dlc/RPGMakerFES_RES/RPG Maker FES Resource Pack_EULA.pdf",
+        "dlc/RPGMakerFES_RES/RPGツクールフェス グラフィック＆音楽素材集_はじめにお読みください.pdf"
+      ],
+      "publisher": "Gotcha Gotcha Games (creator), Degica Co., LTD (publisher)",
+      "commercialUse": "yes",
+      "engines": "RPG Maker only: RPG Maker MV, or other RPG Makers if you own both. 'You may not use these materials in other game-development software.'",
+      "credit": "required: '[Copyright] (C) Gotcha Gotcha Games Inc.' in the game's documents, plus a note that the pack is used",
+      "redistribution": "Only inside an encrypted game; no sharing of the files or your edits on their own",
+      "notes": "EULA 2020-09-01. Users 'can create, distribute, or sell their original game' with it. Japanese readme: not usable with non-Tsukuru game tools or self-made programs. Music is in 'Bonus Sound' (OGG, M4A, WAV copies of the same tracks). Trailers ok ('Limited advertising use is also allowed', screenshots, videos); streams not mentioned. Character pictures and faces may not be edited (not relevant to music).",
+      "summary": "Fine for your RPG Maker MV game, also a paid one, with the Gotcha Gotcha Games credit. Not allowed in a Godot version.",
+      "checked": "2026-12-31"
+    },
+    "game": {
+      "name": "Contrary Quest audio folder",
+      "eulaFiles": [],
+      "publisher": "Mixed: each track keeps the licence of the pack it came from",
+      "commercialUse": "unclear",
+      "engines": "Mixed: RTP and DS tracks are RPG Maker only; FSM sample tracks unclear",
+      "credit": "required: every source pack's credit (RPG Maker MV notice, Gotcha Gotcha Games + DS artists, REFMAP + Degica)",
+      "redistribution": "Only inside the encrypted game",
+      "notes": "109 music files (53 bgm, 20 bgs, 36 me). By file name every one also exists in a DLC or RTP folder: most are RTP; 10 are DS Resource Pack tracks (RPG Maker only); 4 come only from the FSM Town of Beginnings sample project (Broken Blossoms, Stelawieve of Flower and Water, The Lively Villege, Welcome to A Town of Craftsmen) and 1 only from the FSM Woods and Cave sample project (kiginozawameki); those 5 have unknown origin and unclear licence. Use each track's 'alsoIn' pack entry for its real terms. For a Godot version, none of the RTP or DS tracks may be used without written consent from Gotcha Gotcha Games.",
+      "summary": "The game's music comes from several packs, so each track follows the rules of its source pack. In RPG Maker MV most of it is fine with the right credits, but 5 tracks need checking and almost none of it may move to Godot as is.",
+      "checked": "2026-12-31"
+    }
+  }
+}

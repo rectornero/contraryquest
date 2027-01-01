@@ -1,0 +1,40 @@
+/* RPG Weaver · Storylines (31 Dec 2026, mockup J) */
+.wv.on{display:grid;grid-template-rows:minmax(0,1fr) 92px;grid-template-columns:minmax(0,1fr);background:var(--paper)}
+.wv .ic{display:inline-flex;width:15px;height:15px}.wv .ic svg{width:100%;height:100%}
+.wv-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0;min-width:0}
+.wv-left{display:flex;flex-direction:column;min-height:0;min-width:0}
+.wv-top{display:flex;align-items:baseline;gap:14px;padding:12px 18px 8px;border-bottom:1px solid var(--rule)}
+.wv-top h1{font-size:26px}
+.wv-eps{display:flex;margin-left:auto;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.wv-eps button{border:0;background:#fff;font:700 13px "Alegreya Sans";padding:4px 11px;color:var(--ink)}.wv-eps button.on{background:var(--loom);color:#fff}
+.wv-scroll{flex:1;overflow:auto;min-height:0;background-image:linear-gradient(var(--rule2) 1px,transparent 1px),linear-gradient(90deg,var(--rule2) 1px,transparent 1px);background-size:24px 24px;background-color:#F6F0E1}
+.wv-board{position:relative}
+.wv-canvas{position:absolute;inset:0}
+.wv-lanes .ln{position:absolute;left:14px;width:210px;padding-left:10px;border-left:4px solid var(--madder);display:flex;flex-direction:column;background:rgba(246,240,225,.9)}
+.wv-lanes .ln b{font:700 18px Alegreya}.wv-lanes .ln small{font-size:12.5px;color:var(--ink2)}.wv-lanes .ln small.n{color:var(--ink3)}
+.wv-lanes .ln.c-woad{border-color:var(--woad)}.wv-lanes .ln.c-saffron{border-color:var(--saffron)}.wv-lanes .ln.c-plum{border-color:#7A4A8C}.wv-lanes .ln.c-weld{border-color:var(--weld)}
+.wv-svg .rail{stroke-width:5;stroke-linecap:round}
+.wv-svg .tie{fill:none;stroke-width:2.5;stroke-dasharray:6 5}.wv-svg .tie.item{stroke-dasharray:2 5;stroke-width:3;stroke-linecap:round}.wv-svg .tie.opt{stroke-dasharray:none;stroke-width:2}
+.wv-svg .tl rect{fill:#FFFBF0;stroke-width:1.5}.wv-svg .tl text{font:700 12.5px "Alegreya Sans";text-anchor:middle}
+.wv-svg .snode{cursor:pointer}.wv-svg .snode circle{stroke-width:3}.wv-svg .snode.draft circle{stroke-dasharray:4 3}
+.wv-svg .snode .ring{fill:none;stroke:var(--loom);stroke-width:3;stroke-dasharray:none}
+.wv-svg .sn{font:700 15px "Alegreya Sans";text-anchor:middle;fill:var(--ink)}.wv-svg .snode.on .sn{fill:var(--loom);font-size:16px}
+.wv-svg .sp{font:400 12.5px "Alegreya Sans";text-anchor:middle;fill:var(--ink3)}
+.wv-svg .onode,.wv-svg .fnode{cursor:pointer}.wv-svg .onode circle{stroke-width:2.5}.wv-svg .ol{font:600 13.5px "Alegreya Sans";fill:var(--ink2)}
+.wv-svg .fnode rect{fill:var(--madder)}.wv-svg .fnode text{font:700 13px "Alegreya Sans";fill:var(--madder)}
+.wv-empty{padding:40px;max-width:640px}.wv-empty h3{font-size:22px;margin-bottom:6px}
+.wv-side{border-left:1px solid var(--rule);background:var(--panel2);padding:14px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}
+.wv-side h2{font-size:26px}
+.wv .sh{font:700 11.5px "Alegreya Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.wv-side .q{display:flex;gap:10px;align-items:center;font:400 17px Alegreya;margin:6px 0}.wv-side .q .face{width:52px;height:52px;border-radius:3px;flex:none}
+.wv-side .sb{border-top:1px solid var(--rule);padding-top:8px;margin-top:4px}
+.wv-side .it{display:flex;gap:8px;align-items:baseline;font-size:15px;margin:4px 0}.wv-side .it .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.wv-side .grow{flex:1}.wv-side .acts{display:flex;gap:6px;flex-wrap:wrap}.wv-side .acts .btn .ic{margin-right:4px}
+.wv-bottom{border-top:1px solid var(--rule);background:#EFE7D3;padding:6px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.wv-bottom .cards{display:flex;gap:6px;overflow-x:auto}
+.wv .card2{flex:0 0 180px;text-align:left;border:1px solid var(--rule);border-left:4px solid var(--madder);border-radius:3px;background:#fff;padding:4px 10px;display:flex;flex-direction:column}
+.wv .card2.on{box-shadow:inset 0 0 0 1.5px var(--ink)}.wv .card2.empty{border-style:dashed;background:transparent}
+.wv .card2.c-saffron{border-left-color:var(--saffron)}.wv .card2.c-woad{border-left-color:var(--woad)}.wv .card2.c-weld{border-left-color:var(--weld)}.wv .card2.c-plum{border-left-color:#7A4A8C}
+.wv .card2 b{font-size:14px}.wv .card2 small{font-size:12px;color:var(--ink3)}.wv .small{font-size:12.5px}
+.wv-svg .og{font:600 13px "Alegreya Sans";fill:var(--ink3)}
+.wv-lanes .ln{gap:1px}.wv-lanes .ln small{line-height:1.25}

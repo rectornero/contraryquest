@@ -1,0 +1,63 @@
+/* RPG Weaver · Music library (core tokens only; layout from mod-toolkit.css). */
+.mu .side{width:290px}
+.mu-right{width:360px}
+.mu-main{gap:10px}
+.mu-grow{flex:1}
+.mu-bar{padding:10px 14px;position:sticky;top:-16px;z-index:2}
+.mu-run{position:relative;display:inline-flex;align-items:center;min-width:230px;height:24px;border-radius:12px;background:#EFE7D3;border:1px solid var(--rule);overflow:hidden}
+.mu-run i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--woad),var(--plum));opacity:.28;transition:width .3s}
+.mu-run b{position:relative;font:500 13px "Alegreya Sans";padding:0 10px;color:var(--ink)}
+.mu-packs{display:flex;flex-direction:column;gap:2px}
+.mu-pack{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:10px;font-size:14px;cursor:pointer}
+.mu-pack:hover{background:rgba(35,48,90,.05)}
+.mu-pack.on{background:#E6EEF7}
+.mu-pack span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-pack small{color:var(--ink3)}
+.mu-list{display:flex;flex-direction:column;gap:4px}
+.mu-row{display:grid;grid-template-columns:34px 64px minmax(0,1fr) 150px minmax(0,230px);gap:12px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--panel);border:1.5px solid transparent;cursor:pointer}
+.mu-row:hover{border-color:var(--rule)}
+.mu-row.sel{border-color:var(--ink);box-shadow:var(--shadow)}
+.mu-play{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);background:var(--panel2);color:var(--ink);font-size:12px;line-height:1;padding:0;flex:none}
+.mu-play:hover{background:#fff}
+.mu-play.on{background:var(--madder);border-color:var(--madder);color:#fff}
+.mu-arc{display:flex;align-items:flex-end;gap:2px;height:28px}
+.mu-arc i{flex:1;background:var(--woad);opacity:.55;border-radius:2px 2px 0 0}
+.mu-row.sel .mu-arc i{opacity:.85}
+.mu-arc.empty{border-bottom:2px dotted var(--rule)}
+.mu-names{min-width:0;display:flex;flex-direction:column}
+.mu-names b{font:700 16px Alegreya;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-names b.unnamed{font:italic 500 15px "Alegreya Sans";color:var(--ink3)}
+.mu-names small{font-size:12px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-mean{font:italic 13px Alegreya;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-facts{display:flex;gap:8px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.mu-loop{color:var(--weld);font-weight:700}
+.mu-tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mu .chip.own{background:#EEF1DD;border-color:#CBD39C}
+.mu .chip.sug{background:transparent;border-style:dashed;color:var(--ink2)}
+.mu .chip.mu-tag.on{background:var(--ink);color:var(--paper)}
+.mu-star{color:var(--saffron);font-size:16px}
+.mu-starb{border:0;background:transparent;font-size:24px;color:var(--saffron);line-height:1;padding:0 4px}
+.mu-acc{border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer}
+.mu-acc:hover{color:var(--weld)}
+.mu-card .tk-row{flex-wrap:nowrap}
+.mu-scrub{position:relative;height:54px;margin-top:10px;border-radius:10px;background:#EFE7D3;border:1px solid var(--rule);cursor:pointer;overflow:hidden}
+.mu-loopband{position:absolute;top:0;bottom:0;background:rgba(124,140,34,.18);border-left:2px solid var(--weld);border-right:2px solid var(--weld)}
+.mu-wave{position:absolute;inset:6px 4px;display:flex;align-items:flex-end;gap:3px}
+.mu-wave i{flex:1;background:var(--woad);opacity:.5;border-radius:2px 2px 0 0}
+.mu-head{position:absolute;top:0;bottom:0;width:2px;background:var(--madder);left:0}
+.mu-time{font-size:13px}
+.mu-meaning{resize:vertical;font:15px Alegreya;line-height:1.35}
+.mu-name{font:700 16px Alegreya}
+.mu-facts2{display:flex;flex-direction:column;gap:5px}
+.mu-fact{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:center;font-size:14px}
+.mu-fact span:first-child{color:var(--ink3)}
+.mu-fact b{font-weight:500;overflow-wrap:anywhere}
+.mu-meter{height:8px}
+.mu-meter i{background:var(--saffron)}
+.mu-lic p{margin:0 0 6px;font-size:14px;line-height:1.35}
+.mu-main{container-type:inline-size}
+@container (max-width:900px){.mu-row{grid-template-columns:34px 52px minmax(0,1fr) auto}.mu-tags{grid-column:3/-1;justify-content:flex-start;margin-top:-4px}}
+@container (max-width:560px){.mu-row{grid-template-columns:34px minmax(0,1fr) auto}.mu-arc{display:none}.mu-tags{grid-column:2/-1}.mu-facts{flex-direction:column;align-items:flex-end;gap:0}}
+@media (max-width:1300px){.mu-right{width:300px}.mu .side{width:240px}}
+.mu-warn{font-size:11px;padding:0 6px;border-radius:8px;background:#F6E1DD;color:var(--madder);border:1px solid #E3B3AA}
+.mu-name::placeholder{font-weight:400;color:var(--ink3)}

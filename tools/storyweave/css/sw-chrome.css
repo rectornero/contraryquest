@@ -1,0 +1,58 @@
+/* RPG Weaver · the pro shell (31 Dec 2026): top tabs with icons, squared controls, a status bar. Nero: "Rounded menu
+   looks untidy: squared options feel better", "use the space better", "a more mature tool on the same palette". */
+body.pro{--top:44px;--tabs:42px;--status:24px;--rail:0px;--r:4px}
+body.pro #app{grid-template-columns:1fr;grid-template-rows:var(--top) var(--tabs) 1fr var(--status)}
+body.pro #rail{display:none}
+body.pro #loom{grid-column:1;padding:0 14px 0 10px;gap:14px}
+body.pro .brand{font-size:17px;gap:8px}.pro .knot{width:22px;height:22px;box-shadow:inset 0 0 0 4px var(--loom),inset 0 0 0 5.5px rgba(244,238,223,.5)}
+body.pro #find{border-radius:3px;padding:4px 10px;font-size:13.5px}
+body.pro #stepper .sbtn{width:26px;height:26px;border-radius:3px}
+body.pro #stepnum{border-radius:3px;padding:2px 6px}
+body.pro #track{height:26px}body.pro #track .bands{top:10px}body.pro #track .tick{top:7px}body.pro #track .knob{top:2px;width:20px;height:20px;margin-left:-10px}
+body.pro main{grid-column:1;min-height:0}
+#tabs{grid-column:1;display:flex;align-items:stretch;gap:2px;padding:0 10px;background:var(--loom2);border-bottom:1px solid #141B36;position:relative;z-index:4}
+#tabs .ct{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#C9CDE0;font:700 13.5px "Alegreya Sans";padding:0 12px;margin:6px 0;border-radius:3px;position:relative;white-space:nowrap}
+#tabs .ct:hover{background:rgba(244,238,223,.08);color:#fff}
+#tabs .ct.on{background:var(--paper);color:var(--ink)}
+#tabs .ct .ic{display:inline-flex;width:16px;height:16px}#tabs .ct .ic svg{width:16px;height:16px}
+#tabs .ct.more .ic{width:14px;height:14px}
+#tabs .cnt{min-width:17px;height:17px;border-radius:3px;background:var(--madder);color:#fff;font:700 11px/17px "Alegreya Sans";padding:0 4px;text-align:center}
+#tabs .grow{flex:1}
+#tabtools{display:flex;align-items:center;gap:8px}
+#tabtools .btn{border-radius:3px}
+.tbtn{display:inline-flex;align-items:center;gap:7px;border-radius:3px;padding:5px 12px;font-weight:700;font-size:13px;border:1px solid #3A4570;background:transparent;color:#F4EEDF}
+.tbtn:hover{background:rgba(244,238,223,.1)}
+.tbtn.gold{background:var(--saffron);border-color:var(--saffron);color:var(--loom)}.tbtn.gold:hover{filter:brightness(1.07)}
+.tbtn .ic,.tbtn svg{width:15px;height:15px;display:inline-flex}
+.cmenu{position:fixed;z-index:80;min-width:230px;background:var(--panel2);border:1px solid var(--rule);border-radius:3px;box-shadow:0 10px 28px rgba(28,38,71,.22);padding:4px}
+.cmenu .cm{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:2px;font-weight:500;font-size:14px;color:var(--ink)}
+.cmenu .cm:hover,.cmenu .cm.on{background:rgba(35,48,90,.07)}
+.cmenu .cm .ic{display:inline-flex;width:16px;height:16px;color:var(--ink2)}.cmenu .cm .ic svg{width:16px;height:16px}
+.cmenu .csep{height:1px;background:var(--rule2);margin:4px 6px}
+#statusbar{grid-column:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 12px;background:var(--loom);color:#AEB5D3;font-size:12px;white-space:nowrap;overflow:hidden}
+#statusbar .l,#statusbar .r{display:flex;gap:16px;align-items:center;min-width:0}
+#statusbar .r span{overflow:hidden;text-overflow:ellipsis}
+#statusbar .good{color:#A8D08D}#statusbar .warn{color:#F0C46A}
+/* squared everywhere in the pro look */
+body.pro .btn,body.pro .chip,body.pro .field,body.pro .panel,body.pro .card,body.pro .side .it,body.pro .nrow,body.pro kbd,body.pro #toast,body.pro .badge{border-radius:3px}
+body.pro .panel,body.pro .card{border-radius:4px}
+/* music player in the tab bar (1 Jan 2027) */
+#mini{display:flex;align-items:center;gap:2px;margin-right:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:3px;padding:2px 6px 2px 2px;height:30px}
+#mini.on{background:rgba(217,154,30,.16);border-color:rgba(217,154,30,.5)}
+#mini button{border:0;background:transparent;color:#E6E9F5;display:inline-flex;align-items:center;gap:6px;height:26px;border-radius:2px;font:600 13px "Alegreya Sans";padding:0 6px}
+#mini button:hover{background:rgba(255,255,255,.1)}
+#mini .ic{width:14px;height:14px;display:inline-flex}#mini .ic svg{width:100%;height:100%}
+#mini .mn span{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini input[type=range]{width:64px;accent-color:var(--saffron)}
+.cmenu.mus{max-height:60vh;overflow:auto;min-width:260px}.cmenu.mus button.on{background:var(--saffron);color:var(--loom)}
+.brand .appicon{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+/* the top bar never grows past the window (1 Jan): the step area and the project name give way first */
+body.pro #loom{min-width:0;overflow:hidden}
+body.pro #loom>*{min-width:0}
+body.pro .brand,body.pro #stepper .sbtn,body.pro #stepnum{flex:none}
+body.pro #proj{flex:0 1 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.pro #find{flex:0 1 260px}
+body.pro #stepper{flex:0 1 auto;min-width:0}
+body.pro #track{flex:1 1 360px;min-width:120px;width:auto}
+body.pro #steplabel{flex:0 1 240px;min-width:0}
+body.pro #stepper>span:first-child{white-space:nowrap;flex:none}

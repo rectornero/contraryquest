@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Monsters model tests (browser runner)</title>
+<!-- Dev only: runs tests/mod-monsters.test.mjs in a browser when Node isn't installed. -->
+<pre id="out">running…</pre>
+<script src="../mv/CQ_MonsterMotion.js"></script>
+<script src="../../storyweave/js/mod-monsters-model.js"></script>
+<script>
+(async () => {
+  const out = [], tests = [];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const assert = { ok: (v, m) => { if (!v) throw new Error(m || "not ok"); }, equal: (a, b, m) => { if (a !== b) throw new Error((m || "equal") + ": " + JSON.stringify(a) + " !== " + JSON.stringify(b)); },
+    deepEqual: (a, b, m) => { if (!same(a, b)) throw new Error((m || "deepEqual") + ": " + JSON.stringify(a) + " vs " + JSON.stringify(b)); }, match: (s, re) => { if (!re.test(s)) throw new Error(JSON.stringify(s) + " !~ " + re); } };
+  const test = (name, fn) => tests.push([name, fn]);
+  const load = () => ({ SW: window.SW });
+  let src = await (await fetch("../../storyweave/tests/mod-monsters.test.mjs")).text();
+  src = src.replace(/^import .*$/gm, "");
+  new Function("test", "assert", "load", src)(test, assert, load);
+  let pass = 0;
+  for (const [n, fn] of tests) { try { await fn(); pass++; out.push("ok   " + n); } catch (e) { out.push("FAIL " + n + "\n     " + e.message); } }
+  out.unshift(pass + " / " + tests.length + " passed");
+  document.getElementById("out").textContent = out.join("\n");
+})();
+</script>

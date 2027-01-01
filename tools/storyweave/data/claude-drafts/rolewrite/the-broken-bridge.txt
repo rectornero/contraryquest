@@ -1,0 +1,34 @@
+# THE BROKEN BRIDGE · other ways it could go · Claude draft for Nero to steer (1 Jan 2027)
+# Off route = how far it moves from the Day 1 canon (0 keep, 3 big change). Nothing here is canon.
+#! title: The broken bridge, other ways
+#! scene: The broken bridge
+#! episode: P
+#! group: Claude drafts · Prologue Day 1
+
+=== A01 | At the gap | scene
+-- Nero lays the planks across the gap. Marco hammers.
+Marco: Hold that. No, the other end. The end that isn't in the river.
+> Keep it gentle: no fight, the day ends on a joke {go B01; off 0; why: The canon keeps Day 1 soft; the hard fights start later.}
+> The first honest fight: the hammering wakes the Colossal Frog under the bridge {go B02; off 2; why: The new direction wants continuous challenge. One readable, retryable fight on Day 1 sets the tone early. Test it in Battles first.; set frog_fight}
+> Mirta turns up and shows a shallow ford: the bridge can wait {go B03; off 2; why: Brings Mirta in a day early and plants the idea that every obstacle has another way round.; set met_mirta_early}
+
+=== B01 | A respectable third | scene
+Marco: Look at that. A bridge, and you did half of it. Maybe a third. A respectable third.
+Nero: I'll take a respectable third.
+[end Route 1 is open]
+
+=== B02 | Something under the bridge | scene
+-- The third hammer blow echoes. Something under the bridge echoes back.
+Marco (worried): That's not the river.
+Nero: Tell me that's the river.
+-- A Colossal Frog climbs onto the planks. It has opinions about the noise.
+[fight Colossal Frog x1, hard but fair]
+Marco (happy): You held the plank AND the frog. That's at least a half.
+[end A half, then]
+
+=== B03 | The ford | scene
+Mirta (amused): You two are building a bridge over a river I walk through every morning.
+Nero: You walk through it?
+Mirta: There's a ford upstream. Knee-deep. You'd get wet, which I suspect is the real problem.
+Marco (pouting): A bridge is a bridge. Supplies don't wade.
+[end The ford, remembered]

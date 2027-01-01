@@ -1,0 +1,32 @@
+# MARCO'S FORGE · other ways it could go · Claude draft for Nero to steer (1 Jan 2027)
+# Off route = how far it moves from the Day 1 canon (0 keep, 3 big change). Nothing here is canon.
+#! title: Marco's forge, other ways
+#! scene: Marco's forge
+#! episode: P
+#! group: Claude drafts · Prologue Day 1
+
+=== A01 | At the forge | scene
+Marco: There he is. Agata said you'd come. She also said "eventually".
+Marco: The storm took half the bridge on the west road. No bridge, no Route 1, no festival supplies.
+> Keep it: Marco gives the axe, off to the oak {go B01; off 0; why: The canon errand is clear and quick.}
+> Nero haggles: he'll fetch planks if Marco fixes his hay cart after {go B02; off 1; why: Nero's laziness as a plan, not a flaw; Marco owes him a favour that can come back in Episode 1.; set marco_owes_cart}
+> Chiara sends him the long way: an old deer path that skips the oak entirely, if he can find it {go B03; off 2; why: The first hidden skip of the game, in-world and optional; finding it is its own reward.; set deer_path_hint}
+
+=== B01 | The axe | scene
+Marco: I need planks. The back is just how they get here. Take this.
+-- Marco hands over the Chopping Axe.
+[end To the oak]
+
+=== B02 | A fair trade | scene
+Nero: Planks. Sure. And after the festival, you fix the hay cart's wheel.
+Marco (surprised): You're bargaining? With me? Agata didn't raise you for this.
+Nero: Agata raised me to sleep comfortably. The wheel wobbles.
+Marco (happy): Fine. Planks first, wheel after. I don't forget a deal.
+[end Deal]
+
+=== B03 | The long way | scene
+Chiara (thinking): There's a deer path behind the bakery. Old Gino says it comes out past the river.
+Marco: Nobody's used that path in years.
+Chiara: Nobody's needed to. It skips the bridge altogether.
+Nero (thought): A way around work. I feel seen.
+[end A path to find]

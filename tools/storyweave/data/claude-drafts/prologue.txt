@@ -1,0 +1,121 @@
+EPISODE: Prologue
+
+SCENE: Agata wakes Nero
+PLACE: Nero's House: 2F
+TIME: morning
+WHO: Nero, Agata
+
+[Morning in Fourleaves. A rooster performs. Nobody asked it to.]
+Agata: Nero. Nero! The sun has been up for an hour.
+Nero (thinking): The sun is an overachiever. I don't judge it.
+Agata (stern): I can see you're awake. Your left eye just opened.
+Nero: That eye works independently. I'm not responsible for it.
+Agata: Breakfast needs bread, and the bread is at Lena's. Here.
+GIVE: Grandma's Coins
+Agata: Crisp Bread from Lena's Groceries, south of the square. Then come straight back.
+NOTE: Claude's draft from the Day 1 canon. Rewrite anything; the Rolewrite cards below show other ways to open.
+GO: Bread from Lena
+
+
+SCENE: Bread from Lena
+AFTER: Agata wakes Nero
+PLACE: Lena's Groceries
+TIME: morning
+WHO: Nero, Lena, Nina
+
+Lena: Morning, Nero. Let me guess. Agata, bread, and you volunteered.
+Nero: I was volunteered. There's a difference, and it's mostly spiritual.
+Lena (amused): Crisp Bread, out of the oven ten minutes ago.
+TAKE: Grandma's Coins
+GIVE: Crisp Bread
+Lena: Have you heard? Someone's coming to Fourleaves. A girl, travelling alone, they say.
+Nero (surprised): Someone new? Here? On purpose?
+Nina: Mum bet you'd nap before lunch. I bet after lunch. Don't let me down.
+Lena: Now off you go. Bread goes home to Agata while it's warm.
+GO: Back with the bread
+
+
+SCENE: Back with the bread
+AFTER: Bread from Lena
+PLACE: Nero's House
+TIME: morning
+WHO: Nero, Agata
+
+Agata (happy): Bread! And still warm. You ran?
+Nero: I walked with purpose.
+TAKE: Crisp Bread
+Agata: Marco came by while you were out. The storm took half the bridge on the west road.
+Agata: He wants a young back. I told him I had one, somewhere under a blanket.
+Agata: Go to Marco's forge on the east side of the village. He'll tell you what he needs.
+GO: Marco's forge
+
+
+SCENE: Marco's forge
+AFTER: Back with the bread
+PLACE: Marco's Smithy
+TIME: late morning
+WHO: Nero, Marco, Chiara
+
+Marco (cheerful): There he is. Agata said you'd come. She also said "eventually".
+Marco: The storm took half the bridge on the west road. No bridge, no Route 1, no festival supplies.
+Nero: And you need a young back.
+Marco: I need planks. The back is just how they get here. Take this.
+GIVE: Chopping Axe
+Marco: There's a fallen oak in the north field. Chop it, then bring the planks to the broken bridge.
+CHOICE: What does Nero say?
+  A) "Why me?"
+     Marco (smug): Because you're the only one who'd rather chop an oak than listen to me explain it again.
+  B) "Who's the girl travelling alone?"
+     Chiara (thinking): Nobody knows. Ottilie says the bells told her. Ottilie says a lot of things.
+     Marco: Planks first. Gossip after.
+NOTE: The choice is flavour only; both lines lead to the oak.
+GO: The fallen oak
+
+
+SCENE: The fallen oak
+AFTER: Marco's forge
+PLACE: Fourleaves, the fallen oak in the north field
+TIME: afternoon
+WHO: Nero
+
+Nero (thinking): One fallen oak. One Chopping Axe. One reluctant hero.
+[A dozen swings, three breaks for water and one long speech to the tree later...]
+TAKE: Chopping Axe
+GIVE: Planks
+Nero (thinking): Planks. Now to the broken bridge on the west road.
+[He hoists the planks and takes the west road out of the village.]
+GO: The Old Bridge
+Nero (thinking): Half a bridge. The other half is on its way to the sea, having the time of its life.
+GO: The broken bridge
+
+
+SCENE: The broken bridge
+AFTER: The fallen oak
+PLACE: The Old Bridge, broken bridge
+TIME: afternoon
+WHO: Nero, Marco
+
+[Nero lays the planks across the gap. Marco hammers. Nero holds things that don't really need holding.]
+TAKE: Planks
+Marco (happy): Look at that. A bridge, and you did half of it. Maybe a third. A respectable third.
+Nero: I'll take a respectable third.
+Marco: Route 1's open again. Supplies can come in for the festival.
+Marco: It's getting dark. Go home before Agata sends the whole village after you.
+GO: Bed
+
+
+SCENE: Bed
+AFTER: The broken bridge
+PLACE: Nero's House: 2F
+TIME: evening
+WHO: Nero, Agata
+
+Agata: Look at you. Wrung out like a dishcloth, and it's only the first day of three.
+Agata: The festival is the day after tomorrow, and I want you awake for it. Bed.
+Nero (thinking): Bed. The one place that never asks me for anything.
+CHOICE: Sleep until tomorrow?
+  A) Sleep until tomorrow
+     Nero (sleepy): Day one: survived. Mostly horizontal from here.
+  B) Not yet
+     Nero (thinking): Five more minutes of being awake. Character building.
+NOTE: In the game this is where Day 2 starts and the game saves.
