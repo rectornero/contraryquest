@@ -688,6 +688,8 @@ CQ.MapLook = CQ.MapLook || {};
         if ('balloons' in o) ML.cfg.balloons = !!o.balloons;
         if ('gradeStrength' in o) ML.cfg.gradeStrength = Math.max(0, Math.min(100, Number(o.gradeStrength) || 0)) / 100;
         if ('vignette' in o) ML.cfg.vignette = Math.max(0, Number(o.vignette) || 0);
+        var sp = SceneManager._scene && SceneManager._scene._spriteset;
+        if (sp && sp.cqApplyGrade && sp._cqGradeNow) sp.cqApplyGrade(sp._cqGradeNow);   // live tuning shows at once
     };
     ML.state = function() {
         var s = SceneManager._scene && SceneManager._scene._spriteset;
