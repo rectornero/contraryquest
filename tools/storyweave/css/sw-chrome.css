@@ -46,3 +46,13 @@ body.pro .panel,body.pro .card{border-radius:4px}
 #mini input[type=range]{width:64px;accent-color:var(--saffron)}
 .cmenu.mus{max-height:60vh;overflow:auto;min-width:260px}.cmenu.mus button.on{background:var(--saffron);color:var(--loom)}
 .brand .appicon{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+/* the top bar never grows past the window (1 Jan): the step area and the project name give way first */
+body.pro #loom{min-width:0;overflow:hidden}
+body.pro #loom>*{min-width:0}
+body.pro .brand,body.pro #stepper .sbtn,body.pro #stepnum{flex:none}
+body.pro #proj{flex:0 1 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.pro #find{flex:0 1 260px}
+body.pro #stepper{flex:0 1 auto;min-width:0}
+body.pro #track{flex:1 1 360px;min-width:120px;width:auto}
+body.pro #steplabel{flex:0 1 240px;min-width:0}
+body.pro #stepper>span:first-child{white-space:nowrap;flex:none}

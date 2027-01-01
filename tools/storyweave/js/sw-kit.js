@@ -9,8 +9,39 @@
   /* The cast picker (Nero 1 Jan): the party from the database plus the Fourleaves people of the Prologue, not every
      event with a sprite. Nero can add or take out names in Cast & props; "face off" keeps a character on their map
      sprite (Agata: no AI-made faces). allNames() is everyone the game knows, for reading text and checks. */
-  const FOURLEAVES = ["Agata", "Marco", "Lena", "Ottilie", "Mirta", "Nina", "Pina", "Chiara"];
+  const FOURLEAVES = ["Agata", "Marco", "Lena", "Chiara", "Nina", "Ottilie", "Pina", "Bice", "Bruna", "Lia", "Greta", "Fabio", "Pietro",
+    "Rosa", "Tommaso", "Old Bepi", "Old Gino", "Father Anselmo", "Sister Clara"];
   const SPRITE_ONLY = ["Agata"];
+  /* the same person under two names (guesses Nero confirms in Cast & props → Who is who) */
+  const ALIAS = { mirta: "Aria", "mirta (aria)": "Aria", "innkeeper pina": "Pina", "agata (wake-up)": "Agata" };
+  /* MV's own sample actors, left in the database from the new-project template */
+  const MV_SAMPLE = ["harold", "therese", "marsha", "lucius"];
+  /* Bust_ pictures are the old AI-made "Storybook ink" busts (LIC-009) or stand-ins: never shown (Nero 1 Jan) */
+  const isBust = n => /^bust_/i.test(String(n || ""));
+  const RTP = /^(actor\d|people\d|evil|monster|nature|sf_)/i;
+  function alias(who) { const k = String(who || "").toLowerCase().trim(), o = pick().alias || {}; return o[k] || ALIAS[k] || who; }
+  /* a face that belongs to this character: not a bust, and either the pack's own face file or the same RTP set as the sprite */
+  function faceOk(faceName, faceIndex, chr, chrIndex) { if (!faceName || isBust(faceName)) return false; if (!RTP.test(faceName)) return true; return faceName === chr && (faceIndex | 0) === (chrIndex | 0); }
+  /* where a character's map sprite comes from: the database actor, else the events that carry the name (most used wins) */
+  function spriteOf(who) { const p = S.project; if (!p) return null; const name = alias(who), n = String(name || "").toLowerCase(), c = pick();
+    if (c.spriteOf && c.spriteOf[n]) { const [cn, ci] = c.spriteOf[n].split(":"); return { characterName: cn, characterIndex: +ci, from: "your pick", n: 0 }; }
+    const a = p.actorByName[n]; if (a && a.characterName) return { characterName: a.characterName, characterIndex: a.characterIndex | 0, from: "the database", n: 0 };
+    const base = e => String(e || "").toLowerCase().replace(/\s*\(.*\)\s*$/, "").trim(), cnt = {}, maps = {};
+    p.maps.forEach(m => m.events.forEach(e => { const en = base(e.name), full = String(e.name || "").toLowerCase();
+      if (!(en === n || ALIAS[full] === name || ALIAS[en] === name || (en.endsWith(" " + n) && en.split(" ").length === 2))) return;
+      e.pages.forEach(pg => { const im = pg.image; if (!im || !im.characterName || /^[!$]/.test(im.characterName) && /^\$/.test(im.characterName) === false && /^!/.test(im.characterName)) return;
+        const k = im.characterName + ":" + (im.characterIndex | 0); cnt[k] = (cnt[k] || 0) + 1; (maps[k] = maps[k] || new Set()).add(m.name); }); }));
+    const best = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0]; if (!best) return null;
+    const [cn, ci] = best.split(":"); return { characterName: cn, characterIndex: +ci, from: cnt[best] + " event page" + (cnt[best] === 1 ? "" : "s") + " on " + [...maps[best]].join(", "), n: cnt[best], others: Object.keys(cnt).filter(k => k !== best) }; }
+  /* the Weaver's guess for one character: sprite, face (or none), the busts it won't use */
+  function whoIs(who) { const p = S.project, name = alias(who), n = String(name || "").toLowerCase(), c = pick(), sp = spriteOf(name), a = p && p.actorByName[n];
+    let face = null;
+    if (c.faceOf && c.faceOf[n]) { const [fn, fi] = c.faceOf[n].split(":"); face = { sheet: fn, index: +fi, from: "your pick" }; }
+    else if (a && faceOk(a.faceName, a.faceIndex, a.characterName, a.characterIndex)) face = { sheet: a.faceName, index: a.faceIndex | 0, from: RTP.test(a.faceName) ? "the database (same set as the sprite)" : "the database (pack face)" };
+    else { const cc = SW.cast && SW.cast.get(name); if (cc && cc.sheet && !isBust(cc.sheet)) face = { sheet: cc.sheet, index: cc.index | 0, from: "the faces its lines use" }; }
+    const busts = p && p.faceFiles ? p.faceFiles.filter(f => isBust(f) && f.toLowerCase().replace(/^bust_/, "").replace(/(_(blush|happy|pout|sad|surprised))?\[bust\]$/, "") === n.replace(/\s+/g, "")) : [];
+    const spriteOnly = low(c.sprite).includes(n) && !low(c.face).includes(n);
+    return { name, asked: who, sprite: sp, face: spriteOnly ? null : face, faceGuess: face, spriteOnly, busts, ok: (c.ok || []).includes(n), sample: MV_SAMPLE.includes(n) }; }
   const pickKey = () => "cast:pick:" + (S.project ? S.project.title : "");
   function pick() { return Object.assign({ add: [], remove: [], sprite: SPRITE_ONLY.slice(), face: [] }, SW.store.get(pickKey(), {})); }
   function setPick(f) { const c = pick(); f(c); SW.store.set(pickKey(), c); SW.emit("cast"); }
@@ -22,16 +53,14 @@
     castNames().forEach(x => n.add(x)); return [...n]; }
   function castNames() { const p = S.project; if (!p) return []; const c = pick(), out = [], seen = new Set(), rm = new Set(low(c.remove));
     const put = x => { const k = x.toLowerCase(); if (!x || seen.has(k) || rm.has(k)) return; seen.add(k); out.push(x); };
-    (p.files.Actors || []).forEach(a => { if (a && a.name && !/^(actor|test|dummy)\b/i.test(a.name)) put(a.name); }); FOURLEAVES.forEach(put); c.add.forEach(put); return out; }
+    (p.files.Actors || []).forEach(a => { if (a && a.name && !/^(actor|test|dummy)\b/i.test(a.name) && !(MV_SAMPLE.includes(a.name.toLowerCase()) && RTP.test(a.characterName || ""))) put(a.name); }); FOURLEAVES.filter(x => spriteOf(x) || p.actorByName[x.toLowerCase()]).forEach(put); c.add.forEach(put); return out; }
   /* true when this character shows their map sprite, not a face */
-  function noFace(who) { const c = pick(), k = String(who || "").toLowerCase(); return low(c.sprite).includes(k) && !low(c.face).includes(k); }
+  function noFace(who) { const w = whoIs(who); return !w.face; }
   function spriteBox(who, size) {
-    const p = S.project, n = String(who || "").toLowerCase();
-    let ev = null; if (p) for (const m of p.maps) { ev = m.events.find(e => (e.name || "").toLowerCase() === n && e.pages.some(pg => pg.image && (pg.image.characterName || pg.image.tileId))); if (ev) break; }
-    if (ev) { const box = h("div", { class: "face sprite", title: who + " · map sprite" }); box.appendChild(SW.render.sprite(ev, ev.pages.find(pg => pg.image && (pg.image.characterName || pg.image.tileId)), size)); return box; }
-    const a = p && p.actorByName[n]; if (a && a.characterName) { const box = h("div", { class: "face sprite", title: who + " · map sprite" }), cv = h("canvas", { width: size, height: size }); box.appendChild(cv);
-      p.image("img/characters/" + a.characterName + ".png").then(img => { if (img) SW.tiles.drawCharacter(cv.getContext("2d"), img, { characterName: a.characterName, characterIndex: a.characterIndex, direction: 2, pattern: 1 }, 0, size * .06, size * .88); }); return box; }
-    return null; }
+    const p = S.project, sp = p && spriteOf(who); if (!sp) return null;
+    const box = h("div", { class: "face sprite", title: alias(who) + " · map sprite" }), cv = h("canvas", { width: size, height: size }); box.appendChild(cv);
+    p.image("img/characters/" + sp.characterName + ".png").then(img => { if (img) SW.tiles.drawCharacter(cv.getContext("2d"), img, { characterName: sp.characterName, characterIndex: sp.characterIndex, direction: 2, pattern: 1 }, 0, size * .06, size * .88); });
+    return box; }
   function mapNames() { const p = S.project; return p ? p.maps.map(m => m.name).concat(p.maps.map(m => m.displayName).filter(Boolean)) : []; }
   function mapByName(name) { const p = S.project, n = String(name || "").toLowerCase().trim(); return p && n ? p.maps.find(m => m.name.toLowerCase() === n || (m.displayName || "").toLowerCase() === n) : null; }
   function musicNames() { const p = S.project, n = new Set(); if (!p) return [];
@@ -87,5 +116,5 @@
   function eventNamed(map, name) { const n = String(name || "").toLowerCase(); return map ? map.events.find(e => (e.name || "").toLowerCase() === n) : null; }
   /* named spots on a map: events with a real name (not EV001, not foes) */
   function spots(map) { return map ? map.events.filter(e => e.name && !/^(EV\d+|MB foe)/i.test(e.name)) : []; }
-  SW.kit = { castNames, allNames, pick, setPick, noFace, spriteBox, FOURLEAVES, mapNames, mapByName, musicNames, foeNames, itemNames, foeByName, avatar, foePic, playMusic, stopMusic, playing: () => (SW.audio.now() ? SW.audio.now().name : ""), eventNamed, spots };
+  SW.kit = { castNames, allNames, pick, setPick, noFace, spriteBox, FOURLEAVES, alias, whoIs, spriteOf, isBust, faceOk, mapNames, mapByName, musicNames, foeNames, itemNames, foeByName, avatar, foePic, playMusic, stopMusic, playing: () => (SW.audio.now() ? SW.audio.now().name : ""), eventNamed, spots };
 })();

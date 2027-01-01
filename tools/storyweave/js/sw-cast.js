@@ -5,6 +5,7 @@
   const SW = window.SW, S = SW.state, store = SW.store;
   const key = k => k + ":" + (S.project ? S.project.title : "");
 
+  let memo = null; SW.on(w => { if (w === "cast" || w === "project" || w === "edit" || w === "maps") memo = null; });
   /* ---------- cast: every character with a face, their face sheets and the moods Nero named ---------- */
   SW.cast = {
     own() { return store.get(key("cast"), {}); },
@@ -12,15 +13,21 @@
     /* built from the project: actors with faces, plus every speaker the maps give a face */
     list() {
       const p = S.project; if (!p) return [];
+      if (memo && memo.p === p) return memo.v; const v = this._list(); memo = { p, v }; return v; },
+    _list() {
+      const p = S.project; if (!p) return [];
       const by = {}, own = this.own(), two = p.faceSets || {};
-      const get = name => by[name.toLowerCase()] = by[name.toLowerCase()] || { name, sheets: {}, uses: {}, lines: 0, actor: null };
-      (p.files.Actors || []).forEach(a => { if (!a || !a.name) return; const c = get(a.name); c.actor = a; if (a.faceName) { c.sheets[a.faceName] = true; c.uses[a.faceName + ":" + (a.faceIndex | 0)] = (c.uses[a.faceName + ":" + (a.faceIndex | 0)] || 0) + 1000; } });
+      /* Bust_ pictures are never used (old AI-made busts and stand-ins, Nero 1 Jan); Mirta and Aria are one person */
+      const K = SW.kit, al = n => (K && K.alias ? K.alias(n) : n), bust = n => /^bust_/i.test(n || "");
+      const get = name0 => { const name = al(name0); return by[name.toLowerCase()] = by[name.toLowerCase()] || { name, sheets: {}, uses: {}, lines: 0, actor: null }; };
+      (p.files.Actors || []).forEach(a => { if (!a || !a.name) return; const c = get(a.name); c.actor = a; if (a.faceName && (!K || K.faceOk(a.faceName, a.faceIndex, a.characterName, a.characterIndex))) { c.sheets[a.faceName] = true; c.uses[a.faceName + ":" + (a.faceIndex | 0)] = (c.uses[a.faceName + ":" + (a.faceIndex | 0)] || 0) + 1000; } });
       p.maps.forEach(m => m.events.forEach(ev => ev.pages.forEach(pg => pg.steps.forEach(s => { if (s.t !== "say" || !s.who) return;
-        const c = get(s.who); c.lines += s.lines.length; if (s.face) { c.sheets[s.face] = true; const k = s.face + ":" + s.faceIndex; c.uses[k] = (c.uses[k] || 0) + 1; } }))));
+        const c = get(s.who); c.lines += s.lines.length; if (s.face && !bust(s.face)) { c.sheets[s.face] = true; const k = s.face + ":" + s.faceIndex; c.uses[k] = (c.uses[k] || 0) + 1; } }))));
       return Object.values(by).map(c => {
         const best = Object.keys(c.uses).sort((a, b) => c.uses[b] - c.uses[a])[0] || "";
         const [sheet, index] = best ? [best.replace(/:\d+$/, ""), +best.split(":").pop()] : ["", 0];
-        const o = own[c.name] || {};
+        const o = own[c.name] || {}, pk = K ? K.pick() : {}, fo = pk.faceOf && pk.faceOf[c.name.toLowerCase()];
+        if (fo) { const [fs, fi] = fo.split(":"); o.sheet = o.sheet || fs; if (o.index == null) o.index = +fi; }
         const sheets = Object.keys(c.sheets).concat(o.extraSheets || []).filter((x, i, a) => a.indexOf(x) === i);
         /* an Art Desk face set: Name.png + Name_2.png (16 moods); the second sheet joins the picker and the mood guess */
         const set = sheets.map(s => s.replace(/_2$/, "")).find(s => two[s]) || null;
@@ -34,7 +41,7 @@
       p.maps.forEach(m => m.events.forEach(ev => ev.pages.forEach(pg => pg.steps.forEach(s => { if (s.t === "say" && s.face) names.add(s.face); }))));
       const found = {}; for (const n of names) { if (/_2$/.test(n)) { found[n.slice(0, -2)] = true; continue; } if (await p.image("img/faces/" + n + "_2.png")) found[n] = true; }
       p.faceSets = found; if (Object.keys(found).length) SW.emit("cast"); },
-    get(name) { if (!name) return null; const n = String(name).toLowerCase(); return this.list().find(c => c.name.toLowerCase() === n) || null; },
+    get(name) { if (!name) return null; const n = String(SW.kit && SW.kit.alias ? SW.kit.alias(name) : name).toLowerCase(); return this.list().find(c => c.name.toLowerCase() === n) || null; },
     face(name, mood) { const c = this.get(name); return c && c.sheet ? SW.scene.guessFace(c, mood) : null; },
     setMood(name, word, value) { const own = this.own(), o = own[name] = own[name] || {}; o.moods = o.moods || {};
       String(word || "").toLowerCase().split(/[,;]+/).map(w => w.trim()).filter(Boolean).forEach(w => { if (value == null) delete o.moods[w]; else o.moods[w] = value; }); this.saveOwn(own); },

@@ -23,13 +23,17 @@
     if (size) Object.assign(box.style, { width: size + "px", height: size + "px", fontSize: Math.round(size * .38) + "px" });
     box.style.background = tint(who || faceName); box.textContent = initials(who || faceName);
     if (!p) return box;
-    const tries = [[faceName, index | 0]].concat(more || []).filter((t, i, a) => t[0] && a.findIndex(x => x[0] === t[0] && x[1] === t[1]) === i);
+    /* never a Bust_ picture (old AI-made busts and stand-ins); a character without a face of their own shows their sprite */
+    const K = SW.kit, nb = t => t && t[0] && !/^bust_/i.test(t[0]);
+    if (who && K && K.whoIs) { const w = K.whoIs(who); if (!w.face) { faceName = ""; more = []; } }
+    const tries = [[faceName, index | 0]].concat(more || []).filter((t, i, a) => nb(t) && a.findIndex(x => x[0] === t[0] && x[1] === t[1]) === i);
     const c = h("canvas", { width: 144, height: 144 }), g = c.getContext("2d");
     const next = k => { if (k >= tries.length) return spriteFallback(); const [n, ix] = tries[k];
       p.image("img/faces/" + n + ".png").then(img => { if (!img) return next(k + 1); drawFaceAny(g, img, n, ix); if (empty(g)) return next(k + 1);
         box.textContent = ""; box.style.background = "#EFE7D3"; box.appendChild(c); }, () => next(k + 1)); };
     const spriteFallback = () => { const n = String(who || "").toLowerCase(), a0 = who && p.actorByName ? p.actorByName[n] : null;
-      let im = a0 && a0.characterName ? { characterName: a0.characterName, characterIndex: a0.characterIndex } : null;
+      let im = K && K.spriteOf && who ? K.spriteOf(who) : null;
+      if (!im) im = a0 && a0.characterName ? { characterName: a0.characterName, characterIndex: a0.characterIndex } : null;
       if (!im && who) for (const m of p.maps) { const ev = m.events.find(e => (e.name || "").toLowerCase() === n), pg = ev && ev.pages.find(x => x.image && x.image.characterName); if (pg) { im = pg.image; break; } }
       if (!im) return; const a = im;
       p.image("img/characters/" + a.characterName + ".png").then(img => { if (!img) return; g.clearRect(0, 0, 144, 144);
@@ -39,7 +43,8 @@
     return box;
   }
   /* face for a speaker name (proposals): the actor with that name, if any */
-  function faceFor(who, size, mood) {
+  function faceFor(who0, size, mood) {
+    const who = SW.kit && SW.kit.alias ? SW.kit.alias(who0) : who0;
     if (SW.kit && SW.kit.noFace(who)) { const sb = SW.kit.spriteBox(who, size); if (sb) return sb; }
     const f = SW.cast && who ? SW.cast.face(who, mood) : null;
     const c0 = SW.cast && who ? SW.cast.get(who) : null, a0 = SW.state.project && who ? SW.state.project.actorByName[String(who).toLowerCase()] : null;
